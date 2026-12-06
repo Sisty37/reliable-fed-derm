@@ -1,6 +1,6 @@
 # Pre-specified Study Protocol
 
-**Version:** 0.12 (7 November 2026; Section 5c added after all E0–E7 results and an external review of the manuscript, see Section 12). Earlier: 0.11 (3 November 2026; Section 5b, written after E5), 0.10 (30 October 2026). Version 0.1 is locked at git tag `v0.1-protocol` (commit 5ca4821); changes since then are listed in Section 12. Versions 0.1–0.10 were written before any experiment had been run; v0.11 was written after E5 and before any E6 model was trained; v0.12 was written after E0–E7 and before any E8 or E9 model was trained. Each version is time-stamped by its git tag (`v0.1-protocol` … `v0.7-protocol` and `v0.10-protocol`; v0.8 and v0.9 were not committed separately, so their changes are contained in the v0.10 commit and dated in Section 12); tags are pushed to a remote repository (GitHub) so that their dates are held by a third party.
+**Version:** 0.13 (7 December 2026; Section 5d added after all E0–E9 results and a faculty review of the manuscript, before any image, label audit or prediction of the external datasets of Section 5d and before any E11 model was trained, see Section 12). Earlier: 0.12 (7 November 2026; Section 5c added after all E0–E7 results and an external review of the manuscript), 0.11 (3 November 2026; Section 5b, written after E5), 0.10 (30 October 2026). Version 0.1 is locked at git tag `v0.1-protocol` (commit 5ca4821); changes since then are listed in Section 12. Versions 0.1–0.10 were written before any experiment had been run; v0.11 was written after E5 and before any E6 model was trained; v0.12 was written after E0–E7 and before any E8 or E9 model was trained. Each version is time-stamped by its git tag (`v0.1-protocol` … `v0.7-protocol` and `v0.10-protocol`; v0.8 and v0.9 were not committed separately, so their changes are contained in the v0.10 commit and dated in Section 12); tags are pushed to a remote repository (GitHub) so that their dates are held by a third party.
 **Study:** Revisiting Federated Skin Lesion Benchmarks: Lesion-Level Leakage, Calibration and Conformal Coverage on Real Centers.
 
 Any change after the tag is recorded in Section 12 with date and reason. Results obtained before a change are kept and reported.
@@ -142,6 +142,131 @@ rank next to the FedPer-style head (`e2_analysis.py --final --e9`). H3b and its 
 **Post hoc sensitivity analyses on existing predictions (no new training).** Listed in Section 12 as
 deviations of 7 November 2026; all are labelled post hoc in the manuscript.
 
+## 5d. Amendment v0.13 (7 December 2026): independent confirmation, seed decomposition and label-free transfer
+
+**Why.** A faculty review of the manuscript (7 December 2026) raised three points. (1) In every
+experiment the split seed equals the training seed, so split-to-split and training-to-training
+variation cannot be separated. (2) The corrected conformal interval for the EB-ShrinkFCP gain
+(model A, +3.1 points, interval [3.4, 8.6]) does not contain its own point estimate; the bootstrap is
+biased for the worst-client 10th percentile, was not validated, and the earlier bootstrap was
+defective, so the main conformal claim has no trustworthy interval. (3) Test pools are reused:
+EB-ShrinkFCP was designed after ShrinkFCP failed on the same data; the leave-one-center-out (LOCO)
+models of the 5b test are scored on the same test lesions; and the held-out center calibrates on its
+own labels, so it is not unseen. This amendment answers each point with new data or new runs.
+It is written after all E0–E9 results and **before** any image, label audit or model prediction of
+the three external datasets below and before any E11 model is trained; it is time-stamped by the git
+tag `v0.13-protocol`. Sections 5, 5b and 5c and their outcomes are unchanged; the 5b test on Fed-ISIC2019
+is relabelled in the manuscript as **developmental** (the data that motivated the method were reused),
+and E10 below is the **confirmatory** test of EB-ShrinkFCP.
+
+### E10. Independent confirmation on new dermoscopy sites (answers points 2 and 3)
+
+**Data (never used in this study before this amendment).** Dermoscopic images only.
+- **MILK10k** (ISIC Archive, DOI 10.34970/648456, CC-BY-NC; 5,240 lesions, one dermoscopic image per
+  lesion, collected at five institutions).
+- **HIBA** (Hospital Italiano de Buenos Aires Skin Lesions, ISIC Archive, DOI 10.34970/559884, CC-BY;
+  dermoscopic images, lesion and patient IDs).
+- **Derm7pt** (Kawahara et al., 2019; 1,011 cases, one dermoscopic image per case, CC-BY-NC-SA).
+- **Pretraining overlap:** none of the three is listed among PanDerm's pretraining sources; PanDerm was
+  pretrained on data from 11 institutions, and MILK10k comes from institutions represented among the
+  PanDerm authors, so for model B unseen images cannot be guaranteed (stated as a limitation; model A,
+  pretrained on ImageNet only, is unaffected).
+
+**Sites.** Each dataset is one site. If the MILK10k metadata carries a per-image institution field,
+each institution with at least 150 mapped lesions is its own site and the rest are pooled into one
+site; this is decided from the metadata before any prediction. PAD-UFES-20 (smartphone images) is not
+part of E10.
+
+**Labels.** Mapped to the eight Fed-ISIC2019 classes by fixed rules on the most specific diagnosis text
+(MILK10k: its own 11 broad categories): melanoma → MEL (metastases excluded); melanocytic nevus of any
+type → NV; basal cell carcinoma → BCC; actinic keratosis, Bowen disease / intraepidermal carcinoma /
+squamous cell carcinoma in situ → AK (as in the HAM10000 "akiec" class that Fed-ISIC2019 labels AK);
+invasive squamous cell carcinoma and keratoacanthoma → SCC; seborrheic keratosis, solar lentigo,
+lichen-planus-like keratosis → BKL; dermatofibroma → DF; haemangioma, angioma, angiokeratoma, pyogenic
+granuloma, haemorrhage and other vascular lesions → VASC. Everything else (e.g. inflammatory, other
+benign or malignant, collision tumours, Derm7pt "lentigo", "melanosis", "miscellaneous") is excluded.
+`scripts/prepare_external.py --inspect` prints the full diagnosis-to-class table; it is checked and
+committed before `external_predict.py` is run. Probabilities over all eight classes are used (no
+restriction).
+
+**Overlap with Fed-ISIC2019 (exclusions fixed now).** (i) MILK10k lesions whose earlier ISIC image
+identifier is one of the 23,247 Fed-ISIC2019 images. (ii) Near-duplicates: PanDerm-Base plain-view
+embeddings, centred with the Fed-ISIC2019 mean and L2-normalized; the threshold T is the 5th percentile,
+over all Fed-ISIC2019 images whose lesion has at least two images, of the cosine similarity to the most
+similar other image of the same lesion (computed on Fed-ISIC2019 only). An external lesion is excluded if
+any of its images has similarity ≥ T to any Fed-ISIC2019 image. Counts are reported; a sensitivity
+analysis keeps them.
+
+**Models.** The lesion-grouped FedAvg models A and B (9 rounds, seeds 0–4) trained on all six
+Fed-ISIC2019 centers, unchanged; global temperature from Fed-ISIC2019 validation lesions (as in E5).
+No model is trained, fine-tuned or tuned on any external dataset.
+
+**Conformal setting.** LAC, α = 0.1 (primary); APS and α = 0.05, 0.2 secondary. The federation is the six
+Fed-ISIC2019 centers (calibration scores = each center's full lesion-grouped test set of the same seed)
+plus the new site, which has a **labelled calibration budget of n lesions** drawn at random (all images of
+a drawn lesion); coverage and mean set size are measured on all images of the site's remaining lesions.
+n ∈ {0, 25, 50, 100, 200} (n = 50 primary; a budget is skipped if it exceeds half of the site's lesions);
+500 random draws per site × model × seed × n. Methods for the new site:
+- **global:** pooled federated quantile over the six source centers and the new site's n lesions
+  (histogram, as in Section 5);
+- **local:** the site's own conformal quantile from its n lesions (client-wise);
+- **EB-ShrinkFCP:** exactly as specified in Section 5b, with the seven clients; the threshold of the new
+  site is used;
+- **label-free (n = 0):** (a) source-pooled quantile; (b) the EB prior mean q̄ of the six source centers;
+  (c) label-shift-weighted conformal (Podkopaev and Ramdas, 2021) with the site's class prior estimated
+  from its unlabelled predictions by maximum-likelihood label-shift estimation (EM of Saerens et al.,
+  2002; 1,000 iterations or change < 10⁻⁸), weights π̂_site(y)/π_source(y), test-point weight
+  max_y of the weights.
+
+**Per-unit statistics.** For each site × model × seed × n × method: mean coverage, 10th percentile of
+coverage over the 500 draws (q10), P(coverage < 0.85) and mean set size; seeds are averaged within a site.
+
+**Confirmatory test H10 (fixed now), for each of models A and B separately**, at n = 50, α = 0.1, LAC.
+Reference = whichever of global and local has the higher seed-averaged q10 at that site. EB-ShrinkFCP is
+**confirmed** for a model if all four hold: (i) the q10 gain over the reference is > 0 at **every** site;
+(ii) the mean gain over sites is ≥ 2 points; (iii) at every site EB's mean set size ≤ 1.10 × the
+reference's; (iv) at every site EB's mean coverage ≥ 0.89. Otherwise the result is reported as **not
+confirmed**. The decision uses replication over independent sites, not a bootstrap interval. Each site's
+estimate is reported with its seed range and, only if E13 validates it, a lesion-bootstrap interval.
+
+**H12 (label-free transfer to unseen sites, fixed now).** For each label-free method (n = 0), transfer is
+reported as **failing** at a site if the seed-averaged coverage is below 0.85. All sites, both models
+and all three label-free methods are reported. The budget curve (n = 0 to 200) shows how many labelled
+lesions a new site needs before each method reaches mean coverage ≥ 0.89 and q10 ≥ 0.85.
+
+### E11. Seed decomposition (answers point 1)
+
+Split seeds 0–2 × training seeds 0–2, both split types (image-level and lesion-grouped, with validation
+fold), FedAvg 9 rounds, models A (`train_fl.py`), A-frozen and B (`train_linear.py`); the diagonal runs
+exist, the 6 off-diagonal runs per split type and model are new (12 GPU runs for model A). Recipes are
+unchanged. Outcomes per run: (a) Gate 2 inflation of the image-level model (definition of Section 10,
+point estimate); (b) balanced accuracy of the lesion-grouped model on its own test set; (c) the
+between-condition difference; (d) for the lesion-grouped models, the worst-center q10 gain of
+EB-ShrinkFCP over client-wise calibration (Section 5 setting, 1,000 draws) and the global-temperature
+ECE. Analysis: two-way ANOVA without replication per outcome; variance components for split seed,
+training seed and residual (negative estimates set to 0); mean with a t-interval over the three split
+seeds (each averaged over training seeds; 2 degrees of freedom, conservative). **Robustness rule (fixed
+now):** the Gate 2 conclusion is robust to the split seed if the inflation is ≥ 2 points in all nine
+split × training combinations for model A. Outcome (d) is exploratory (Fed-ISIC2019 data reused).
+
+### E12. Label-free transfer on the LOCO models (exploratory, Fed-ISIC2019 reused)
+
+For each LOCO model, the held-out center is treated as having no labels: temperature from the source
+centers' validation lesions, and the three label-free thresholds of E10 from the source centers' test
+scores; coverage on all test images of the held-out center. This is labelled exploratory because these
+test pools were used before; E10 is the confirmatory counterpart on new data.
+
+### E13. Validity of the conformal intervals (answers point 2)
+
+Bootstrap intervals for the worst-center q10 are not used for any decision in the manuscript. Their
+behaviour is checked by subsampling: for the six LOCO pools of seed 0 (one per held-out center) and each encoder, a random
+half of each center's test lesions is drawn without replacement (200 times); on each half the
+identity-preserving lesion bootstrap (100 replicates × 50 draws) gives a 95% percentile interval for the
+EB minus client-wise gain, and the estimand is the mean gain over 1,000 random halves (each with
+100 draws). Reported: bias of the bootstrap mean, and the share of intervals that contain the estimand.
+A bootstrap interval is shown in the manuscript only if this share is ≥ 0.90; otherwise model-level
+(E5/E6) and site-level (E10) replication summaries are shown instead.
+
 ## 6. Experiments
 
 | ID | Content | Runs (model A; models A-frozen and B take minutes each) | RQ |
@@ -214,3 +339,4 @@ Model A total: about 143 run slots; the 12 E1 runs at 9 rounds (FedAvg and poole
 | 7 Nov 2026 (v0.12) | Section 5c added: E8 randomized sibling-exposure crossover (primary test fixed) and E9 capacity-matched two-layer heads for model B; post hoc sensitivity analyses on existing predictions: cluster bootstrap keeping lesion identity, one-image-per-lesion conformal evaluation, exact-quantile check of the histogram thresholds, calibration-only variability of the lower-tail coverage on a fixed evaluation half, size-matched ECE with NLL and Brier, NLL-optimal global temperature, leave-one-center-out dose-response, per-center set sizes, validation–test overlap audit of the image-level splits, label-shift-weighted federated conformal comparator (personalized FCP was not implemented), data/split audit tables | External review of the manuscript (6 November 2026) after all E0–E7 results; written before any E8/E9 model was trained |
 | 8 Nov 2026 (post hoc, no protocol change) | Further post hoc analyses on existing predictions, after the E8/E9 results: class-conditional (Mondrian) coverage diagnostic on Fed-ISIC2019 and PAD-UFES-20; EB-ShrinkFCP variants (random-effects mean, variance floors, no images-per-lesion factor, lesion-bootstrap variance); simulation with clustered synthetic scores and calibration-budget curves; client × class matched nearest-neighbour proximity (scripts/nn_matched.py); training-budget controls with new runs (FedAvg-FT with 1–100 local steps, FedAvg with 27 rounds, pooled and local-only with 5 and 60 epochs; seeds 0–2; scripts/run_budget_ft.ps1); literature table of Fed-ISIC2019 evaluations | Remaining points of the external review of 6 November 2026; none changes a pre-specified test or its outcome |
 | 9 Nov 2026 (reporting change, no protocol change) | Conformal inference: the pre-specified bootstrap for RQ4/5b, which let copies of a resampled lesion fall into both halves, is reported only as the historical outcome and superseded for inference by the identity-preserving bootstrap (500 x 100 draws, paired) with 1,000-draw point estimates; post hoc analyses (scripts/followup_analyses.py): held-out-only LOCO conformal view, both aggregations of worst-client q10, Eq. (1) common-support sensitivity, realized calibration budgets and worst client per cap, E8 seed-level effects | Follow-up external review of 8 November 2026; no pre-specified test criterion changed |
+| 7 Dec 2026 (v0.13) | Section 5d added: E10 confirmatory test of EB-ShrinkFCP and label-free transfer on three new dermoscopy datasets (MILK10k, HIBA, Derm7pt) with fixed decision rules; E11 seed decomposition (split seeds 0–2 × training seeds 0–2); E12 label-free transfer on the LOCO models (exploratory); E13 subsampling check of the conformal bootstrap; bootstrap intervals for worst-center q10 no longer used for decisions; the 5b test is relabelled developmental | Faculty review of 7 December 2026 (seed confounding, invalid interval, reuse of test pools); written before any external image, label audit or prediction and before any E11 model was trained |
