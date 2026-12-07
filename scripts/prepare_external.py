@@ -147,6 +147,9 @@ def table_isic(ds):
                 broad = g.set_index("lesion_id")[cats].idxmax(axis=1).str.lower()
                 out["diagnosis"] = out.lesion_id.map(broad).fillna(out["diagnosis"])
                 out["target"] = out.lesion_id.map(broad).map(MILK_BROAD)
+                # protocol v0.13: melanoma metastases are excluded (MILK10k's broad MEL category includes them)
+                spec = pd.Series([most_specific(r, dcols) for r in m[dcols].to_dict("records")] if dcols else [None] * len(m))
+                out.loc[spec.fillna("").str.lower().str.contains("metasta").values, "target"] = None
                 break
     site_col = next((c for c in m.columns if c.lower() in ("institution", "site", "center", "centre")), None)
     if site_col is None and "attribution" in m.columns and m.attribution.nunique() > 1:
