@@ -7,7 +7,7 @@ Colours: a validated colour-blind-safe categorical palette (adjacent-pair CVD dE
 identity is never carried by colour alone (direct labels, markers or legends).
 
 Usage (from the repo folder):  python scripts\\make_figures.py
-Writes figures/Fig1_*.pdf ... figures/Fig8_*.pdf and figures/FigS1_*.pdf (PDF only)
+Writes figures/Fig1_*.pdf ... figures/Fig9_*.pdf and figures/FigS1_*.pdf (PDF only)
 """
 import json
 import os
@@ -519,11 +519,9 @@ def fig6():
         ax.set_xticklabels([str(c) for c in range(6)])
         ax.set_xlim(-0.5, 5.5)
         ax.set_xlabel("Evaluation client (mean over all 18 LOCO models)")
-        cs = load("Conformal_sensitivity.json")[("A" if letter == "a" else "B") + "/E6_loco"]
-        g = cs["mc_1000"]["eb"]["worst_center_q10"] - cs["mc_1000"]["clientwise"]["worst_center_q10"]
-        lo, hi = cs["boot_identity_500x100"]["clientwise"]
-        ax.text(0.02, 0.03, f"EB-ShrinkFCP vs client-wise, worst-client q10 (1,000 draws): {100 * g:+.1f} pts\n"
-                f"corrected bootstrap [{100 * lo:.1f}, {100 * hi:.1f}] (coverage not validated)",
+        ml = load("Faculty_checks.json")["model_level_eb_vs_clientwise"]["A" if letter == "a" else "B"]
+        ax.text(0.02, 0.03, f"EB-ShrinkFCP minus client-wise, worst-client q10: mean {100 * ml['mean_gain']:+.1f} pts,\n"
+                f"{ml['n_positive']} of {ml['n_models']} models positive (developmental; Fed-ISIC2019 reused)",
                 transform=ax.transAxes, fontsize=6.0, color=INK)
         panel(ax, letter, title + " (leave-one-client-out, LAC, α = 0.1)", x=0.0)
     axs[0].set_ylabel("Coverage: mean (marker), 10th percentile (tick)")
@@ -628,11 +626,11 @@ def fig7():
 def fig_framework():
     sib, _, per_center = schematic_images()
     S = [lesion_img(n) for n in sib]
-    W, Hin = DOUBLE, 3.45
+    W, Hin = DOUBLE, 3.72
     fig, ax = canvas(W, Hin)
-    H = 100 * Hin / W                                  # about 48 units
+    H = 100 * Hin / W                                  # about 52 units
     SOFT, PALE_V = "#f6f6f4", "#f1effc"
-    BOT = 8.6                                           # bottom of the four stage panels
+    BOT = 12.4                                          # bottom of the four stage panels
 
     def stage(x, w, n, title):
         rbox(ax, x, BOT, w, H - BOT - 0.4, fc=SOFT, ec="none", r=1.4)
@@ -701,7 +699,7 @@ def fig_framework():
     # 4 evaluation: four question tiles with small glyphs
     stage(65.6, 34.0, "4", "Reliability evaluation")
     tiles = [("RQ2", "Leakage inflation", "full minus new-lesion BA"), ("RQ1", "Calibration", "ECE per client"),
-             ("RQ1 · RQ4", "Conformal coverage", "EB-ShrinkFCP (proposed)"), ("RQ3", "Personalization", "H3b; per-client change")]
+             ("RQ1 · RQ4", "Conformal coverage", "per-client thresholds"), ("RQ3", "Personalization", "H3b; per-client change")]
     tw, th = 15.7, 15.4
     for k, (rq, t, sub) in enumerate(tiles):
         x0 = 66.6 + (k % 2) * (tw + 0.8)
@@ -752,19 +750,74 @@ def fig_framework():
             ax.plot(gx + 10.3, gy + gh * 0.55, "o", ms=2.1, color=MUTED)
             ax.text(gx + 11.0, gy + gh * 0.55, "global", fontsize=4.6, color=INK2, va="center")
 
-    # bottom ribbon: stress tests and pre-registration
-    rbox(ax, 0.3, 0.4, 99.4, 7.0, fc="white", ec=AXIS, lw=0.6, r=1.2)
-    ax.text(1.6, 5.4, "Stress tests", fontsize=6.0, weight="bold", va="center")
-    ax.text(11.4, 5.4, "leave-one-client-out models  ·  PAD-UFES-20 smartphone images (domain shift)",
-            fontsize=5.5, color=INK2, va="center")
-    ax.text(1.6, 2.4, "Controls", fontsize=6.0, weight="bold", va="center")
-    ax.text(11.4, 2.4, "E8: randomized sibling exposure on fixed test images  ·  E9: capacity-matched heads",
-            fontsize=5.5, color=INK2, va="center")
-    ax.plot([57.6, 57.6], [1.8, 6.0], color=AXIS, lw=0.6)
-    ax.text(59.0, 3.9, "Fixed protocol", fontsize=6.0, weight="bold", va="center")
-    ax.text(68.6, 3.9, "versions v0.1–v0.12 → tagged code → runs → pre-specified tests",
-            fontsize=5.4, color=INK2, va="center")
+    # bottom ribbon: stress tests, controls and the fixed protocol (three rows)
+    rbox(ax, 0.3, 0.4, 99.4, 10.8, fc="white", ec=AXIS, lw=0.6, r=1.2)
+    rows = (("Stress tests", "leave-one-client-out models  ·  PAD-UFES-20 smartphone images  ·  "
+             "E10: three new dermoscopy sites (MILK10k, HIBA, Derm7pt), pre-registered"),
+            ("Controls", "E8: randomized sibling exposure  ·  E9: capacity-matched heads  ·  "
+             "E11: split seed × training seed  ·  E13: bootstrap check"),
+            ("Fixed protocol", "versions v0.1–v0.13 → tagged code → runs → pre-specified tests, "
+             "with failed tests reported"))
+    for k, (head, body) in enumerate(rows):
+        y = 9.0 - k * 3.3
+        ax.text(1.6, y, head, fontsize=6.0, weight="bold", va="center")
+        ax.text(13.4, y, body, fontsize=5.5, color=INK2, va="center")
     save(fig, "Fig2_framework")
+
+# ---------------------------------------------------------------- Fig. 9 independent confirmation on new sites (E10)
+def fig_external():
+    d = load("External_E10.json")["models"]
+    sites = [("derm7pt", "Derm7pt"), ("hiba", "HIBA"), ("milk10k", "MILK10k")]
+    budgets = [25, 50, 100, 200]
+    meth = [("global", "Global", MUTED, "o"), ("local", "Local (site's own labels)", AQUA, "s"),
+            ("eb", "EB-ShrinkFCP", VIOLET, "D")]
+    free = [("pooled", "Source-pooled", MUTED, "o"), ("eb_prior_mean", "EB prior mean", VIOLET, "D"),
+            ("mlls_lsw", "Label-shift weighted", ORANGE, "^")]
+    fig, axs = plt.subplots(2, 3, figsize=(DOUBLE, 3.9), sharey=True, sharex=True,
+                            gridspec_kw={"wspace": 0.06, "hspace": 0.30})
+    xpos = {0: 0, 25: 1.4, 50: 2.4, 100: 3.4, 200: 4.4}
+    for r, m in enumerate(("A", "B")):
+        for c, (key, name) in enumerate(sites):
+            ax = axs[r, c]
+            res = d[m]["results"][key]["lac_0.1"]
+            n_les = d[m]["sites"][key]["lesions"]
+            for (k, lab, col, mk), o in zip(free, (-0.24, 0.0, 0.24)):
+                v = res["0"][k]["mean_cov"]
+                ax.plot(xpos[0] + o, v, mk, ms=3.8, mfc="white", mec=col, mew=1.0, zorder=3)
+            for (k, lab, col, mk), o in zip(meth, (-0.22, 0.0, 0.22)):
+                xs = np.array([xpos[n] for n in budgets if str(n) in res]) + o
+                mean = [res[str(n)][k]["mean_cov"] for n in budgets if str(n) in res]
+                q10 = [res[str(n)][k]["q10"] for n in budgets if str(n) in res]
+                ax.vlines(xs, q10, mean, color=col, lw=0.9)
+                ax.plot(xs, mean, mk, ms=3.6, mfc=col, mec="white", mew=0.5, ls="", zorder=3)
+                ax.plot(xs, q10, "_", ms=4, color=col, mew=1.0)
+            ax.axhline(0.9, color=INK, lw=0.7, ls=(0, (4, 2)))
+            ax.axhline(0.85, color=RED, lw=0.6, ls=(0, (1, 1.5)))
+            ax.axvline(0.7, color=GRID, lw=0.6)
+            ax.set_xticks([xpos[n] for n in (0, 25, 50, 100, 200)])
+            ax.set_xticklabels(["0", "25", "50", "100", "200"])
+            ax.set_xlim(-0.5, 4.8)
+            if r == 0:
+                ax.set_title(f"{name} ({n_les:,} lesions)", fontsize=7.5, weight="normal", loc="left")
+            if r == 1:
+                ax.set_xlabel("Labelled lesions of the new site")
+            if c == 0:
+                ax.set_ylabel(f"Model {m}\ncoverage")
+    axs[0, 0].set_ylim(0.78, 1.0)
+    axs[0, 0].text(0.02, 0.97, "no labels", transform=axs[0, 0].transAxes, fontsize=5.8, color=INK2, va="top")
+    h = [Line2D([], [], marker=mk, ls="", mfc=col, mec="white", color=col, ms=4) for _, _, col, mk in meth]
+    l = [lab for _, lab, _, _ in meth]
+    h += [Line2D([], [], marker=mk, ls="", mfc="white", mec=col, ms=4) for _, _, col, mk in free]
+    l += [f"{lab} (no labels)" for _, lab, _, _ in free]
+    h += [Line2D([], [], color=INK, lw=0.7, ls=(0, (4, 2))), Line2D([], [], color=RED, lw=0.6, ls=(0, (1, 1.5)))]
+    l += ["Target 0.90", "Failure line 0.85"]
+    fig.legend(h, l, loc="lower center", ncol=4, bbox_to_anchor=(0.5, 0.965), handletextpad=0.2, columnspacing=1.0)
+    fig.text(0.5, 0.958, "Filled marker: mean coverage over 500 calibration draws; tick: 10th percentile (q10); "
+             "open marker: no labels from the new site (LAC, α = 0.1; mean of 5 seeds)",
+             ha="center", va="top", fontsize=6.0, color=INK2)
+    fig.subplots_adjust(top=0.86)
+    save(fig, "Fig9_external_sites")
+
 
 # ---------------------------------------------------------------- Fig. S1 proximity examples (supplementary)
 def figS_proximity(encoder="panderm", seed=0, n_leaked=4, n_new=2):
@@ -820,4 +873,5 @@ if __name__ == "__main__":
     fig5()
     fig6()
     fig7()
+    fig_external()
     figS_proximity()
