@@ -1,0 +1,4 @@
+2026-12-07 07:53 | pandermfrozen_fedavg_r9_s1 | split splits\e1\resplit_lesion_seed0_val.csv | updates 6400 | git fefb819
+  fedavg: 9 rounds x 6400 updates, pooled training loss by round 5.7089 5.0983 4.8866 4.7779 4.6709 4.5440 4.5123 4.4492 4.4166
+balanced accuracy  pooled 0.5441 | mean of centers 0.5567 | per center 0.499 0.778 0.677 0.501 0.373 0.512
+saved to runs\resplit_lesion_seed0_val\pandermfrozen_fedavg_r9_s1 (858 s)

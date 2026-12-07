@@ -1,0 +1,20 @@
+{
+  "bacc_center_0": 0.6230811133858942,
+  "bacc_center_1": 0.5234086021505376,
+  "bacc_center_2": 0.6056176029514481,
+  "bacc_center_3": 0.47309186566647105,
+  "bacc_center_4": 0.3043434447705141,
+  "bacc_center_5": 0.5307692307692308,
+  "bacc_pooled": 0.5754596018225915,
+  "bacc_mean_of_centers": 0.5100519766156826,
+  "method": "fedavg",
+  "seed": 2,
+  "split": "splits\\e1\\resplit_image_seed0_val.csv",
+  "rounds": 9,
+  "updates": 100,
+  "lr": 0.01,
+  "amp": true,
+  "minutes": 21.5,
+  "git": "fefb819",
+  "eval_model": "client 0 copy"
+}

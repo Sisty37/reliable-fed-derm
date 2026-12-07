@@ -1,0 +1,20 @@
+{
+  "bacc_center_0": 0.47971429843628877,
+  "bacc_center_1": 0.7044310850439883,
+  "bacc_center_2": 0.6213167045781369,
+  "bacc_center_3": 0.4855124351808987,
+  "bacc_center_4": 0.40992366036975314,
+  "bacc_center_5": 0.6492673992673993,
+  "bacc_pooled": 0.5042634335225527,
+  "bacc_mean_of_centers": 0.5583609304794108,
+  "method": "fedavg",
+  "seed": 0,
+  "split": "splits\\e1\\resplit_lesion_seed2_val.csv",
+  "rounds": 9,
+  "updates": 100,
+  "lr": 0.01,
+  "amp": true,
+  "minutes": 21.3,
+  "git": "fefb819",
+  "eval_model": "client 0 copy"
+}

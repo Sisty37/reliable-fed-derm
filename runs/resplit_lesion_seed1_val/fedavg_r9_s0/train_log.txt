@@ -1,0 +1,14 @@
+2026-12-07 10:54 | fedavg_r9_s0 | split splits\e1\resplit_lesion_seed1_val.csv | device cuda (NVIDIA GeForce RTX 4050 Laptop GPU) | AMP True | lr 0.01 | git fefb819
+train images per center: 0:8988, 1:2848, 2:2440, 3:1634, 4:591, 5:318
+  round 1/9  client losses 10.856 2.046 5.468 9.986 2.117 1.776  (196 s)
+  round 2/9  client losses 8.555 1.027 3.684 7.832 1.672 0.963  (322 s)
+  round 3/9  client losses 7.471 0.795 3.098 6.709 1.615 0.823  (447 s)
+  round 4/9  client losses 6.252 0.763 2.475 6.204 1.533 0.761  (573 s)
+  round 5/9  client losses 5.548 0.641 2.574 5.922 1.482 0.750  (700 s)
+  round 6/9  client losses 5.534 0.680 2.266 5.863 1.414 0.692  (825 s)
+  round 7/9  client losses 4.881 0.546 2.175 5.220 1.412 0.724  (951 s)
+  round 8/9  client losses 4.452 0.506 2.001 4.927 1.347 0.623  (1076 s)
+  round 9/9  client losses 4.037 0.435 2.350 4.696 1.299 0.726  (1201 s)
+validation predictions saved (1782 images)
+balanced accuracy  pooled 0.4946 | mean of centers 0.5106 | per center 0.475 0.738 0.545 0.346 0.403 0.556
+saved to runs\resplit_lesion_seed1_val\fedavg_r9_s0 (21.3 min)

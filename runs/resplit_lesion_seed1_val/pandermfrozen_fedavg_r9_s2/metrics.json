@@ -1,0 +1,32 @@
+{
+  "bacc_center_0": 0.5001363849047993,
+  "bacc_center_1": 0.7723988269794722,
+  "bacc_center_2": 0.44957914532979243,
+  "bacc_center_3": 0.5910865804771046,
+  "bacc_center_4": 0.34492683094679827,
+  "bacc_center_5": 0.3769230769230769,
+  "bacc_pooled": 0.5213264212017481,
+  "bacc_mean_of_centers": 0.5058418075935073,
+  "encoder": "panderm",
+  "method": "fedavg",
+  "head": "linear",
+  "seed": 2,
+  "split": "splits\\e1\\resplit_lesion_seed1_val.csv",
+  "rounds": 9,
+  "updates": 6400,
+  "ft_steps": null,
+  "epochs": null,
+  "train_loss_by_round": [
+    5.723135375976563,
+    5.226557826995849,
+    4.981799602508545,
+    4.828281211853027,
+    4.732408905029297,
+    4.613575267791748,
+    4.566631031036377,
+    4.52140588760376,
+    4.45752534866333
+  ],
+  "git": "fefb819",
+  "seconds": 677.3
+}
