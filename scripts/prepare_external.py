@@ -170,6 +170,7 @@ def table_derm7pt():
     out["patient_id"] = out["lesion_id"]
     out["target"] = out["diagnosis"].map(map_text)
     out["site_raw"] = "derm7pt"
+    out["src"] = [os.path.join(os.path.dirname(os.path.dirname(meta)), "images", d) for d in m["derm"].astype(str)]
     out["prior_isic"] = ""
     return out, meta, None, []
 
@@ -253,7 +254,9 @@ def build():
         else:
             t["site"] = ds
         idx = image_index(ds)
-        missing = [n for n in t.name if n.lower() not in idx]
+        if "src" in t.columns:   # Derm7pt: the exact dermoscopic file from meta.csv, never a clinical image of the same name
+            idx = {n.lower(): s for n, s in zip(t.name, t.src)}
+        missing = [n for n in t.name if n.lower() not in idx or not os.path.exists(idx[n.lower()])]
         assert not missing, f"{ds}: {len(missing)} images not found, e.g. {missing[:3]}"
         out_dir = os.path.join(ROOT, "preprocessed", ds)
         os.makedirs(out_dir, exist_ok=True)

@@ -1,0 +1,43 @@
+dataset,diagnosis,class,images
+derm7pt,basal cell carcinoma,BCC,42
+derm7pt,seborrheic keratosis,BKL,45
+derm7pt,dermatofibroma,DF,20
+derm7pt,lentigo,EXCLUDED,24
+derm7pt,melanosis,EXCLUDED,16
+derm7pt,miscellaneous,EXCLUDED,8
+derm7pt,melanoma metastasis,EXCLUDED,4
+derm7pt,melanoma (less than 0.76 mm),MEL,102
+derm7pt,melanoma (in situ),MEL,64
+derm7pt,melanoma (0.76 to 1.5 mm),MEL,53
+derm7pt,melanoma (more than 1.5 mm),MEL,28
+derm7pt,melanoma,MEL,1
+derm7pt,clark nevus,NV,399
+derm7pt,reed or spitz nevus,NV,79
+derm7pt,dermal nevus,NV,33
+derm7pt,blue nevus,NV,28
+derm7pt,congenital nevus,NV,17
+derm7pt,combined nevus,NV,13
+derm7pt,recurrent nevus,NV,6
+derm7pt,vascular lesion,VASC,29
+hiba,Solar or actinic keratosis,AK,46
+hiba,Basal cell carcinoma,BCC,230
+hiba,Seborrheic keratosis,BKL,47
+hiba,Solar lentigo,BKL,14
+hiba,Lichen planus like keratosis,BKL,1
+hiba,Dermatofibroma,DF,39
+hiba,"Melanoma, NOS",MEL,196
+hiba,Nevus,NV,555
+hiba,"Squamous cell carcinoma, NOS",SCC,111
+hiba,Benign soft tissue proliferations - Vascular,VASC,41
+milk10k,akiec,AK,303
+milk10k,bcc,BCC,2522
+milk10k,bkl,BKL,544
+milk10k,df,DF,52
+milk10k,inf,EXCLUDED,50
+milk10k,ben_oth,EXCLUDED,44
+milk10k,mel,EXCLUDED,14
+milk10k,mal_oth,EXCLUDED,9
+milk10k,mel,MEL,436
+milk10k,nv,NV,746
+milk10k,sccka,SCC,473
+milk10k,vasc,VASC,47

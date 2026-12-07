@@ -1,0 +1,65 @@
+==================== milk10k
+  image files found: 10480
+  --- data\external\milk10k\metadata.csv: 10480 rows
+      columns: ['isic_id', 'attribution', 'copyright_license', 'age_approx', 'anatom_site_general', 'anatom_site_special', 'concomitant_biopsy', 'diagnosis_1', 'diagnosis_2', 'diagnosis_3', 'diagnosis_4', 'diagnosis_confirm_type', 'image_manipulation', 'image_type', 'lesion_id', 'melanocytic', 'sex']
+      attribution: 1 distinct; MILK study team (10480)
+      copyright_license: 1 distinct; CC-BY-NC (10480)
+      diagnosis_1: 3 distinct; Malignant (7268); Benign (2966); Indeterminate (246)
+      diagnosis_2: 19 distinct; Malignant adnexal epithelial proliferations - Follicular (5044); Benign melanocytic proliferations (1492); Malignant epidermal proliferations (1306); Benign epidermal proliferations (1090); Malignant melanocytic proliferations (Melanoma) (900); Indeterminate epidermal proliferations (246); Benign soft tissue proliferations - Fibro-histiocytic (112); Benign soft tissue proliferations - Vascular (98); Inflammatory or infectious diseases (94); Flat melanotic pigmentations - not melanocytic nevus (18); Collision - At least one malignant proliferation (18); Benign - Other (16); Collision - Only benign proliferations (14); Exogenous (12); Benign adnexal epithelial proliferations - Follicular (6); Benign adnexal epithelial proliferations - Sebaceous (4); Cysts (4); Mast cell proliferations (4); Benign adnexal epithelial proliferations - Apocrine or Eccrine (2)
+      diagnosis_3: 27 distinct; Basal cell carcinoma (5044); Nevus (1492); Seborrheic keratosis (680); Squamous cell carcinoma, Invasive (622); Melanoma Invasive (510); Melanoma in situ (362); Squamous cell carcinoma in situ (360); Keratoacanthoma (324); Lichen planus like keratosis (270); Solar or actinic keratosis (246); Solar lentigo (126); Dermatofibroma (104); Hemangioma (68); Melanoma metastasis (28); Angiokeratoma (14); Mucosal melanotic macule (14); Pyogenic granuloma (12); Clear cell acanthoma (8); Trichoblastoma (6); Juvenile xanthogranuloma (6); Porokeratosis (6); Sebaceous hyperplasia (4); Infundibular or epidermal cyst (4); Ink-spot lentigo (4); Mastocytosis (4); Supernumerary nipple (2); Molluscum (2)
+      diagnosis_4: 15 distinct; Nevus, NOS, Compound (406); Squamous cell carcinoma in situ, Bowens disease (360); Nevus, NOS, Junctional (212); Nevus, NOS, Dermal (132); Nevus, Congenital (122); Nevus, Acral (72); Nevus, Reed (64); Blue nevus (62); Nevus, Combined (36); Nevus, Spitz (26); Nevus, Recurrent or persistent (16); Nevus, Spilus (6); Nevus, BAP-1 deficient (4); Nevus, Balloon cell (2); Hemangioma, Hobnail (2)
+      diagnosis_confirm_type: 2 distinct; histopathology (10032); single contributor clinical assessment (448)
+      image_type: 2 distinct; dermoscopic (5240); clinical: close-up (5240)
+  --- data\external\milk10k\supplements\training_gt.csv: 5240 rows
+      columns: ['lesion_id', 'AKIEC', 'BCC', 'BEN_OTH', 'BKL', 'DF', 'INF', 'MAL_OTH', 'MEL', 'NV', 'SCCKA', 'VASC']
+  --- data\external\milk10k\supplements\training_input.csv: 10480 rows
+      columns: ['lesion_id', 'image_type', 'isic_id', 'attribution', 'copyright_license', 'image_manipulation', 'age_approx', 'sex', 'skin_tone_class', 'site', 'MONET_ulceration_crust', 'MONET_hair', 'MONET_vasculature_vessels', 'MONET_erythema', 'MONET_pigmented', 'MONET_gel_water_drop_fluid_dermoscopy_liquid', 'MONET_skin_markings_pen_ink_purple_pen']
+      image_type: 2 distinct; clinical: close-up (5240); dermoscopic (5240)
+      attribution: 1 distinct; MILK study team (10480)
+      copyright_license: 1 distinct; CC-BY-NC (10480)
+      site: 7 distinct; trunk (3850); head_neck_face (2982); lower_extremity (2046); upper_extremity (1334); hand (144); foot (46); genital (16)
+  --- data\external\milk10k\supplements\training_supp.csv: 10480 rows
+      columns: ['isic_id', 'diagnosis_full', 'diagnosis_confirm_type', 'invasion_thickness_interval']
+      diagnosis_full: 48 distinct; Basal cell carcinoma (5044); Seborrheic keratosis (680); Squamous cell carcinoma, Invasive (622); Melanoma Invasive (510); Nevus, NOS, Compound (406); Melanoma in situ (362); Squamous cell carcinoma in situ, Bowens disease (360); Nevus (332); Keratoacanthoma (324); Lichen planus like keratosis (270); Solar or actinic keratosis (246); Nevus, NOS, Junctional (212); Nevus, NOS, Dermal (132); Solar lentigo (126); Nevus, Congenital (122); Dermatofibroma (104); Inflammatory or infectious diseases (92); Nevus, Acral (72); Hemangioma (66); Nevus, Reed (64); Blue nevus (62); Nevus, Combined (36); Melanoma metastasis (28); Nevus, Spitz (26); Collision - At least one malignant proliferation (18); Benign - Other (16); Nevus, Recurrent or persistent (16); Angiokeratoma (14); Collision - Only benign proliferations (14); Mucosal melanotic macule (14); Exogenous (12); Pyogenic granuloma (12); Clear cell acanthoma (8); Trichoblastoma (6); Juvenile xanthogranuloma (6); Nevus, Spilus (6); Porokeratosis (6); Sebaceous hyperplasia (4); Infundibular or epidermal cyst (4); Benign soft tissue proliferations - Vascular (4); Ink-spot lentigo (4); Nevus, BAP-1 deficient (4); Mastocytosis (4); Benign soft tissue proliferations - Fibro-histiocytic (2); Supernumerary nipple (2); Nevus, Balloon cell (2); Hemangioma, Hobnail (2); Molluscum (2)
+      diagnosis_confirm_type: 2 distinct; histopathology (10032); single contributor clinical assessment (448)
+  metadata used: data\external\milk10k\metadata.csv; site column: None; prior-ISIC columns: []
+  dermoscopic images: 5240, lesions: 5240, patients: 5240
+  mapped images: 5123, lesions: 5123
+  per class (lesions): MEL 436, NV 746, BCC 2522, AK 303, BKL 544, DF 52, VASC 47, SCC 473
+  per site (mapped lesions): milk10k 5123
+  lesions with more than one class among their images: 0
+==================== hiba
+  image files found: 1635
+  --- data\external\hiba\metadata.csv: 1635 rows
+      columns: ['isic_id', 'attribution', 'copyright_license', 'age_approx', 'anatom_site_general', 'anatom_site_special', 'benign_malignant', 'concomitant_biopsy', 'dermoscopic_type', 'diagnosis', 'diagnosis_1', 'diagnosis_2', 'diagnosis_3', 'diagnosis_confirm_type', 'family_hx_mm', 'fitzpatrick_skin_type', 'image_type', 'lesion_id', 'patient_id', 'personal_hx_mm', 'sex']
+      attribution: 1 distinct; Hospital Italiano de Buenos Aires (1635)
+      copyright_license: 1 distinct; CC-BY (1635)
+      diagnosis: 10 distinct; nevus (608); basal cell carcinoma (344); melanoma (261); squamous cell carcinoma (159); seborrheic keratosis (68); actinic keratosis (63); dermatofibroma (61); vascular lesion (51); solar lentigo (18); lichenoid keratosis (2)
+      diagnosis_1: 3 distinct; Benign (808); Malignant (764); Indeterminate (63)
+      diagnosis_2: 8 distinct; Benign melanocytic proliferations (608); Malignant adnexal epithelial proliferations - Follicular (344); Malignant melanocytic proliferations (Melanoma) (261); Malignant epidermal proliferations (159); Benign epidermal proliferations (88); Indeterminate epidermal proliferations (63); Benign soft tissue proliferations - Fibro-histiocytic (61); Benign soft tissue proliferations - Vascular (51)
+      diagnosis_3: 9 distinct; Nevus (608); Basal cell carcinoma (344); Melanoma, NOS (261); Squamous cell carcinoma, NOS (159); Seborrheic keratosis (68); Solar or actinic keratosis (63); Dermatofibroma (61); Solar lentigo (18); Lichen planus like keratosis (2)
+      diagnosis_confirm_type: 2 distinct; histopathology (1050); single image expert consensus (2)
+      image_type: 3 distinct; dermoscopic (1280); clinical: overview (349); clinical: close-up (6)
+  metadata used: data\external\hiba\metadata.csv; site column: None; prior-ISIC columns: []
+  dermoscopic images: 1280, lesions: 1201, patients: 589
+  mapped images: 1280, lesions: 1201
+  per class (lesions): MEL 159, NV 553, BCC 224, AK 42, BKL 61, DF 39, VASC 40, SCC 83
+  per site (mapped lesions): hiba 1201
+  lesions with more than one class among their images: 0
+==================== derm7pt
+  image files found: 2013
+  --- data\external\derm7pt\release_v0\meta\meta.csv: 1011 rows
+      columns: ['case_num', 'diagnosis', 'seven_point_score', 'pigment_network', 'streaks', 'pigmentation', 'regression_structures', 'dots_and_globules', 'blue_whitish_veil', 'vascular_structures', 'level_of_diagnostic_difficulty', 'elevation', 'location', 'sex', 'management', 'clinic', 'derm', 'case_id', 'notes']
+      diagnosis: 20 distinct; clark nevus (399); melanoma (less than 0.76 mm) (102); reed or spitz nevus (79); melanoma (in situ) (64); melanoma (0.76 to 1.5 mm) (53); seborrheic keratosis (45); basal cell carcinoma (42); dermal nevus (33); vascular lesion (29); blue nevus (28); melanoma (more than 1.5 mm) (28); lentigo (24); dermatofibroma (20); congenital nevus (17); melanosis (16); combined nevus (13); miscellaneous (8); recurrent nevus (6); melanoma metastasis (4); melanoma (1)
+  --- data\external\derm7pt\release_v0\meta\test_indexes.csv: 395 rows
+      columns: ['indexes']
+  --- data\external\derm7pt\release_v0\meta\train_indexes.csv: 413 rows
+      columns: ['indexes']
+  --- data\external\derm7pt\release_v0\meta\valid_indexes.csv: 203 rows
+      columns: ['indexes']
+  metadata used: data\external\derm7pt\release_v0\meta\meta.csv; site column: None; prior-ISIC columns: []
+  dermoscopic images: 1011, lesions: 1011, patients: 1011
+  mapped images: 959, lesions: 959
+  per class (lesions): MEL 248, NV 575, BCC 42, BKL 45, DF 20, VASC 29
+  per site (mapped lesions): derm7pt 959
+  lesions with more than one class among their images: 0
