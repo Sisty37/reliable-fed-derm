@@ -17,7 +17,7 @@ apparent inflation of the primary FedAvg model met Gate~2. H3b was supported for
 model~B. The original shrinkage rule (ShrinkFCP) did not meet the RQ4 criterion for either encoder, and
 the empirical-Bayes rule (EB-ShrinkFCP) met the same criterion on held-out models for model~A but not for
 model~B; because RQ4 and test~5b require success for both encoders, neither is met overall. These conformal outcomes come from the pre-specified analysis, whose bootstrap was later found defective; Section~\ref{sec:res-conformal} gives the replication-based analysis. Transferred
-conformal thresholds failed on PAD-UFES-20 as defined in advance. The randomized sibling-exposure experiment (E8) met its pre-specified test. Of the tests added in version 0.13, the seed-decomposition rule (E11) was met; the confirmatory test of EB-ShrinkFCP on three new sites (H10) was not met for either encoder; and label-free thresholds failed the H12 rule at one new site for model~A and at all three for model~B with the source-pooled threshold. The following subsections
+conformal thresholds failed on PAD-UFES-20 as defined in advance. The randomized sibling-exposure experiment (E8) met its pre-specified test. Of the tests added in version 0.13, the seed-decomposition rule (E11) was met; the confirmatory test of EB-ShrinkFCP on three external datasets (H10) was not met for either encoder; and label-free thresholds failed the H12 rule on one external dataset for model~A and on all three for model~B with the source-pooled threshold. The following subsections
 report the results behind each test and the secondary analyses.
 
 \inputtable{Table2_scorecard}
@@ -39,8 +39,11 @@ Every encoder and training regime looked more accurate on the full image-level t
 new-lesion subset (Figure~\ref{fig:inflation}). For the primary FedAvg model~A, the apparent inflation was
 8.1 points (95\% CI 4.7--11.2; seeds 2.4, 8.6 and 13.3 points). Because split and training seeds
 coincided in these runs, E11 crossed three split seeds with three training seeds (Supplementary~S19). The
-inflation was positive in all 27 combinations: 2.2--13.3 points for model~A (mean 6.9), 5.8--13.8 for
-A-frozen and 5.0--13.3 for model~B, meeting the pre-specified robustness rule. Most of its variance came
+inflation was positive in all 27 combinations (three encoder configurations, each with nine seed pairs):
+2.2--13.3 points for model~A (mean 6.9), 5.8--13.8 for A-frozen and 5.0--13.3 for model~B; for model~A it
+was at least 2 points in all nine pairs, meeting the pre-specified robustness rule. The mean of 6.9 points
+over the nine pairs includes the three primary runs and six runs with other training seeds; it is a
+robustness check, not a replacement for the primary estimate of 8.1 points. Most of its variance came
 from the split seed (65\%, 86\% and 96\% for models A, A-frozen and B) rather than from the training seed
 (24\%, 0\% and 0\%), so the seed-to-seed spread reflects which lesions fall into the test set more than model
 initialization. It was similar for the frozen encoders,
@@ -331,7 +334,7 @@ below the 0.89 guard used for the pre-specified tests (Supplementary~S6).
   marker is the mean coverage and the tick the 10th percentile of coverage over draws (q10), not a confidence
   interval; dashed line: target coverage 0.90. The in-panel text gives the per-model gain of EB-ShrinkFCP over
   client-wise thresholds (developmental, as these test pools were used to design it); the held-out-only view is
-  given in Supplementary~S18 and the independent test on new sites in Fig.~\ref{fig:external}.}
+  given in Supplementary~S18 and the independent test on external datasets in Fig.~\ref{fig:external}.}
   \label{fig:conformal}
 \end{figure*}
 
@@ -375,10 +378,10 @@ class prevalence and label definitions, so it is not attributable to the imaging
   \label{fig:shift}
 \end{figure*}
 
-\subsection{Independent confirmation on new dermoscopy sites (RQ1, RQ4)}
+\subsection{Independent confirmation on external dermoscopy datasets (RQ1, RQ4)}
 \label{sec:res-external}
 
-The pre-registered test on three new dermoscopy sites did not confirm the lower-tail advantage of
+The pre-specified test on three external dermoscopy datasets did not confirm the lower-tail advantage of
 EB-ShrinkFCP (H10 not met for either encoder; Fig.~\ref{fig:external}; Table~\ref{tab:external}). The
 near-duplicate check flagged 99 MILK10k lesions (1.9\%) and none in HIBA or Derm7pt; the primary analysis
 excludes them, and keeping them changed no conclusion (Supplementary~S20). With 50 labelled lesions of the
@@ -387,23 +390,23 @@ for model~A (Derm7pt, HIBA, MILK10k; mean $-2.3$) and 0.9, 0.2 and 0.6 points fo
 the required 2 points). For model~A the reference at Derm7pt and HIBA was the global threshold, which
 over-covered Derm7pt (mean coverage 0.94) with larger sets than EB-ShrinkFCP (2.39 versus 2.18 classes); at
 HIBA, EB-ShrinkFCP's sets were 22\% larger than the global threshold's. EB-ShrinkFCP kept mean coverage
-between 0.90 and 0.92 at every site, as did the local thresholds.
+between 0.90 and 0.92 in every dataset, as did the local thresholds.
 
-Without labels from the new site, coverage depended on the site and the encoder (H12). The source-pooled
+Without labels from the external dataset, coverage depended on the dataset and the encoder (H12). The source-pooled
 threshold covered 0.941, 0.868 and 0.832 for model~A (failing at MILK10k) and 0.846, 0.834 and 0.843 for model~B
 (failing at all three sites); the EB prior mean failed at MILK10k for model~A only (0.84). Label-shift
 weighting did not fail at any site (0.88--0.97) but over-covered MILK10k with sets of 5.2 (model~A) and 4.2
 (model~B) of eight classes, against 2.8 and 2.5 for the pooled threshold. With 25 labelled lesions, local and
-EB-ShrinkFCP thresholds reached a mean coverage of 0.92--0.93 at every site, and EB-ShrinkFCP also had a q10 of at
-least 0.85 at 25 lesions in all six site--model pairs, whereas the local threshold needed 100 lesions in two
+EB-ShrinkFCP thresholds reached a mean coverage of 0.92--0.93 in every dataset, and EB-ShrinkFCP also had a q10 of at
+least 0.85 at 25 lesions in all six dataset--model pairs, whereas the local threshold needed 100 lesions in two
 of them (exploratory; Fig.~\ref{fig:external}). In an exploratory comparison at 50 lesions, the probability of
 a calibration draw with coverage below 0.85 was lowest for EB-ShrinkFCP in four of the six pairs; the
-pre-registered q10 criterion did not reward this, because it also favours a threshold that over-covers.
+pre-specified q10 criterion did not reward this, because it also favours a threshold that over-covers.
 
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=\textwidth]{Fig9_external_sites}
-  \caption{Conformal coverage on three new dermoscopy sites (E10; LAC, $\alpha=0.1$; models trained on
+  \caption{Conformal coverage on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$; models trained on
   Fed-ISIC2019 only; mean of five seeds). For each number of labelled lesions of the new site, the filled
   marker is the mean coverage over 500 calibration draws and the tick its 10th percentile (q10), not a
   confidence interval; open markers at 0 are label-free thresholds. Dashed line: target 0.90; dotted line:

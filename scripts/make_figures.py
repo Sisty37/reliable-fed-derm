@@ -753,7 +753,7 @@ def fig_framework():
     # bottom ribbon: stress tests, controls and the fixed protocol (three rows)
     rbox(ax, 0.3, 0.4, 99.4, 10.8, fc="white", ec=AXIS, lw=0.6, r=1.2)
     rows = (("Stress tests", "leave-one-client-out models  ·  PAD-UFES-20 smartphone images  ·  "
-             "E10: three new dermoscopy sites (MILK10k, HIBA, Derm7pt), pre-registered"),
+             "E10: three external dermoscopy datasets (MILK10k, HIBA, Derm7pt), pre-specified"),
             ("Controls", "E8: randomized sibling exposure  ·  E9: capacity-matched heads  ·  "
              "E11: split seed × training seed  ·  E13: bootstrap check"),
             ("Fixed protocol", "versions v0.1–v0.13 → tagged code → runs → pre-specified tests, "
@@ -800,7 +800,7 @@ def fig_external():
             if r == 0:
                 ax.set_title(f"{name} ({n_les:,} lesions)", fontsize=7.5, weight="normal", loc="left")
             if r == 1:
-                ax.set_xlabel("Labelled lesions of the new site")
+                ax.set_xlabel("Labelled lesions from the dataset")
             if c == 0:
                 ax.set_ylabel(f"Model {m}\ncoverage")
     axs[0, 0].set_ylim(0.78, 1.0)
@@ -813,7 +813,7 @@ def fig_external():
     l += ["Target 0.90", "Failure line 0.85"]
     fig.legend(h, l, loc="lower center", ncol=4, bbox_to_anchor=(0.5, 0.965), handletextpad=0.2, columnspacing=1.0)
     fig.text(0.5, 0.958, "Filled marker: mean coverage over 500 calibration draws; tick: 10th percentile (q10); "
-             "open marker: no labels from the new site (LAC, α = 0.1; mean of 5 seeds)",
+             "open marker: no labels from the external dataset (LAC, α = 0.1; mean of 5 seeds)",
              ha="center", va="top", fontsize=6.0, color=INK2)
     fig.subplots_adjust(top=0.86)
     save(fig, "Fig9_external_sites")

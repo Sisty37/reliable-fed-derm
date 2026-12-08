@@ -185,7 +185,7 @@ def table2():
         ex = load("External_E10.json")["models"]
         for mdl in ("A", "B"):
             h = ex[mdl]["H10"]
-            rows.append(("H10 (RQ4)" if mdl == "A" else "", "EB-ShrinkFCP, 3 new sites: same rule, by site"
+            rows.append(("H10 (RQ4)" if mdl == "A" else "", "EB-ShrinkFCP, 3 external datasets: same rule"
                          if mdl == "A" else "", mdl, f"mean {pts(h['mean_gain'])}", verdict(h["confirmed"])))
         for mdl in ("A", "B"):
             h = ex[mdl]["H12"]["pooled"]
@@ -205,7 +205,7 @@ the other tests are secondary and not adjusted for multiplicity. $^\dagger$Outco
 analysis, whose conformal bootstrap let copies of a resampled lesion fall into both halves; it is kept as the
 historical record and superseded; Section~\ref{sec:res-conformal} gives the replication-based analysis. E11, H10
 and H12 were added in protocol version 0.13 (Section~\ref{sec:confirm}); H10 decides by replication across the
-three new sites, not by an interval (per-site gains in Table~\ref{tab:external}), and H12 lists the mean coverage
+three external datasets, not by an interval (per-dataset gains in Table~\ref{tab:external}), and H12 lists the mean coverage
 of the source-pooled threshold at Derm7pt, HIBA and MILK10k (other label-free thresholds in Table~\ref{tab:external}).}
 \label{tab:scorecard}
 \begin{tabular}{@{}llccl@{}}
@@ -363,12 +363,12 @@ def table6():
             lines.append("\\midrule")
     body = r"""\begin{table*}[!t]
 \centering
-\caption{Independent test on three new dermoscopy sites (E10; LAC, $\alpha=0.1$; mean of five seeds; 500
+\caption{Independent test on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$; mean of five seeds; 500
 calibration draws per budget). Label-free: mean coverage with no labels from the site, for the source-pooled
 threshold, the EB prior mean and label-shift weighting (mean set size of eight classes in parentheses); H12
 fails a threshold below 0.85 (bold). With 50 labelled lesions: q10 of coverage for the global, local and EB-ShrinkFCP
 thresholds; gain of EB-ShrinkFCP over the better of global and local (points), its set-size ratio to that
-reference and its mean coverage. H10 required a gain $>0$ at every site, a mean gain $\ge 2$ points, a size
+reference and its mean coverage. H10 required a gain $>0$ in every dataset, a mean gain $\ge 2$ points, a size
 ratio $\le 1.10$ and a mean coverage $\ge 0.89$; it was not met for either model. MILK10k excludes 99 lesions
 with a near-duplicate in Fed-ISIC2019; the number of lesions analysed is given in parentheses.}
 \label{tab:external}

@@ -7,10 +7,12 @@ across its acquisition-source clients. Models look about 8 balanced-accuracy poi
 test sets than on their new-lesion subsets, and up to 16 points better for centralized training.
 In a randomized experiment on fixed test images, which covers lesions with several images, adding sibling
 images to training raised balanced accuracy by 9.1 points for FedAvg, with effects between 4.5 and 28.8
-points across training regimes. Leakage also changed which methods appeared best, mainly among classifiers
+points across training regimes, and the inflation was positive in all 27 combinations of encoder, split seed and training seed (three encoders $\times$ nine seed pairs), and at least 2 points in all nine pairs for model~A. Leakage also changed which methods appeared best, mainly among classifiers
 that differed in head architecture or training regime. At the level of individual clients, a shared conformal threshold under-covered some
-sites; an empirical-Bayes shrinkage of per-client thresholds kept mean client coverage near the target and
-showed an encoder-dependent empirical lower-tail advantage, while a fixed shrinkage rule failed its pre-specified test. Reliability dropped on unseen clients and further on smartphone images, where local recalibration with labelled target data restored marginal coverage only with prediction sets of four to five of six classes. We recommend that federated medical
-imaging benchmarks with repeated imaging use lesion- or patient-grouped splits and report calibration and
-coverage per client, and we release the corrected splits, code, predictions and protocol history to
+sites. A fixed shrinkage rule failed its pre-specified test, and an empirical-Bayes shrinkage of per-client
+thresholds, developed on the benchmark, kept mean client coverage near the target there but did not keep its
+lower-tail advantage in a pre-specified test on three external dermoscopy datasets. Without target labels, transferred
+thresholds were unreliable, whereas 25 labelled lesions from a new site restored the target on average. Reliability dropped on unseen clients and further on smartphone images, where local recalibration with labelled target data restored marginal coverage only with prediction sets of four to five of six classes. We recommend that federated medical
+imaging benchmarks with repeated imaging use lesion- or patient-grouped splits, report calibration and
+coverage per client and confirm new methods on independent data, and we release the corrected splits, code, predictions and protocol history to
 support this.

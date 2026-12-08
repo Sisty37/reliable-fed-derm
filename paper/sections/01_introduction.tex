@@ -60,16 +60,21 @@ lesion-grouped splits, up to eight federated, personalized, centralized and loca
 encoder configurations (a fine-tuned convolutional network, the same network frozen, and a frozen
 dermatology foundation model). We evaluate accuracy, rankings, calibration and conformal coverage per
 client, on held-out clients and on smartphone images, under a version-controlled protocol, and report
-failed tests alongside successful ones. Our contributions are:
+failed tests alongside successful ones. After a faculty review pointed to reused test pools, confounded
+seeds and invalid intervals, we added a pre-specified test on three dermoscopy datasets that had not been
+used in the study, a decomposition of split and training seeds, and a check of the conformal intervals.
+Our contributions are:
 \begin{enumerate}
   \item A per-client audit of lesion-level leakage in Fed-ISIC2019 and of its consequences for accuracy,
-    rankings, calibration and coverage, with a randomized sibling-exposure experiment on fixed test images.
+    rankings, calibration and coverage, with a randomized sibling-exposure experiment on fixed test images
+    and a decomposition of split and training seeds.
   \item Evidence that leakage inflates accuracy also with frozen encoders, and randomized and
     capacity-matched experiments in which its effect differed between training regimes and heads,
     consistent with, but not isolating, an influence of fitting strength rather than personalization.
-  \item A per-client analysis of federated conformal coverage that accounts for repeated images, and
-    EB-ShrinkFCP, an exploratory empirical-Bayes rule for per-client thresholds whose lower-tail
-    advantage was encoder-dependent.
+  \item A per-client analysis of federated conformal coverage that accounts for repeated images, and a
+    pre-specified test on three external dermoscopy datasets in which an empirical-Bayes rule for per-client
+    thresholds (EB-ShrinkFCP), developed on the benchmark, did not keep its lower-tail advantage, and
+    thresholds transferred without target labels were unreliable.
   \item Lesion-grouped splits, code, predictions and the protocol history, released for leakage-free
     federated benchmarking.
 \end{enumerate}

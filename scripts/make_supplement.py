@@ -572,7 +572,9 @@ def s9():
             ("e7, PAD, NN tags", "5--6 Nov", "E0--E6", "pre-run tags; PAD interpretation rule; NN analysis exploratory"),
             ("v0.12", "7 Nov", "E0--E7, PAD, NN; external review", "E8, E9 and their tests; post hoc sensitivity analyses"),
             ("8 Nov (no new version)", "8 Nov", "all results, incl. E8, E9", "post hoc only: S12--S17"),
-            ("9 Nov (no new version)", "9 Nov", "all results; follow-up review", "conformal bootstrap superseded for inference; S18")]
+            ("9 Nov (no new version)", "9 Nov", "all results; follow-up review", "conformal bootstrap superseded for inference; S18"),
+            ("v0.13", "7 Dec", "all E0--E9 results; faculty review", "E10 (three external dermoscopy datasets, H10, H12), E11 (seed decomposition), E12, E13; written before any external image, label audit or prediction and before any E11 model"),
+            ("8 Dec (no new version)", "8 Dec", "E10 metadata and embedding similarities only", "label audit recorded; near-duplicate threshold of E10 replaced (see deviations)")]
     out = ["\\section*{S8. Protocol chronology and deviations}\n",
            table("Protocol versions and pre-run tags, with the results available when each was written.", "tab:s9", "llp{3.6cm}p{6.2cm}", "Version / tag & Date (2026) & Results available & Content",
                  [f"{a} & {b} & {c} & {d}" for a, b, c, d in rows], size="\\scriptsize", wide=True)]
@@ -584,7 +586,9 @@ def s9():
            "Personalized FCP not implemented (the public code trains feature-based density-ratio and generative models per target client; not adapted to this setting)",
            "Optional E4 and the original E8 (model C) not run; identifiers E8/E9 reused in v0.12",
            "U not re-tuned for the two-layer FedPer-style head (fixed before E7)",
-           "Post hoc sensitivity analyses added after the external reviews (S5, S7, S13--S18)"]
+           "Post hoc sensitivity analyses added after the external reviews (S5, S7, S13--S18)",
+           "E10 label audit (8 Dec, metadata only): MILK10k has no per-image institution field, so it is one site; it has no earlier-ISIC identifier, so only the near-duplicate rule applies; its broad melanoma category includes 14 metastases, excluded as the rule requires",
+           "E10 near-duplicate threshold replaced (8 Dec, before any E10 analysis): the pre-specified threshold (5th percentile of same-lesion similarity, 0.379) flagged all 7,283 external lesions; the threshold used is the 99th percentile of the nearest-different-lesion similarity in Fed-ISIC2019 (0.937); the pre-registered no-exclusion analysis is reported (S20)"]
     out.append("Deviations: " + "; ".join(f"({i + 1}) {x}" for i, x in enumerate(dev)) + ".\n")
     rows = [("v0.1, v0.2, v0.3", "tags v0.1--v0.3-protocol (5ca4821, 7a71c3e, 472196d)", "26--27 Oct", "design only"),
             ("v0.4, v0.5, v0.6", "tags v0.4--v0.6-protocol (5d2ab21, b282eb1, 50a803b)", "27--28 Oct", "Gate 1, Gate 2 (E0, E1)"),
@@ -594,7 +598,9 @@ def s9():
             ("v0.11", "tag v0.11-protocol (794441b)", "3 Nov", "5b (E6 LOCO models)"),
             ("v0.12", "no protocol tag; pre-run tag e8-prerun (5e5628a)", "7 Nov", "E8, E9"),
             ("pre-run tags", "e0b-, e1-, e1-frozen-, e2-, e2-modelB-, e5-preregistered; e7-, e6-padufes-, nn-prerun", "30 Oct--6 Nov",
-             "the experiment named in the tag")]
+             "the experiment named in the tag"),
+            ("v0.13", "tag v0.13-protocol (fefb819); label audit 9af1fb3; overlap-rule deviation 3dbe57c and 77cc6de", "7--8 Dec",
+             "E10--E13")]
     out.append(table("Mapping of protocol versions to git commits or tags and to the experiments they govern. Dates are commit "
                      "dates, which record when content was committed, not when it was pushed; run logs in the repository give "
                      "the start times of the runs.", "tab:s9map", "p{2.2cm}p{5.6cm}lp{4.2cm}",
@@ -631,6 +637,145 @@ of a seed share the replicate; seeds averaged inside each replicate.
 """
 
 
+def s19():
+    d = load("Seed_decomposition.json")
+    if d is None:
+        return ""
+    names = {"inflation": "Apparent inflation", "ba_lesion": "BA, lesion-grouped", "between_condition": "Image minus lesion BA",
+             "eb_gain_q10": "EB-ShrinkFCP q10 gain", "ece_lesion": "ECE, lesion-grouped"}
+    rows = []
+    for m in ("A", "A-frozen", "B"):
+        for k, o in enumerate(names):
+            a = d[m]["anova"][o]
+            sh = a["var_share"]
+            rows.append(" & ".join([m if k == 0 else "", names[o], f1(100 * a["mean"]),
+                                    f"{f1(100 * a['range'][0])} to {f1(100 * a['range'][1])}",
+                                    f"{f1(100 * a['t_ci_over_split_seeds'][0])} to {f1(100 * a['t_ci_over_split_seeds'][1])}",
+                                    f"{sh['split']:.2f}", f"{sh['training']:.2f}", f"{sh['residual']:.2f}"]))
+        rows.append("\\midrule")
+    grid = []
+    for k in (0, 1, 2):
+        grid.append(f"split seed {k} & " + " & ".join(f1(100 * d["A"]["cells"][f"split{k}_train{s}"]["inflation"]) for s in (0, 1, 2)))
+    rr = d["A"]["robustness_rule"]
+    return ("\\section*{S19. Seed decomposition (E11, protocol v0.13)}\n"
+            "Split seeds 0--2 crossed with training seeds 0--2 (FedAvg, 9 rounds); the diagonal runs are those of E1--E5. "
+            "Values in points (BA, inflation, ECE $\\times100$, coverage gain). The t-interval uses the three split-seed means "
+            "(2 degrees of freedom) and is conservative; variance shares are from a two-way analysis of variance without "
+            "replication, negative components set to zero. The EB-ShrinkFCP gain (worst-client q10 over client-wise "
+            f"thresholds, LAC, $\\alpha=0.1$, 1,000 draws) is exploratory. Robustness rule for model A: minimum inflation "
+            f"{f1(100 * rr['min_inflation'])} points, {'met' if rr['all_ge_2pts'] else 'not met'}.\n"
+            + table("E11: mean, range over the nine combinations, t-interval over split seeds and variance shares.", "tab:s19",
+                    "llrrrccc", "Model & Outcome & Mean & Range & t-interval & Split & Training & Residual", rows[:-1],
+                    size="\\scriptsize", wide=True)
+            + table("E11: apparent inflation (points) of model A for each split seed and training seed.", "tab:s19grid", "lccc",
+                    "& training seed 0 & 1 & 2", grid))
+
+
+def s20():
+    d = load("External_E10.json")
+    k = load("External_E10_keepflagged.json")
+    o = load("External_overlap.json")
+    if d is None:
+        return ""
+    S = (("derm7pt", "Derm7pt"), ("hiba", "HIBA"), ("milk10k", "MILK10k"))
+    out = ["\\section*{S20. External dermoscopy datasets (E10, protocol v0.13)}\n"
+           "MILK10k (ISIC Archive, DOI 10.34970/648456), HIBA (Hospital Italiano de Buenos Aires) and Derm7pt; dermoscopic images "
+           "only; diagnoses mapped to the eight Fed-ISIC2019 classes by the rules of the protocol (MILK10k: its broad categories, "
+           "melanoma metastases excluded). The label table (\\texttt{results/External\\_label\\_map.csv}) was committed before any "
+           "prediction. The models are the lesion-grouped FedAvg models A and B of E5 (seeds 0--4), unchanged.\n"]
+    cls = ["MEL", "NV", "BCC", "AK", "BKL", "DF", "VASC", "SCC"]
+    rows = []
+    for s, n in S:
+        info = d["models"]["A"]["sites"][s]
+        rows.append(f"{n} & {info['lesions']:,} & {info['images']:,} & " + " & ".join(str(info["class_lesions"].get(str(c), 0)) for c in range(8)))
+    out.append(table("Lesions analysed per dataset and class (primary analysis; of 7,283 lesions screened, 99 MILK10k lesions with a near-duplicate were excluded, leaving 7,184).", "tab:s20data",
+                     "lrr" + "r" * 8, "Dataset & Lesions & Images & " + " & ".join(cls), rows, size="\\scriptsize"))
+    if o is not None:
+        out.append(f"Near-duplicate check: threshold used {o['threshold_T']:.3f} (99th percentile of nearest-different-lesion "
+                   f"similarity in Fed-ISIC2019; median {o['different_lesion_median']:.3f}); pre-specified threshold "
+                   f"{o['threshold_T_prereg']:.3f} (5th percentile of same-lesion similarity; median {o['same_lesion_median']:.3f}), "
+                   "which flagged every lesion. Flagged lesions at the threshold used: "
+                   + "; ".join(f"{n} {o['per_site'][s]['flagged_T']} of {o['per_site'][s]['lesions']:,}" for s, n in S)
+                   + f". With all lesions kept (pre-specified sensitivity analysis), the H10 mean gain was "
+                   f"{p1(k['models']['A']['H10']['mean_gain'])} (model A) and {p1(k['models']['B']['H10']['mean_gain'])} points "
+                   "(model B), not confirmed for either.\n" if k is not None else ".\n")
+    rows = []
+    for m in ("A", "B"):
+        for s, n in S:
+            r = d["models"][m]["results"][s]["lac_0.1"]
+            for nn in ("25", "50", "100", "200"):
+                if nn not in r:
+                    continue
+                c = r[nn]
+                rows.append(f"{m} & {n} & {nn} & " + " & ".join(f"{c[x]['mean_cov']:.3f} / {c[x]['q10']:.3f} / {c[x]['mean_size']:.2f}"
+                                                               for x in ("global", "local", "eb")))
+        rows.append("\\midrule")
+    out.append(table("Budget curve (LAC, $\\alpha=0.1$): mean coverage / q10 / mean set size for each number of labelled lesions "
+                     "of the external dataset.", "tab:s20budget", "lllccc", "Model & Site & $n$ & Global & Local & EB-ShrinkFCP",
+                     rows[:-1], size="\\scriptsize", wide=True))
+    rows = []
+    for m in ("A", "B"):
+        for key, lab in (("aps_0.1", "APS, $\\alpha=0.1$"), ("lac_0.05", "LAC, $\\alpha=0.05$"), ("lac_0.2", "LAC, $\\alpha=0.2$")):
+            g = []
+            for s, _ in S:
+                c = d["models"][m]["results"][s][key]["50"]
+                g.append(c["eb"]["q10"] - max(c["global"]["q10"], c["local"]["q10"]))
+            rows.append(f"{m} & {lab} & " + " & ".join(p1(x) for x in g))
+    out.append(table("Secondary settings at $n=50$: q10 gain of EB-ShrinkFCP over the better of global and local (points).",
+                     "tab:s20sec", "llccc", "Model & Score, level & Derm7pt & HIBA & MILK10k", rows, size="\\scriptsize"))
+    rows = []
+    for m in ("A", "B"):
+        for s, n in S:
+            pc = d["models"][m]["results"][s]["per_class_cov_n0"]["pooled"]
+            rows.append(f"{m} & {n} & " + " & ".join(f"{pc[str(c)]:.2f}" if str(c) in pc else "--" for c in range(8)))
+    out.append(table("Per-class coverage of the label-free source-pooled threshold ($n=0$, LAC, $\\alpha=0.1$).", "tab:s20cls",
+                     "ll" + "c" * 8, "Model & Site & " + " & ".join(cls), rows, size="\\scriptsize"))
+    return "".join(out)
+
+
+def s21():
+    b = load("Bootstrap_validation.json")
+    if b is None:
+        return ""
+    rows = []
+    for p in b["pools"]:
+        rows.append(f"{p['encoder']} & {p['held_out']} & {f1(100 * p['estimand'])} & {f1(100 * p['mean_est'])} & "
+                    f"{f1(100 * p['truth_sd'])} & {f1(100 * p['mean_width'])} & {f1(100 * p['bias_boot_mean_minus_est'])} & "
+                    f"{p['coverage_of_estimand']:.2f} & {p['own_estimate_inside']:.2f}")
+    return ("\\section*{S21. Check of the conformal bootstrap (E13, protocol v0.13)}\n"
+            "For each seed-0 LOCO pool, half of each client's test lesions were drawn without replacement (200 times). The "
+            "estimand is the mean EB-ShrinkFCP minus client-wise worst-client q10 gain over 1,000 random halves (100 draws "
+            "each); on each half the identity-preserving lesion bootstrap (100 replicates of 50 draws) gave a 95\\% percentile "
+            "interval. The intervals always contained the estimand but were several times wider than the sampling standard "
+            "deviation of the gain and, for model A, shifted upwards; they are therefore not used for inference.\n"
+            + table("E13: estimand, mean estimate on a half, sampling SD of the half's estimate, mean interval width, bias of the "
+                    "bootstrap mean (points), share of intervals containing the estimand and the half's own estimate.", "tab:s21",
+                    "lcrrrrrcc", "Model & Held out & Estimand & Mean est. & SD & Width & Bias & Coverage & Own est. inside",
+                    rows, size="\\scriptsize"))
+
+
+def s22():
+    d = load("Labelfree_loco.json")
+    if d is None:
+        return ""
+    lab = {"pooled": "Source-pooled", "eb_prior_mean": "EB prior mean", "mlls_lsw": "Label-shift (estimated prior)",
+           "oracle_lsw": "Label-shift (true prior)$^*$"}
+    rows = []
+    for m in ("A", "B"):
+        s = d[m]["summary"]
+        for k, key in enumerate(lab):
+            r = s[key]
+            rows.append(f"{m if k == 0 else ''} & {lab[key]} & " + " & ".join(f"{c:.3f}" for c in r["cov_by_heldout"])
+                        + f" & {r['mean_size']:.2f}")
+        rows.append("\\midrule")
+    return ("\\section*{S22. Label-free transfer to held-out clients (E12, exploratory)}\n"
+            "LOCO models (seeds 0--2); no label of the held-out client is used: temperature from the source clients' "
+            "validation lesions, thresholds from the source clients' test scores (LAC, $\\alpha=0.1$). Coverage on all "
+            "test images of the held-out client, mean of three seeds. $^*$Uses the held-out client's labels (diagnostic only).\n"
+            + table("E12: coverage of the held-out client by rule.", "tab:s22", "llccccccc",
+                    "Model & Rule & 0 & 1 & 2 & 3 & 4 & 5 & Set size", rows[:-1], size="\\scriptsize", wide=True))
+
+
 def main():
     doc = r"""\documentclass[10pt]{article}
 \usepackage[margin=2cm]{geometry}
@@ -648,7 +793,7 @@ def main():
 \maketitle
 All tables are generated by \texttt{scripts/make\_supplement.py} from the result files in the code repository
 (\url{https://github.com/Sisty37/reliable-fed-derm}).
-""" + s1() + s2() + s3() + s5_s7().split("\\section*{S6.")[0] + s6() + "\\section*{S6." + s5_s7().split("\\section*{S6.")[1] + s8() + s9() + s10() + s11() + s12() + s13() + s14() + s15() + s16() + s17nn() + s17() + s18fu() + r"""
+""" + s1() + s2() + s3() + s5_s7().split("\\section*{S6.")[0] + s6() + "\\section*{S6." + s5_s7().split("\\section*{S6.")[1] + s8() + s9() + s10() + s11() + s12() + s13() + s14() + s15() + s16() + s17nn() + s17() + s18fu() + s19() + s20() + s21() + s22() + r"""
 \section*{Figure S1}
 \begin{figure}[!htbp]
 \centering

@@ -5,17 +5,14 @@ individual sites is rarely reported.
 lesion-grouped splits, three encoder configurations and up to eight federated, personalized, centralized
 and local methods, under a version-controlled protocol. We measured apparent test-set inflation, ran a
 randomized sibling-exposure experiment, separated split from training seeds, and evaluated calibration and
-conformal coverage per client, on held-out clients and in a pre-registered test on three new dermoscopy
-sites (MILK10k, HIBA, Derm7pt; 7,283 lesions).
+conformal coverage per client, on held-out clients and in a pre-specified test on three external dermoscopy datasets (MILK10k, HIBA, Derm7pt; 7,184 lesions analysed).
 \textbf{Results:} In the official split, 0.1--93\% of each client's test images had a sibling in
 training. For FedAvg, balanced accuracy exceeded the new-lesion estimate by 8.1 points (95\% CI
-4.7--11.2), sibling exposure raised it by 9.1 points (5.5--12.3), and inflation was positive in all 27
-split-by-training seed combinations. A global conformal threshold left some clients at 0.72--0.83 mean
+4.7--11.2), sibling exposure raised it by 9.1 points (5.5--12.3), and inflation was positive in all 27 encoder $\times$ split-seed $\times$ training-seed combinations (3 $\times$ 3 $\times$ 3). A global conformal threshold left some clients at 0.72--0.83 mean
 coverage (target 0.90). An empirical-Bayes per-client rule improved worst-client coverage on the benchmark
-it was developed on, but the pre-registered test on the new sites did not confirm this advantage (gain
-$-2.3$ and $+0.6$ points). Without target labels, transferred thresholds covered 0.83--0.94 at the new
-sites, 0.58--0.68 at one held-out client and 0.60--0.67 on smartphone images; 25 labelled lesions restored mean coverage to at least 0.90.
+it was developed on, but the pre-specified test on the external datasets did not confirm this advantage (gain
+$-2.3$ and $+0.6$ points). Without target labels, transferred thresholds covered 0.83--0.94 on the external datasets, 0.58--0.68 at one held-out client and 0.60--0.67 on smartphone images; 25 labelled lesions restored mean coverage to at least 0.90.
 \textbf{Conclusions:} Federated dermatology benchmarks should use lesion-grouped splits, report
-reliability per site and confirm methods on independent sites.}
+reliability per site and confirm methods on independent data.}
 
 \keywords{federated learning, data leakage, skin lesion classification, calibration, conformal prediction, benchmarking}
