@@ -254,7 +254,7 @@ both split types; E3, calibration; E5, federated conformal prediction on in-fede
 leave-one-client-out (LOCO) models and a smartphone-image stress test; E7, personalized models and the
 final test of H3b; E8, a randomized sibling-exposure experiment on fixed test images; and E9,
 capacity-matched classifier heads for model~B. Protocol version 0.13, written after a faculty review,
-added E10, a pre-specified test of EB-ShrinkFCP and of label-free transfer on three new dermoscopy
+added E10, a pre-specified test of EB-ShrinkFCP and of label-free transfer on three external dermoscopy
 datasets; E11, a decomposition of split and training seeds; E12, label-free transfer on the LOCO models;
 and E13, a check of the conformal bootstrap (Section~\ref{sec:confirm}). The optional experiment E4 was
 not run. Seeds differed
@@ -1226,8 +1226,7 @@ class prevalence and label definitions, so it is not attributable to the imaging
 The pre-specified test on three external dermoscopy datasets did not confirm the lower-tail advantage of
 EB-ShrinkFCP (H10 not met for either encoder; Fig.~\ref{fig:external}; Table~\ref{tab:external}). The
 near-duplicate check flagged 99 MILK10k lesions (1.9\%) and none in HIBA or Derm7pt; the primary analysis
-excludes them, and keeping them changed no conclusion (Supplementary~S20). With 50 labelled lesions of the
-new site, the worst-case gain of EB-ShrinkFCP over the better reference was $-5.7$, $-1.2$ and 0.0 points
+excludes them, and keeping them changed no conclusion (Supplementary~S20). With 50 labelled lesions of the external dataset, the worst-case gain of EB-ShrinkFCP over the better reference was $-5.7$, $-1.2$ and 0.0 points
 for model~A (Derm7pt, HIBA, MILK10k; mean $-2.3$) and 0.9, 0.2 and 0.6 points for model~B (mean 0.6, below
 the required 2 points). For model~A the reference at Derm7pt and HIBA was the global threshold, which
 over-covered Derm7pt (mean coverage 0.94) with larger sets than EB-ShrinkFCP (2.39 versus 2.18 classes); at
@@ -1249,7 +1248,8 @@ pre-specified q10 criterion did not reward this, because it also favours a thres
   \centering
   \includegraphics[width=\textwidth]{Fig9_external_sites}
   \caption{Conformal coverage on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$; models trained on
-  Fed-ISIC2019 only; mean of five seeds). For each number of labelled lesions of the new site, the filled
+  Fed-ISIC2019 only; mean of five seeds). For each number of labelled lesions of the
+external dataset, the filled
   marker is the mean coverage over 500 calibration draws and the tick its 10th percentile (q10), not a
   confidence interval; open markers at 0 are label-free thresholds. Dashed line: target 0.90; dotted line:
   the 0.85 failure line of H12. MILK10k excludes 99 lesions with a near-duplicate in Fed-ISIC2019.}
@@ -1374,7 +1374,7 @@ about 44 evaluation images per draw in the smallest client, even a rule with exa
 coverage has a 10th percentile of observed coverage well below 0.90, although trivial rules such as
 returning all classes would reach full coverage at the cost of useless sets. The evidence on RQ4 is
 therefore mixed. Across the tested models and clients, EB-ShrinkFCP kept mean client coverage close to the
-target; on Fed-ISIC2019 its lower-tail advantage over client-wise thresholds was consistent for model~A (18 of 18 LOCO models and nine of nine seed combinations) and absent for model~B. That evidence is developmental, because the rule was designed on these test pools after ShrinkFCP had failed. On three external datasets, under a test fixed before any of their data were seen, the advantage did not replicate: for model~A it was negative where the global threshold over-covered, and for model~B it was positive but small in every dataset. Two lessons follow. A method's advantage on the benchmark that motivated it should not be read as evidence that it generalizes, and a lower-tail criterion alone can favour a threshold that over-covers, so it should be reported together with mean coverage and set size; in exploratory analyses EB-ShrinkFCP reached the target with the fewest labelled lesions of a new site, which is a hypothesis for an independent test, not a finding. Like the other marginal rules, it left rare classes such as dermatofibroma well below the
+target; on Fed-ISIC2019 its lower-tail advantage over client-wise thresholds was consistent for model~A (18 of 18 LOCO models and nine of nine seed combinations) and absent for model~B. That evidence is developmental, because the rule was designed on these test pools after ShrinkFCP had failed. On three external datasets, under a test fixed before any of their data were seen, the advantage did not replicate: for model~A it was negative where the global threshold over-covered, and for model~B it was positive but small in every dataset. Two lessons follow. A method's advantage on the benchmark that motivated it should not be read as evidence that it generalizes, and a lower-tail criterion alone can favour a threshold that over-covers, so it should be reported together with mean coverage and set size; in exploratory analyses EB-ShrinkFCP reached the target with the fewest labelled lesions of an external dataset, which is a hypothesis for an independent test, not a finding. Like the other marginal rules, it left rare classes such as dermatofibroma well below the
 target, which only class-conditional thresholds corrected, at the cost of larger sets. The rule exchanges two
 aggregate statistics per client, a quantile and a variance, rather than images or score lists; we did not
 analyze its formal privacy properties. Related work on federated conformal prediction has addressed label
@@ -1386,7 +1386,7 @@ Without labels from the target site, no threshold was reliable. On held-out Fed-
 label-free rule left client~0 at 0.58--0.68 coverage, and even the true class prior did not repair it, so the
 shift is not only a change of class mix; on the external datasets the same thresholds over- or under-covered by up
 to 7 points, depending on the dataset and encoder, and label-shift weighting avoided under-coverage only by
-returning larger sets. Twenty-five labelled lesions from the new site were enough for client-wise or
+returning larger sets. Twenty-five labelled lesions from the external dataset were enough for client-wise or
 EB-ShrinkFCP thresholds to reach the target on average, which suggests that a small labelled calibration
 sample should be part of deploying a federated model at a new site. Under the smartphone-image shift, transferred thresholds lost 23--30 points of coverage, consistent with the
 absence of any guarantee under distribution shift \cite{tibshirani2019covariate,barber2023beyond}. Local
@@ -1475,7 +1475,7 @@ that differed in head architecture or training regime. At the level of individua
 sites. A fixed shrinkage rule failed its pre-specified test, and an empirical-Bayes shrinkage of per-client
 thresholds, developed on the benchmark, kept mean client coverage near the target there but did not keep its
 lower-tail advantage in a pre-specified test on three external dermoscopy datasets. Without target labels, transferred
-thresholds were unreliable, whereas 25 labelled lesions from a new site restored the target on average. Reliability dropped on unseen clients and further on smartphone images, where local recalibration with labelled target data restored marginal coverage only with prediction sets of four to five of six classes. We recommend that federated medical
+thresholds were unreliable, whereas 25 labelled lesions from an external dataset restored the target on average. Reliability dropped on unseen clients and further on smartphone images, where local recalibration with labelled target data restored marginal coverage only with prediction sets of four to five of six classes. We recommend that federated medical
 imaging benchmarks with repeated imaging use lesion- or patient-grouped splits, report calibration and
 coverage per client and confirm new methods on independent data, and we release the corrected splits, code, predictions and protocol history to
 support this.

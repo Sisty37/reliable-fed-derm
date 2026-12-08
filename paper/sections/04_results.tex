@@ -384,8 +384,7 @@ class prevalence and label definitions, so it is not attributable to the imaging
 The pre-specified test on three external dermoscopy datasets did not confirm the lower-tail advantage of
 EB-ShrinkFCP (H10 not met for either encoder; Fig.~\ref{fig:external}; Table~\ref{tab:external}). The
 near-duplicate check flagged 99 MILK10k lesions (1.9\%) and none in HIBA or Derm7pt; the primary analysis
-excludes them, and keeping them changed no conclusion (Supplementary~S20). With 50 labelled lesions of the
-new site, the worst-case gain of EB-ShrinkFCP over the better reference was $-5.7$, $-1.2$ and 0.0 points
+excludes them, and keeping them changed no conclusion (Supplementary~S20). With 50 labelled lesions of the external dataset, the worst-case gain of EB-ShrinkFCP over the better reference was $-5.7$, $-1.2$ and 0.0 points
 for model~A (Derm7pt, HIBA, MILK10k; mean $-2.3$) and 0.9, 0.2 and 0.6 points for model~B (mean 0.6, below
 the required 2 points). For model~A the reference at Derm7pt and HIBA was the global threshold, which
 over-covered Derm7pt (mean coverage 0.94) with larger sets than EB-ShrinkFCP (2.39 versus 2.18 classes); at
@@ -407,7 +406,8 @@ pre-specified q10 criterion did not reward this, because it also favours a thres
   \centering
   \includegraphics[width=\textwidth]{Fig9_external_sites}
   \caption{Conformal coverage on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$; models trained on
-  Fed-ISIC2019 only; mean of five seeds). For each number of labelled lesions of the new site, the filled
+  Fed-ISIC2019 only; mean of five seeds). For each number of labelled lesions of the
+external dataset, the filled
   marker is the mean coverage over 500 calibration draws and the tick its 10th percentile (q10), not a
   confidence interval; open markers at 0 are label-free thresholds. Dashed line: target 0.90; dotted line:
   the 0.85 failure line of H12. MILK10k excludes 99 lesions with a near-duplicate in Fed-ISIC2019.}
