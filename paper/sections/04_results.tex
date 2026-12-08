@@ -16,8 +16,8 @@ Table~\ref{tab:scorecard} lists all pre-specified tests in the order in which th
 apparent inflation of the primary FedAvg model met Gate~2. H3b was supported for model~A and not for
 model~B. The original shrinkage rule (ShrinkFCP) did not meet the RQ4 criterion for either encoder, and
 the empirical-Bayes rule (EB-ShrinkFCP) met the same criterion on held-out models for model~A but not for
-model~B; because RQ4 and test~5b require success for both encoders, neither is met overall. These conformal outcomes come from the pre-specified analysis, whose bootstrap was later found defective; Section~\ref{sec:res-conformal} gives the corrected inference. Transferred
-conformal thresholds failed on PAD-UFES-20 as defined in advance. The randomized sibling-exposure experiment (E8) met its pre-specified test. The following subsections
+model~B; because RQ4 and test~5b require success for both encoders, neither is met overall. These conformal outcomes come from the pre-specified analysis, whose bootstrap was later found defective; Section~\ref{sec:res-conformal} gives the replication-based analysis. Transferred
+conformal thresholds failed on PAD-UFES-20 as defined in advance. The randomized sibling-exposure experiment (E8) met its pre-specified test. Of the tests added in version 0.13, the seed-decomposition rule (E11) was met; the confirmatory test of EB-ShrinkFCP on three new sites (H10) was not met for either encoder; and label-free thresholds failed the H12 rule at one new site for model~A and at all three for model~B with the source-pooled threshold. The following subsections
 report the results behind each test and the secondary analyses.
 
 \inputtable{Table2_scorecard}
@@ -37,7 +37,13 @@ another client affected 0.1\% of the test images, all in clients 1 and 2.
 
 Every encoder and training regime looked more accurate on the full image-level test set than on its
 new-lesion subset (Figure~\ref{fig:inflation}). For the primary FedAvg model~A, the apparent inflation was
-8.1 points (95\% CI 4.7--11.2; seeds 2.4, 8.6 and 13.3 points). It was similar for the frozen encoders,
+8.1 points (95\% CI 4.7--11.2; seeds 2.4, 8.6 and 13.3 points). Because split and training seeds
+coincided in these runs, E11 crossed three split seeds with three training seeds (Supplementary~S19). The
+inflation was positive in all 27 combinations: 2.2--13.3 points for model~A (mean 6.9), 5.8--13.8 for
+A-frozen and 5.0--13.3 for model~B, meeting the pre-specified robustness rule. Most of its variance came
+from the split seed (65\%, 86\% and 96\% for models A, A-frozen and B) rather than from the training seed
+(24\%, 0\% and 0\%), so the seed-to-seed spread reflects which lesions fall into the test set more than model
+initialization. It was similar for the frozen encoders,
 8.2 points (5.0--11.5) for A-frozen and 8.7 points (5.2--12.6) for model~B, and larger for model~A FedAvg
 after 27 rounds (12.4 points, 9.6--15.6) and for model~A pooled training (16.2 points, 12.5--19.4). With
 frozen encoders, pooled training showed less inflation than FedAvg (A-frozen 6.1 points, 2.5--9.8;
@@ -244,21 +250,22 @@ interval.
 
 The conformal intervals of the pre-specified analysis come from a defective bootstrap that let copies of a
 resampled lesion fall into both halves (Section~\ref{sec:prereg}); we report its outcomes as the historical
-record (Table~\ref{tab:scorecard}) and use a corrected analysis for inference. On the 18 LOCO models per
-encoder, the pre-specified analysis declared test 5b met for model~A (worst-client q10 0.837 against 0.814
-for client-wise calibration, gain 2.3 points, original interval 0.8--3.9; set sizes within 4\% of the
-reference; every client's mean coverage at least 0.89) and not met for model~B (0.5 points, original
-interval $-1.7$ to 0.9). With 1,000 draws per model, the gain of EB-ShrinkFCP over client-wise calibration
-was 3.1 points for model~A (worst-client q10 0.837 vs 0.805) and 0.8 points for model~B (0.805 vs 0.797).
-The corrected bootstrap, which keeps the copies of a resampled lesion together and pairs the draws across
-methods, gave 3.4 to 8.6 points for model~A and 0.1 to 3.1 points for model~B (500 replicates of 100 draws;
-2.6 to 8.1 and $-0.3$ to 3.2 with 20 draws). The model~A interval does not contain the point estimate,
-because q10 computed from resampled clustered data is biased downwards, more so for the noisier client-wise
-thresholds, and the coverage of these intervals as confidence procedures was not validated. When each lesion
-contributed one sampled image to both halves, which also shifts the weighting from images to lesions, the
-gain was 3.2 points for model~A ($-0.4$ to 3.6) and 0.4 points for model~B ($-0.3$ to 1.6). EB-ShrinkFCP
-therefore showed an encoder-dependent empirical lower-tail advantage whose size and interval depend on the
-evaluation and inference construction. In all four settings (in-federation and LOCO models, both
+record (Table~\ref{tab:scorecard}). On the 18 LOCO models per encoder, the pre-specified analysis declared
+test 5b met for model~A (worst-client q10 0.837 against 0.814 for client-wise calibration) and not met for
+model~B. These models reuse the test pools on which EB-ShrinkFCP was designed after ShrinkFCP had failed, so
+we treat this evidence as developmental. Across the 18 models, EB-ShrinkFCP raised the worst-client q10 over
+client-wise thresholds in 18 of 18 models for model~A (mean 2.9 points; t-interval over models 2.1--3.6) and in
+11 of 18 for model~B (0.5 points; $-0.1$ to 1.2); the models share their test lesions, so they are not
+independent replications. With split and training seeds crossed (E11), the gain on the in-federation models
+was positive in all nine combinations for model~A (mean 3.8 points, range 1.7--5.8) and close to zero for
+model~B (0.3 points, range 0.0--1.1). A lesion bootstrap that keeps the copies of a resampled lesion together
+gave 3.4 to 8.6 points for model~A, an interval that does not contain its own point estimate of 3.1 points
+(1,000 draws). A subsampling check (E13; Supplementary~S21) showed that such intervals contained the
+estimand in every simulation but were on average 23 (model~A) and 19 (model~B) points wide, against a
+sampling standard deviation of about 3 points, and shifted upwards by 2.4 points for model~A, so we do not
+use them for inference. With one sampled image per lesion in both halves, the gain was 3.2 points for
+model~A and 0.4 points for model~B. The independent test of EB-ShrinkFCP is reported in
+Section~\ref{sec:res-external}. In all four settings (in-federation and LOCO models, both
 encoders), it kept every client's mean coverage between 0.897 and 0.901, whereas ShrinkFCP dropped the worst
 client to 0.77--0.86. Per-client set sizes and results for APS scores and for $\alpha=0.05$ and $0.2$ are
 given in Supplementary~S4.
@@ -277,7 +284,12 @@ EB-ShrinkFCP and client-wise thresholds, model~A). Finally, when each client was
 three models trained without it, client-wise and EB-ShrinkFCP thresholds kept the held-out client's mean
 coverage at 0.90--0.95, whereas the global threshold left held-out clients at 0.78 (model~A, client~3) and
 0.68 (model~B, client~4). Held-out-client labels entered both temperature scaling and conformal calibration,
-so these results describe target-assisted calibration, not zero-label transfer.
+so these results describe target-assisted calibration, not zero-label transfer. Without any label of the
+held-out client (E12; temperature and thresholds from the source clients only; exploratory), every
+label-free threshold left client~0 at 0.58--0.64 mean coverage for model~A and 0.64--0.68 for model~B, and two
+or three of the six held-out clients below 0.85 for most rules (Supplementary~S22). Even weighting with the
+true class prior of the held-out client reached only 0.78 (model~A) and 0.76 (model~B) for client~0, so the
+shortfall is not explained by label shift alone.
 
 All rules in Table~\ref{tab:conformal} target marginal coverage, and none of them provided coverage by
 diagnostic class (post hoc; Supplementary~S13). On the LOCO models, global, client-wise and EB-ShrinkFCP
@@ -317,8 +329,9 @@ below the 0.89 guard used for the pre-specified tests (Supplementary~S6).
   lesion-wise calibration draws each). For each rule and evaluation client, averaged over all 18 LOCO
   models (each client is evaluated by the models that included it and by the three that excluded it), the
   marker is the mean coverage and the tick the 10th percentile of coverage over draws (q10), not a confidence
-  interval; dashed line: target coverage 0.90. The held-out-only view is given in Supplementary~S18, and the
-  corrected inference for EB-ShrinkFCP in the text.}
+  interval; dashed line: target coverage 0.90. The in-panel text gives the per-model gain of EB-ShrinkFCP over
+  client-wise thresholds (developmental, as these test pools were used to design it); the held-out-only view is
+  given in Supplementary~S18 and the independent test on new sites in Fig.~\ref{fig:external}.}
   \label{fig:conformal}
 \end{figure*}
 
@@ -334,7 +347,7 @@ included it; client~0 lost 17.5 and 16.8 points (0.487 to 0.312 and 0.480 to 0.3
 0.031 to 0.101 (model~A). For LOCO models, global conformal thresholds left the worst client at a mean
 coverage of 0.83 (model~A) and 0.75 (model~B) (Table~\ref{tab:conformal}); because every client, including
 the held-out one, was calibrated with its own labelled lesions, client-wise and EB-ShrinkFCP thresholds
-reached about 0.90.
+reached about 0.90; without its labels they did not (Section~\ref{sec:res-conformal}).
 
 On PAD-UFES-20 (closed-set transfer to six shared classes), BA fell from 0.471 on the Fed-ISIC2019
 lesion-grouped test set (same six-class restriction) to 0.356 (95\% CI 0.333--0.380) for model~A and from
@@ -361,3 +374,41 @@ class prevalence and label definitions, so it is not attributable to the imaging
   (CC-BY-NC 4.0) and PAD-UFES-20 (CC-BY 4.0).}
   \label{fig:shift}
 \end{figure*}
+
+\subsection{Independent confirmation on new dermoscopy sites (RQ1, RQ4)}
+\label{sec:res-external}
+
+The pre-registered test on three new dermoscopy sites did not confirm the lower-tail advantage of
+EB-ShrinkFCP (H10 not met for either encoder; Fig.~\ref{fig:external}; Table~\ref{tab:external}). The
+near-duplicate check flagged 99 MILK10k lesions (1.9\%) and none in HIBA or Derm7pt; the primary analysis
+excludes them, and keeping them changed no conclusion (Supplementary~S20). With 50 labelled lesions of the
+new site, the worst-case gain of EB-ShrinkFCP over the better reference was $-5.7$, $-1.2$ and 0.0 points
+for model~A (Derm7pt, HIBA, MILK10k; mean $-2.3$) and 0.9, 0.2 and 0.6 points for model~B (mean 0.6, below
+the required 2 points). For model~A the reference at Derm7pt and HIBA was the global threshold, which
+over-covered Derm7pt (mean coverage 0.94) with larger sets than EB-ShrinkFCP (2.39 versus 2.18 classes); at
+HIBA, EB-ShrinkFCP's sets were 22\% larger than the global threshold's. EB-ShrinkFCP kept mean coverage
+between 0.90 and 0.92 at every site, as did the local thresholds.
+
+Without labels from the new site, coverage depended on the site and the encoder (H12). The source-pooled
+threshold covered 0.941, 0.868 and 0.832 for model~A (failing at MILK10k) and 0.846, 0.834 and 0.843 for model~B
+(failing at all three sites); the EB prior mean failed at MILK10k for model~A only (0.84). Label-shift
+weighting did not fail at any site (0.88--0.97) but over-covered MILK10k with sets of 5.2 (model~A) and 4.2
+(model~B) of eight classes, against 2.8 and 2.5 for the pooled threshold. With 25 labelled lesions, local and
+EB-ShrinkFCP thresholds reached a mean coverage of 0.92--0.93 at every site, and EB-ShrinkFCP also had a q10 of at
+least 0.85 at 25 lesions in all six site--model pairs, whereas the local threshold needed 100 lesions in two
+of them (exploratory; Fig.~\ref{fig:external}). In an exploratory comparison at 50 lesions, the probability of
+a calibration draw with coverage below 0.85 was lowest for EB-ShrinkFCP in four of the six pairs; the
+pre-registered q10 criterion did not reward this, because it also favours a threshold that over-covers.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{Fig9_external_sites}
+  \caption{Conformal coverage on three new dermoscopy sites (E10; LAC, $\alpha=0.1$; models trained on
+  Fed-ISIC2019 only; mean of five seeds). For each number of labelled lesions of the new site, the filled
+  marker is the mean coverage over 500 calibration draws and the tick its 10th percentile (q10), not a
+  confidence interval; open markers at 0 are label-free thresholds. Dashed line: target 0.90; dotted line:
+  the 0.85 failure line of H12. MILK10k excludes 99 lesions with a near-duplicate in Fed-ISIC2019.}
+  \label{fig:external}
+\end{figure*}
+
+\inputtable{Table6_external}

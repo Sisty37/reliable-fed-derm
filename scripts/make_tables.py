@@ -177,6 +177,22 @@ def table2():
     if e8 is not None and "primary" in e8:
         p8 = e8["primary"]
         rows.append(("E8 (RQ2)", "Exposure effect $\\ge 2$, CI $>0$, FedAvg", "A", pts(p8["effect"], p8["ci"]), verdict(p8["met"])))
+    if os.path.exists(os.path.join(R, "Seed_decomposition.json")):
+        sd = load("Seed_decomposition.json")["A"]["robustness_rule"]
+        rows.append(("E11 (RQ2)", "Inflation $\\ge 2$ in all 9 seed pairs", "A",
+                     f"min {100 * sd['min_inflation']:+.1f}".replace("-", "$-$"), verdict(sd["all_ge_2pts"])))
+    if os.path.exists(os.path.join(R, "External_E10.json")):
+        ex = load("External_E10.json")["models"]
+        for mdl in ("A", "B"):
+            h = ex[mdl]["H10"]
+            rows.append(("H10 (RQ4)" if mdl == "A" else "", "EB-ShrinkFCP, 3 new sites: same rule, by site"
+                         if mdl == "A" else "", mdl, f"mean {pts(h['mean_gain'])}", verdict(h["confirmed"])))
+        for mdl in ("A", "B"):
+            h = ex[mdl]["H12"]["pooled"]
+            fails = sum(v["fails"] for v in h.values())
+            covs = ", ".join(f"{h[s]['mean_cov']:.3f}" for s in ("derm7pt", "hiba", "milk10k"))
+            rows.append(("H12 (RQ1)" if mdl == "A" else "", "Label-free pooled coverage $<0.85$"
+                         if mdl == "A" else "", mdl, covs, f"{fails}/3 fail"))
     lines = [f"{a} & {b} & {m} & {v} & {r} \\\\" for a, b, m, v, r in rows]
     body = r"""\begin{table*}[!t]
 \centering
@@ -187,9 +203,10 @@ calibration. Gate 1 compares with the FedAvg baseline reported in the FENDA-FL s
 \cite{tavakoli2024fendafl}; meeting it is a replication tolerance. Gate 2 is the single primary outcome;
 the other tests are secondary and not adjusted for multiplicity. $^\dagger$Outcome of the pre-specified
 analysis, whose conformal bootstrap let copies of a resampled lesion fall into both halves; it is kept as the
-historical record and superseded for inference. Corrected analysis (identity-preserving bootstrap, 500 replicates
-of 100 draws; point estimate from 1,000 draws): model A """ + cs_text("A") + r""", model B """ + cs_text("B") + r"""
-coverage points; the coverage of these intervals was not validated (Section~\ref{sec:res-conformal}).}
+historical record and superseded; Section~\ref{sec:res-conformal} gives the replication-based analysis. E11, H10
+and H12 were added in protocol version 0.13 (Section~\ref{sec:confirm}); H10 decides by replication across the
+three new sites, not by an interval (per-site gains in Table~\ref{tab:external}), and H12 lists the mean coverage
+of the source-pooled threshold at Derm7pt, HIBA and MILK10k (other label-free thresholds in Table~\ref{tab:external}).}
 \label{tab:scorecard}
 \begin{tabular}{@{}llccl@{}}
 \toprule
@@ -322,10 +339,59 @@ def preview():
     write("tables_preview.tex", body)
 
 
+# ---------------------------------------------------------------- Table VI: new dermoscopy sites (E10)
+def table6():
+    if not os.path.exists(os.path.join(R, "External_E10.json")):
+        return
+    ex = load("External_E10.json")["models"]
+    names = {"derm7pt": "Derm7pt", "hiba": "HIBA", "milk10k": "MILK10k"}
+    lines = []
+    for mdl in ("A", "B"):
+        for k, s in enumerate(("derm7pt", "hiba", "milk10k")):
+            lf = lambda v: f"\\textbf{{{v:.3f}}}" if v < 0.85 else f"{v:.3f}"
+            r = ex[mdl]["results"][s]["lac_0.1"]
+            n0, n50 = r["0"], r["50"]
+            h = ex[mdl]["H10"]["per_site"][s]
+            lines.append(" & ".join([
+                f"\\multirow{{3}}{{*}}{{{mdl}}}" if k == 0 else "",
+                f"{names[s]} ({ex[mdl]['sites'][s]['lesions']:,})",
+                lf(n0['pooled']['mean_cov']), lf(n0['eb_prior_mean']['mean_cov']),
+                f"{lf(n0['mlls_lsw']['mean_cov'])} ({n0['mlls_lsw']['mean_size']:.1f})",
+                f"{n50['global']['q10']:.3f}", f"{n50['local']['q10']:.3f}", f"{n50['eb']['q10']:.3f}",
+                pts(h["gain_q10"]), f"{h['size_ratio']:.2f}", f"{n50['eb']['mean_cov']:.3f}"]) + " \\\\")
+        if mdl == "A":
+            lines.append("\\midrule")
+    body = r"""\begin{table*}[!t]
+\centering
+\caption{Independent test on three new dermoscopy sites (E10; LAC, $\alpha=0.1$; mean of five seeds; 500
+calibration draws per budget). Label-free: mean coverage with no labels from the site, for the source-pooled
+threshold, the EB prior mean and label-shift weighting (mean set size of eight classes in parentheses); H12
+fails a threshold below 0.85 (bold). With 50 labelled lesions: q10 of coverage for the global, local and EB-ShrinkFCP
+thresholds; gain of EB-ShrinkFCP over the better of global and local (points), its set-size ratio to that
+reference and its mean coverage. H10 required a gain $>0$ at every site, a mean gain $\ge 2$ points, a size
+ratio $\le 1.10$ and a mean coverage $\ge 0.89$; it was not met for either model. MILK10k excludes 99 lesions
+with a near-duplicate in Fed-ISIC2019; the number of lesions analysed is given in parentheses.}
+\label{tab:external}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Label-free mean coverage} & \multicolumn{3}{c}{q10, 50 labelled lesions} & & & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Model & Site (lesions) & Pooled & EB prior & Label-shift & Global & Local & EB & Gain & Size ratio & EB coverage \\
+\midrule
+""" + "\n".join(lines) + r"""
+\bottomrule
+\end{tabular}
+\end{table*}
+"""
+    write("Table6_external.tex", body)
+
+
 if __name__ == "__main__":
     table1()
     table2()
     table3()
     table4()
     table5()
+    table6()
     preview()
