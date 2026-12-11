@@ -98,7 +98,9 @@ def s1():
     rows = rows[:-1]
     out.append(table("Leakage of image-level test images (\\%): lesion with training images in the same client, only in "
                      "another client, or only in the validation fold (temperature scaling only). Lesion-grouped "
-                     f"re-splits: maximum leakage {100 * a['leakage_lesion_resplits_max']:.1f}\\%.", "tab:s1leak", "llrrrr",
+                     f"re-splits: maximum leakage {100 * a['leakage_lesion_resplits_max']:.1f}\\%. The leakage rate of Table~1 of the paper "
+                     "is the sum of the same-client and other-client-only columns (computed before rounding), e.g.\\ 65.8 + 0.1 = 65.9\\% "
+                     "(official) and 59.4 + 0.1 = 59.5\\% (re-splits).", "tab:s1leak", "llrrrr",
                      "Split & Client & Test img. & Same client & Other client only & Validation only", rows))
     return "".join(out)
 

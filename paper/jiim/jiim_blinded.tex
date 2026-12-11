@@ -1114,7 +1114,9 @@ weight imported the global threshold's bias into shifted clients. The attainable
 noise: with about 44 evaluation images per draw in the smallest client, even a rule with nominal coverage has a
 q10 well below 0.90. The evidence on RQ4 is therefore mixed. EB-ShrinkFCP kept mean client coverage close to
 the target everywhere; on Fed-ISIC2019 its lower-tail advantage was consistent for model~A (18 of 18 LOCO
-models, nine of nine seed combinations) and absent for model~B, but this evidence is developmental. On three
+models, nine of nine seed combinations) and absent for model~B, but this evidence is developmental and not statistically conclusive: the models share their test
+lesions, and the sampling standard deviation of one model's gain over test lesions was about 3 points
+(Supplementary~S21), as large as the gain itself. On three
 external datasets, under a test fixed before their data were seen, the advantage did not replicate: for
 model~A it was negative where the global threshold over-covered, and for model~B positive but small. A method's
 advantage on the benchmark that motivated it should therefore not be read as evidence that it generalizes,
@@ -1179,7 +1181,8 @@ of local updates meant about 46 passes per round over client~0's data and about 
 equal-epoch control left the inflation of the frozen-encoder FedAvg heads unchanged, but was not run for
 model~A or for the other methods.
 Global models were evaluated with the first participating client's batch-normalization statistics (FLamby's convention), not adapted to the evaluated or held-out client, which may lower per-client and held-out accuracy of model~A. The Fed-ISIC2019 test pools were reused across method development and evaluation. PanDerm pretraining overlap
-could not be ruled out, including for MILK10k, and the E10 near-duplicate check relies on PanDerm embeddings.
+could not be ruled out, including for MILK10k, and the E10 near-duplicate check relies on PanDerm embeddings; because its pre-specified threshold was replaced before
+analysis, E10 is not an entirely untouched validation.
 Our FedAvg reproduction was 4.2 points below one published value. The original conformal bootstrap was
 defective and the corrected intervals too wide; EB-ShrinkFCP's advantage was encoder-dependent and not
 confirmed externally, it has no finite-sample per-client guarantee, its variance approximation is
