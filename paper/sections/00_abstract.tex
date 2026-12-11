@@ -8,7 +8,7 @@ sibling-exposure experiment, separated split from training seeds, and evaluated 
 conformal coverage, on held-out clients and in a pre-specified test on three external
 datasets (7,184 lesions).
 \textbf{Results:} In the official split, 0.1--93\% of each client's test images had a sibling in training.
-For FedAvg, balanced accuracy exceeded the new-lesion estimate by 8.1 points (95\% CI 4.7--11.2), mostly in the client with most repeated images, sibling
+For FedAvg, balanced accuracy exceeded the new-lesion estimate by 8.1 points (95\% CI 4.7--11.2), mostly in the client with the most repeated images; sibling
 exposure raised it by 9.1 points (5.5--12.3), and inflation was positive in all 27 encoder, split-seed and
 training-seed combinations. A global conformal threshold left some clients at 0.72--0.83 mean coverage
 (target 0.90). An empirical-Bayes per-client rule improved worst-client coverage on its development

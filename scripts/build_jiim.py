@@ -48,8 +48,25 @@ for lab, fix in (("tab:scorecard", "\\footnotesize\\setlength{\\tabcolsep}{3pt}\
     body = body[:j] + fix + body[j:]
 i = body.index("\\label{tab:scorecard}")
 body = body[:i] + body[i:].replace("\\begin{tabular}{@{}llccl@{}}", "\\begin{tabular}{@{}lp{5.8cm}ccl@{}}", 1)
-# keep every float inside the subsection that cites it
-body = body.replace("\\subsection{", "\\FloatBarrier\n\\subsection{")
+# Table 2: placed at the end of Section 3.1 so that it follows the "3 Results" heading
+k = body.index("\\label{tab:scorecard}")
+i = body.rindex("\\begin{table}[!t]", 0, k)
+j = body.index("\\end{table}", k) + len("\\end{table}")
+tab2 = body[i:j].replace("\\begin{table}[!t]", "\\begin{table}[!htb]", 1)
+body = body[:i] + body[j:]
+m = body.index("\\subsection{Extent of lesion leakage")
+body = body[:m] + tab2 + "\n\n" + body[m:]
+# Fig. 9: placed at the start of Section 3.9 (top of page), which avoids a half-empty float page
+k = body.index("\\label{fig:external}")
+i = body.rindex("\\begin{figure", 0, k)
+j = body.index("\\end{figure", k)
+j = body.index("}", j) + 1
+fig9 = re.sub(r"^\\begin\{figure\*?\}(\[[^\]]*\])?", lambda _m: "\\begin{figure}[!t]", body[i:j], count=1)
+fig9 = re.sub(r"\\end\{figure\*?\}$", lambda _m: "\\end{figure}", fig9)
+body = body[:i] + body[j:]
+m = body.index("\\subsection{Independent confirmation on external")
+body = body[:m] + fig9 + "\n\n" + body[m:]
+# floats stay inside their section (placeins[section]); no barrier per subsection, which left half-empty pages
 body = body.replace("[htbp]", "[!htbp]")
 body = body.replace("\\section{Materials and methods}", "\\section{Materials and Methods}")
 body = body.replace("\\section{Conclusion}", "\\section{Conclusions}")
@@ -127,8 +144,7 @@ AFFIL = ("\\affil*[1]{\\orgdiv{Department of Computer Science}, \\orgname{Americ
 def front(blind):
     lines = ["\\title[Lesion-level leakage and site-level reliability in Fed-ISIC2019]{" + title + "}", ""]
     if blind:
-        lines += ["\\author{\\fnm{Blinded} \\sur{for review}}",
-                  "\\affil{\\orgname{Blinded for review}}"]
+        lines += ["% double-blind: no author or affiliation (these are entered in Editorial Manager)"]
     else:
         for i, (g, s, e) in enumerate(AUTHORS):
             star = "*" if i == 0 else ""  # TODO: corresponding author

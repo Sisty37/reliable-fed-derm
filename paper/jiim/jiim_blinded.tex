@@ -23,8 +23,7 @@
 
 \title[Lesion-level leakage and site-level reliability in Fed-ISIC2019]{Lesion-level leakage and site-level reliability in Fed-ISIC2019: an audit of federated skin lesion classification}
 
-\author{\fnm{Blinded} \sur{for review}}
-\affil{\orgname{Blinded for review}}
+% double-blind: no author or affiliation (these are entered in Editorial Manager)
 
 \abstract{\textbf{Background:} Fed-ISIC2019, a widely used federated skin lesion benchmark,
 assigns images rather than lesions to training and test sets, and reliability at
@@ -36,7 +35,7 @@ sibling-exposure experiment, separated split from training seeds, and evaluated 
 conformal coverage, on held-out clients and in a pre-specified test on three external
 datasets (7,184 lesions).
 \textbf{Results:} In the official split, 0.1--93\% of each client's test images had a sibling in training.
-For FedAvg, balanced accuracy exceeded the new-lesion estimate by 8.1 points (95\% CI 4.7--11.2), mostly in the client with most repeated images, sibling
+For FedAvg, balanced accuracy exceeded the new-lesion estimate by 8.1 points (95\% CI 4.7--11.2), mostly in the client with the most repeated images; sibling
 exposure raised it by 9.1 points (5.5--12.3), and inflation was positive in all 27 encoder, split-seed and
 training-seed combinations. A global conformal threshold left some clients at 0.72--0.83 mean coverage
 (target 0.90). An empirical-Bayes per-client rule improved worst-client coverage on its development
@@ -123,64 +122,87 @@ successful ones. Our contributions are:
   \item Lesion-grouped splits, code, predictions and the protocol history, released for leakage-free
     federated benchmarking.
 \end{enumerate}
-
-% ============================================================== Related work
-\FloatBarrier
-\subsection{Related work}
+% ============================================================== 2. Related work
+\section{Related work}
 \label{sec:related}
 
-\paragraph{Federated learning in medical imaging} FedAvg \cite{mcmahan2017fedavg} averages locally updated
-parameters. Variants correct client drift, such as FedProx \cite{li2020fedprox} and SCAFFOLD
-\cite{karimireddy2020scaffold}, or personalize parts of the model, such as local batch normalization in
-FedBN \cite{li2021fedbn}, local classification layers in FedPer \cite{arivazhagan2019fedper} and local
-fine-tuning \cite{kairouz2021advances,tan2023pfl}. FL has been studied across hospitals for tumor
-segmentation, chest imaging and outcome prediction \cite{sheller2020federated,dayan2021exam,rieke2020future}.
-FLamby introduced Fed-ISIC2019 with clients defined by acquisition source \cite{flamby2022}, and Tavakoli et
-al.\ used it to compare personalized methods \cite{tavakoli2024fendafl}; both use the fixed image-level
-split. Dermatology foundation models such as PanDerm offer strong frozen features \cite{yan2025panderm};
-how leakage affects comparisons on such features has not been examined.
+\subsection{Federated learning for medical imaging and dermatology}
 
-\paragraph{Leakage and evaluation pitfalls} Leakage is a widespread cause of irreproducible results
-\cite{kapoor2023leakage}. Splitting histopathology slides by tile \cite{bussola2021tiles} or brain MRI
-volumes by slice \cite{yagis2021leakage} markedly overestimated performance compared with subject-level
-splits; site confounding \cite{zech2018confounding} and shortcut learning \cite{degrave2021shortcuts} can
-also make held-out performance unrepresentative \cite{roberts2021pitfalls,varoquaux2022failures}. In
-dermatology, duplicates were found across ISIC releases \cite{cassidy2022isic}, near-duplicates were removed
-from six evaluation benchmarks \cite{groger2023reliable}, and duplicates leaked across the splits of
-DermaMNIST and Fitzpatrick17k \cite{abhishek2025dermamnist}. These studies concern centralized datasets and
-accuracy; we add the per-client distribution of lesion-level leakage in a federated benchmark, a randomized
-estimate of its effect, and its consequences for rankings, calibration and coverage.
+FedAvg \cite{mcmahan2017fedavg} trains a global model by averaging locally updated parameters. Because
+clients hold non-identically distributed data, many variants correct client drift, for example FedProx
+with a proximal term \cite{li2020fedprox} and SCAFFOLD with control variates
+\cite{karimireddy2020scaffold}, or personalize parts of the model, for example local batch-normalization
+layers in FedBN \cite{li2021fedbn}, local classification layers in FedPer \cite{arivazhagan2019fedper},
+or local fine-tuning of the global model; surveys review these
+families \cite{kairouz2021advances,tan2023pfl}. In medical imaging, FL has been studied for brain tumor
+segmentation, chest imaging and outcome prediction across hospitals
+\cite{sheller2020federated,dayan2021exam}, and its promises and pitfalls have been reviewed
+\cite{rieke2020future}. FLamby introduced Fed-ISIC2019 as a cross-silo dermatology
+benchmark with clients defined by acquisition source \cite{flamby2022}, and Tavakoli et al.\ used it to
+compare personalized methods on heterogeneous clinical data \cite{tavakoli2024fendafl}. Both evaluations
+use FLamby's fixed image-level split. Dermatology foundation models such as PanDerm, pretrained on
+millions of skin images, now offer strong frozen features \cite{yan2025panderm}; how leakage affects
+comparisons on such features has not been examined.
 
-\paragraph{Calibration} Neural networks are often over-confident \cite{guo2017calibration}. Calibration is
-measured with the expected calibration error (ECE) \cite{naeini2015ece}, class-wise variants
-\cite{kull2019beyond}, the negative log-likelihood and the Brier score \cite{brier1950}, and improved by
-temperature scaling \cite{guo2017calibration} or approximate Bayesian methods \cite{gal2016dropout}. It
-degrades under dataset shift \cite{ovadia2019trust}, depends on architecture and training
-\cite{minderer2021revisiting}, and has been studied in medical imaging \cite{mehrtash2020confidence}. We ask
-how it varies across the clients of Fed-ISIC2019 and whether leakage changes its estimates.
+\subsection{Data leakage and evaluation pitfalls in medical imaging}
 
-\paragraph{Conformal prediction in federated settings} Split conformal prediction gives marginal coverage of
-at least $1-\alpha$ under exchangeability \cite{vovk2005algorithmic,angelopoulos2023gentle}; common scores
-for classification are LAC \cite{sadinle2019lac} and APS \cite{romano2020aps}. Coverage can fail under
-covariate or label shift \cite{tibshirani2019covariate,podkopaev2021labelshift,barber2023beyond}, differ
-between subgroups \cite{lu2022fair}, and needs adapted arguments for grouped observations such as repeated
-images of one lesion \cite{dunn2022hierarchical,lee2023hierarchical}. Federated methods compute thresholds
-without pooling scores: a federated quantile with a guarantee on the mixture of clients (FCP)
-\cite{lu2023fcp}, a one-shot quantile of quantiles \cite{humbert2023oneshot}, label-shift weighting
-\cite{plassier2023labelshift}, personalization through localization \cite{min2025pfcp} and group-conditional
-coverage \cite{wen2026gcfcp}. A mixture-level method can under-cover a particular client; that does not
-disprove it, but it is insufficient for site-level use. Per-client thresholds avoid this bias but are noisy
-for small clients. Shrinking noisy estimates toward a common mean is classical, from normal-means empirical
-Bayes \cite{efron1975stein} to random-effects meta-analysis \cite{dersimonian1986meta}; EB-ShrinkFCP applies
-it to per-client conformal quantiles with two numbers per client. Its novelty is limited to this
-application, and we evaluate it empirically against client-wise, global, FCP and label-shift-weighted
-thresholds.
-% Related work is now a subsection of the Introduction (01_introduction.tex).
+Leakage, in which information about the test data reaches the training process, is a widespread cause
+of irreproducible results in machine-learning-based science \cite{kapoor2023leakage}. In medical imaging
+it often arises when images from the same subject appear in training and test sets: splitting
+histopathology slides at the tile level \cite{bussola2021tiles} and brain MRI volumes at the slice level
+\cite{yagis2021leakage} markedly overestimated classification performance compared with subject-level
+splits. Related failure modes include confounding by acquisition site \cite{zech2018confounding} and shortcut
+learning \cite{degrave2021shortcuts}, both of which
+can make held-out performance unrepresentative \cite{roberts2021pitfalls,varoquaux2022failures}. In
+dermatology, Cassidy et al.\ found duplicates across the yearly ISIC releases and proposed curated
+training and test sets \cite{cassidy2022isic}; Gr\"oger et al.\ removed near-duplicates and other
+problems from six dermatology evaluation benchmarks \cite{groger2023reliable}; and Abhishek et al.\ showed
+that duplicates leaked across the splits of DermaMNIST and Fitzpatrick17k and released corrected
+partitions \cite{abhishek2025dermamnist}. These studies establish that dermatology benchmarks can contain
+leakage; they concern centralized datasets and accuracy. What we add is the per-client distribution of
+lesion-level leakage in a federated benchmark, a randomized estimate of its effect, and its consequences
+for method rankings, calibration and conformal coverage.
+
+\subsection{Calibration of medical image classifiers}
+
+Modern neural networks are often over-confident \cite{guo2017calibration}. Calibration is typically
+measured with the expected calibration error \cite{naeini2015ece}, class-wise variants
+\cite{kull2019beyond}, the negative log-likelihood and the Brier score \cite{brier1950}, and improved post
+hoc by temperature scaling \cite{guo2017calibration} or by approximate Bayesian and ensemble methods
+\cite{gal2016dropout}. Calibration degrades under dataset shift
+\cite{ovadia2019trust} and depends on architecture and training \cite{minderer2021revisiting}, and it has
+been studied in medical imaging, for example for segmentation networks \cite{mehrtash2020confidence}. The question we
+address is narrower: how calibration varies across the clients of Fed-ISIC2019 and whether a test set with
+lesion-level leakage changes calibration estimates and the effect of temperature scaling.
+
+\subsection{Conformal prediction in federated settings}
+
+Split conformal prediction turns any classifier into a set-valued predictor with marginal coverage of at
+least $1-\alpha$ when calibration and test points are exchangeable
+\cite{vovk2005algorithmic,angelopoulos2023gentle}; common scores for classification
+are LAC \cite{sadinle2019lac} and APS \cite{romano2020aps}. Coverage can fail under
+covariate or label shift \cite{tibshirani2019covariate,podkopaev2021labelshift,barber2023beyond}, can
+differ between subgroups \cite{lu2022fair}, and needs adapted arguments when observations are grouped,
+as are repeated images of one lesion \cite{dunn2022hierarchical,lee2023hierarchical}. Several coverage
+targets must be distinguished: marginal coverage on the mixture of clients, coverage for each client,
+coverage for each class, and the probability over calibration samples that coverage falls short.
+Federated conformal methods compute thresholds without pooling scores: Lu et al.\ derived a federated
+quantile with a guarantee on the mixture of clients under partial exchangeability
+\cite{lu2023fcp}, Humbert et al.\ proposed a one-shot quantile-of-quantiles scheme
+\cite{humbert2023oneshot}, Plassier et al.\ addressed label shift between clients
+\cite{plassier2023labelshift}, Min et al.\ personalized conformal sets through localization
+\cite{min2025pfcp}, and Wen et al.\ targeted group-conditional coverage \cite{wen2026gcfcp}. A method can
+meet its mixture target while under-covering a particular client; it is not disproved by failing a per-client objective it was not designed for, but it is insufficient for site-level use. Per-client thresholds avoid that bias
+but are noisy for small clients. Shrinking noisy estimates toward a common mean is a classical idea,
+from normal-means empirical Bayes \cite{efron1975stein} to random-effects meta-analysis
+\cite{dersimonian1986meta}. EB-ShrinkFCP applies it to per-client conformal quantiles with only two
+numbers per client; its methodological novelty is limited to this application, and we evaluate it
+empirically on real clients, on held-out clients and against client-wise, global, FCP and
+label-shift-weighted thresholds.
 % ============================================================== 3. Materials and methods
 \section{Materials and Methods}
 \label{sec:methods}
 
-\FloatBarrier
 \subsection{Study overview and research questions}
 \label{sec:overview}
 
@@ -222,7 +244,6 @@ labelled secondary, post hoc or exploratory.
   \label{fig:framework}
 \end{figure}
 
-\FloatBarrier
 \subsection{Datasets}
 \label{sec:data}
 
@@ -287,7 +308,6 @@ fixed in the protocol; other diagnoses, melanoma metastases and Derm7pt ``lentig
 Derm7pt has no AK or SCC); after excluding 99 MILK10k lesions with a near-duplicate in Fed-ISIC2019
 (Section~\ref{sec:confirm}), 7,184 were analysed (Supplementary~S20). No model was trained or tuned on them.
 
-\FloatBarrier
 \subsection{Data splits}
 \label{sec:splits}
 
@@ -307,7 +327,6 @@ training set of any client and \emph{new} otherwise; a client's \emph{leakage ra
 test images (Table~\ref{tab:dataset}; Figure~\ref{fig:leakage}b). Leakage through another client affected
 0.1\% of test images.
 
-\FloatBarrier
 \subsection{Models}
 \label{sec:models}
 
@@ -330,7 +349,6 @@ corresponds to about 46 passes over client~0's training data per round and about
 hoc equal-epoch control gave every client about 147 passes per round with the same total number of updates
 (Section~\ref{sec:res-mechanism}).
 
-\FloatBarrier
 \subsection{Federated and baseline methods}
 \label{sec:methods-fl}
 
@@ -366,7 +384,6 @@ intervals condition on the fitted models and allocations (Supplementary~S18). E8
 pooled and local-only models (models A and B) and FedAvg, pooled and local-only models (A-frozen). Its design
 and primary test were added in protocol version 0.12, before any E8 model was trained.
 
-\FloatBarrier
 \subsection{Evaluation metrics}
 \label{sec:metrics}
 
@@ -411,7 +428,6 @@ in small samples, new-lesion versus full-set contrasts were also computed agains
 composition-matched random subsets (200 draws), and NLL and Brier score against the reweighted full set. For
 model~A FedAvg we also evaluated Monte Carlo dropout \cite{gal2016dropout} (20 passes, $p=0.2$).
 
-\FloatBarrier
 \subsection{Federated conformal prediction}
 \label{sec:conformal}
 
@@ -489,7 +505,6 @@ calibration, not zero-label transfer (label-free counterpart: E12). On PAD-UFES-
 transferred from the Fed-ISIC2019 test scores or recalibrated on half of the patients (100 draws), two
 deployment scenarios without and with labelled target data.
 
-\FloatBarrier
 \subsection{Independent confirmation and robustness analyses (protocol v0.13)}
 \label{sec:confirm}
 
@@ -517,7 +532,6 @@ client, with the three label-free thresholds of E10 (exploratory). E13 checked t
 by subsampling: 200 random halves of each seed-0 LOCO pool, each with an identity-preserving bootstrap
 interval, compared with the mean gain over 1,000 halves.
 
-\FloatBarrier
 \subsection{Protocol, pre-specified tests and statistical analysis}
 \label{sec:prereg}
 
@@ -550,7 +564,6 @@ resample patients. Post hoc analyses added after an external review (client infl
 simulation and an equal-epoch control; Supplementary~S23--S25) are labelled as such. Deviations from the protocol are listed in Supplementary~S8; none changed a pre-specified
 test criterion, and one, the E10 near-duplicate threshold, changed a pre-specified exclusion rule.
 
-\FloatBarrier
 \subsection{Implementation}
 \label{sec:impl}
 
@@ -563,7 +576,6 @@ for every table and figure are available at \url{https://anonymous.4open.science
 \section{Results}
 \label{sec:results}
 
-\FloatBarrier
 \subsection{Reproduction and pre-specified tests}
 \label{sec:res-tests}
 
@@ -580,7 +592,9 @@ failed on PAD-UFES-20 as defined, and E8 met its test. Of the tests added in ver
 was not met for either encoder, and label-free thresholds failed H12 on one external dataset for model~A and
 on all three for model~B with the source-pooled threshold.
 
-\begin{table}[!t]
+
+
+\begin{table}[!htb]
 \centering
 \caption{All pre-specified tests, in the order they were registered. Effects in balanced-accuracy points
 (Gates, H3b, E8) or coverage points (RQ4, 5b), with 95\% lesion-bootstrap intervals (patients for
@@ -619,7 +633,6 @@ H12 (RQ1) & Label-free pooled coverage $<0.85$ & A & 0.941, 0.868, 0.832 & 1/3 f
 \end{tabular}
 \end{table}
 
-\FloatBarrier
 \subsection{Extent of lesion leakage (RQ2)}
 \label{sec:res-extent}
 
@@ -628,7 +641,6 @@ test images had a sibling of the same lesion in training: 92.7\% in client~0, 72
 client~5, 49.3\% in client~3, 3.0\% in client~4 and 0.1\% in client~1. In our image-level re-splits the rates
 were 83.0\%, 68.0\%, 50.2\%, 43.5\%, 2.7\% and 0.2\% (59.5\% overall; Figure~\ref{fig:leakage}b).
 
-\FloatBarrier
 \subsection{Apparent inflation and the effect of sibling exposure (RQ2)}
 \label{sec:res-leakage}
 
@@ -701,7 +713,6 @@ B (PanDerm) & FedPer-style head & +21.1 [+17.5, +24.5] & +20.3, +22.5, +20.4 & +
 \end{tabular}
 \end{table}
 
-\FloatBarrier
 \subsection{Method rankings and accuracy (RQ2, RQ3)}
 \label{sec:res-rankings}
 
@@ -769,7 +780,6 @@ Kendall $\tau_b$ (Img vs Les) & \multicolumn{2}{c}{+0.79} & \multicolumn{2}{c}{+
 \end{tabular}
 \end{table}
 
-\FloatBarrier
 \subsection{Exploratory associations with fitting capacity and feature proximity (RQ3)}
 \label{sec:res-mechanism}
 
@@ -819,7 +829,6 @@ siblings.
   \label{fig:mechanism}
 \end{figure}
 
-\FloatBarrier
 \subsection{Calibration (RQ1, RQ2)}
 \label{sec:res-calibration}
 
@@ -854,7 +863,6 @@ image-level test sets differed by at most 1.5 points, with overall coverage 0.90
   \label{fig:calibration}
 \end{figure}
 
-\FloatBarrier
 \subsection{Federated conformal prediction (RQ1, RQ4)}
 \label{sec:res-conformal}
 
@@ -948,7 +956,6 @@ Label-shift-weighted$^p$ & 0.786 & 0.846 & 2.36 & 0.640 & 0.716 & 2.45 \\
 \end{tabular}
 \end{table}
 
-\FloatBarrier
 \subsection{Unseen clients and smartphone images (RQ1)}
 \label{sec:res-shift}
 
@@ -977,7 +984,15 @@ population, acquisition, prevalence and label definitions.
   \label{fig:shift}
 \end{figure}
 
-\FloatBarrier
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{Fig9_external_sites}
+  \caption{Conformal coverage on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$; mean of five
+  seeds) by number of labelled lesions: mean coverage (filled marker) and q10 (tick) over 500 draws; open
+  markers: label-free thresholds. Dashed line: target 0.90; dotted line: H12 failure line 0.85.}
+  \label{fig:external}
+\end{figure}
+
 \subsection{Independent confirmation on external dermoscopy datasets (RQ1, RQ4)}
 \label{sec:res-external}
 
@@ -1001,14 +1016,7 @@ dataset--model pairs, whereas the local threshold needed 100 lesions in two (exp
 probability of a draw below 0.85 was lowest for EB-ShrinkFCP in four of six pairs, which the q10 criterion did
 not reward because it also favours over-coverage.
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\textwidth]{Fig9_external_sites}
-  \caption{Conformal coverage on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$; mean of five
-  seeds) by number of labelled lesions: mean coverage (filled marker) and q10 (tick) over 500 draws; open
-  markers: label-free thresholds. Dashed line: target 0.90; dotted line: H12 failure line 0.85.}
-  \label{fig:external}
-\end{figure}
+
 
 \begin{table}[!t]
 \centering
@@ -1042,7 +1050,6 @@ Model & Site (lesions) & Pooled & EB prior & Label-shift & Global & Local & EB &
 \section{Discussion}
 \label{sec:discussion}
 
-\FloatBarrier
 \subsection{Principal findings}
 
 In Fed-ISIC2019, image-level splitting puts sibling images of one lesion in training and test sets for
@@ -1060,7 +1067,6 @@ empirical-Bayes rule developed on the benchmark improved the worst-client tail f
 pre-specified external test did not confirm this (RQ4). Without target labels, transferred thresholds were
 unreliable, and 25 labelled lesions restored the target on average.
 
-\FloatBarrier
 \subsection{Why leakage inflates apparent accuracy}
 
 Frozen encoders with linear heads still showed about 8 points of inflation, and inflation grew with how
@@ -1079,7 +1085,6 @@ an isolated cause. Freezing a foundation model did not remove inflation; PanDerm
 fully public, and while A-frozen shows that such inflation does not require overlap, it cannot tell how much
 of PanDerm's own inflation is due to it.
 
-\FloatBarrier
 \subsection{Implications for federated benchmarking}
 
 Differences between FL methods on Fed-ISIC2019 are often a few BA points
@@ -1093,7 +1098,6 @@ benchmarks with repeated imaging. This extends findings on centralized dermatolo
 \cite{cassidy2022isic,groger2023reliable,abhishek2025dermamnist} and other imaging domains
 \cite{bussola2021tiles,yagis2021leakage} to a federated benchmark and to calibration and coverage.
 
-\FloatBarrier
 \subsection{Reliability at the level of the site}
 
 Pooled ECE of 0.02--0.05 concealed per-client values up to 0.26. The apparent ECE difference between new-lesion
@@ -1135,7 +1139,6 @@ class-conditional recalibration brought actinic keratosis and squamous cell carc
 cannot make an unsuitable model useful, and marginal coverage can hide class-conditional failures
 \cite{lu2022fair}.
 
-\FloatBarrier
 \subsection{Recommendations}
 
 We suggest that federated dermatology studies (i) split data by lesion or patient and report the leakage rate
@@ -1146,7 +1149,6 @@ on sites not used to design it; (v) evaluate on held-out clients and collect a s
 sample at each new site, treating recalibration in a new modality as one evaluated step, not as sufficient
 validation; and (vi) fix primary analyses in advance and report negative results \cite{collins2024tripodai}.
 
-\FloatBarrier
 \subsection{Value of a fixed protocol and negative results}
 
 Of the seven tests specified before version 0.13, four were met in full, two for one of two encoders and one
@@ -1161,7 +1163,6 @@ registered, three amendments followed known results, and one exclusion rule had 
 (Supplementary~S8), so we present the full chronology rather than describing the study as pre-registered in
 the strict sense \cite{nosek2018preregistration,kapoor2023leakage,varoquaux2022failures}.
 
-\FloatBarrier
 \subsection{Limitations}
 
 We audited one benchmark whose six clients are acquisition sources, three from one institution, and each
@@ -1184,7 +1185,6 @@ defective and the corrected intervals too wide; EB-ShrinkFCP's advantage was enc
 confirmed externally, it has no finite-sample per-client guarantee, its variance approximation is
 heuristic, and in simulation it under-covered small clients with a strong shift. The mechanism analysis is exploratory.
 
-\FloatBarrier
 \subsection{Future work}
 
 Future work should extend the analysis to multi-site datasets with patient identifiers, test on data not used
