@@ -1,0 +1,33 @@
+{
+  "bacc_center_0": 0.5028004257711726,
+  "bacc_center_1": 0.6730557184750733,
+  "bacc_center_2": 0.4768284017662284,
+  "bacc_center_3": 0.32124992672503866,
+  "bacc_center_4": 0.3776943760353531,
+  "bacc_center_5": 0.21886446886446886,
+  "bacc_pooled": 0.5016699608250783,
+  "bacc_mean_of_centers": 0.42841555293955585,
+  "encoder": "effb0",
+  "method": "fedavg",
+  "head": "linear",
+  "seed": 1,
+  "split": "splits\\e1\\resplit_image_seed1_val.csv",
+  "rounds": 9,
+  "updates": 6400,
+  "equal_epochs": true,
+  "ft_steps": null,
+  "epochs": null,
+  "train_loss_by_round": [
+    6.3702727317810055,
+    6.061063480377197,
+    5.907743740081787,
+    5.917911434173584,
+    5.979550838470459,
+    6.004065418243409,
+    6.066233158111572,
+    6.113559055328369,
+    6.071263790130615
+  ],
+  "git": "5c370f2",
+  "seconds": 1009.5
+}

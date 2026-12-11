@@ -1,0 +1,5 @@
+2026-12-12 01:29 | effb0frozen_fedavgeq_r9_s0 | split splits\e1\resplit_image_seed0_val.csv | updates 6400 | git 5c370f2
+  equal-epoch control: per-client updates per round [20516, 6534, 5531, 3736, 1356, 725] (about 146.9 passes over each client's training data)
+  fedavg: 9 rounds x [20516, 6534, 5531, 3736, 1356, 725] updates, pooled training loss by round 6.3313 6.0760 6.1257 6.0838 6.1136 6.2176 6.1309 6.1214 6.2388
+balanced accuracy  pooled 0.4848 | mean of centers 0.4391 | per center 0.493 0.520 0.438 0.459 0.448 0.277
+saved to runs\resplit_image_seed0_val\effb0frozen_fedavgeq_r9_s0 (890 s)

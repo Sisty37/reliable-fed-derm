@@ -102,22 +102,24 @@ class Federation:
     def round(self, num_updates):
         deltas, own = [], []
         for i, c in enumerate(self.clients):
+            # num_updates: one number for every client (protocol), or one per client (equal-epoch control)
+            nu = num_updates[i] if isinstance(num_updates, (list, tuple)) else num_updates
             server_state = self._snapshot(c)
             if self.strategy == "scaffold":
-                denom = self.server_lr * self.lr * num_updates
+                denom = self.server_lr * self.lr * nu
                 new_corr = [ci + (s - q) / denom for ci, s, q in
                              zip(self.corrections[i], server_state, self.prev_client_state[i])]
                 self.corrections[i] = new_corr
-                c.local_train(num_updates, correction=new_corr)
+                c.local_train(nu, correction=new_corr)
                 with torch.no_grad():
                     nxt = [self.server_lr * p.detach() + (1 - self.server_lr) * s
                            for p, s in zip(c.params(), server_state)]
                 self.prev_client_state[i] = nxt
             elif self.strategy == "fedprox":
-                c.local_train(num_updates, mu=self.mu, anchor=server_state)
+                c.local_train(nu, mu=self.mu, anchor=server_state)
                 nxt = self._snapshot(c)
             else:
-                c.local_train(num_updates)
+                c.local_train(nu)
                 nxt = self._snapshot(c)
             deltas.append([(n - s) * self.sizes[i] for n, s in zip(nxt, server_state)])
             own.append(nxt)

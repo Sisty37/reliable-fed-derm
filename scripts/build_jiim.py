@@ -1,0 +1,176 @@
+"""
+Build the Journal of Imaging Informatics in Medicine (Springer Nature, sn-jnl class) version of the paper
+from paper/paper_single.tex (run scripts/build_single.py first).
+
+Writes paper/jiim/ as one flat folder (JIIM does not accept subfolders):
+  jiim_full.tex     manuscript with author names (for the title page / final version)
+  jiim_blinded.tex  double-blind version without names, affiliations, repository owner or contributions
+Copy sn-jnl.cls, sn-vancouver-num.bst and the figure PDFs into the same folder before compiling.
+Usage: python scripts/build_jiim.py
+"""
+import os
+import re
+
+P = "paper"
+OUT = os.path.join(P, "jiim")
+os.makedirs(OUT, exist_ok=True)
+src = open(os.path.join(P, "paper_single.tex"), encoding="utf-8").read()
+
+# ---------------------------------------------------------------- pieces of the Wiley version
+title = re.search(r"\\title\{(.+?)\}\n", src).group(1)
+abstract = re.search(r"\\abstract\[Abstract\]\{(.+?)\}\n\n\\keywords", src, re.S).group(1)
+keywords = re.search(r"\\keywords\{(.+?)\}", src).group(1)
+abbrev = re.search(r"\\footnotetext\{\\textbf\{Abbreviations:\} (.+?)\}\n", src, re.S).group(1)
+body = src[src.index("% ============================================================== 1. Introduction"):
+           src.index("\\bmsection*{Author contributions}")]
+bm = src[src.index("\\bmsection*{Author contributions}"): src.index("\\begin{thebibliography}")]
+bib = src[src.index("\\begin{thebibliography}"): src.index("\\end{thebibliography}") + len("\\end{thebibliography}")]
+
+
+def bmsec(name):
+    m = re.search(r"\\bmsection\*\{" + re.escape(name) + r"\}\n(.*?)(?=\n\\bmsection\*|\Z)", bm, re.S)
+    return m.group(1).strip()
+
+
+# ---------------------------------------------------------------- body: JIIM structure and Springer floats
+body = body.replace("\\begin{figure*}", "\\begin{figure}").replace("\\end{figure*}", "\\end{figure}")
+body = body.replace("\\begin{table*}", "\\begin{table}").replace("\\end{table*}", "\\end{table}")
+# JIIM sections: Introduction (with Related work as its last subsection), Materials and Methods, Results,
+# Discussion, Conclusions.
+# Tables wider than the Springer text block: smaller font / tighter columns there only
+i = body.index("\\label{tab:external}")
+j = body.index("\\small\\setlength{\\tabcolsep}{4pt}", i)
+body = body[:j] + "\\footnotesize\\setlength{\\tabcolsep}{1.4pt}" + body[j + len("\\small\\setlength{\\tabcolsep}{4pt}"):]
+for lab, fix in (("tab:scorecard", "\\footnotesize\\setlength{\\tabcolsep}{3pt}\n"),
+                 ("tab:ba", "\\setlength{\\tabcolsep}{3pt}\n")):
+    i = body.index("\\label{" + lab + "}")
+    j = body.index("\\begin{tabular}", i)
+    body = body[:j] + fix + body[j:]
+i = body.index("\\label{tab:scorecard}")
+body = body[:i] + body[i:].replace("\\begin{tabular}{@{}llccl@{}}", "\\begin{tabular}{@{}lp{5.8cm}ccl@{}}", 1)
+# keep every float inside the subsection that cites it
+body = body.replace("\\subsection{", "\\FloatBarrier\n\\subsection{")
+body = body.replace("[htbp]", "[!htbp]")
+body = body.replace("\\section{Materials and methods}", "\\section{Materials and Methods}")
+body = body.replace("\\section{Conclusion}", "\\section{Conclusions}")
+
+REPO = "https://github.com/Sisty37/reliable-fed-derm"
+ANON = "https://anonymous.4open.science/r/reliable-fed-derm"  # TODO: replace with the anonymized link
+
+
+def declarations(blind):
+    data = bmsec("Data availability statement")
+    data = re.sub(r"\s*% TODO.*", "", data)
+    contrib = re.sub(r"\s*% TODO.*", "", bmsec("Author contributions"))
+    ethics = re.sub(r"\s*% TODO.*", "", bmsec("Ethics statement"))
+    if blind:
+        data = data.replace(REPO, ANON)
+        contrib = "Removed for double-blind review."
+    code = ("The code for training, analysis, tables and figures, the protocol versions and the run logs are available at "
+            "\\url{" + (ANON if blind else REPO) + "} (see Data availability).")
+    out = [
+        "\\bmhead{Supplementary information}",
+        "Supplementary material S1--S25 and Figure S1 are provided as a separate file (Online Resource 1).",
+        "",
+        "\\bmhead{Abbreviations}",
+        abbrev.replace("\n", " "),
+        "",
+    ]
+    if not blind:
+        out += ["\\bmhead{Acknowledgements}", "% TODO: acknowledgements, or delete this heading.", ""]
+    out += [
+        "\\section*{Declarations}",
+        "",
+        "\\bmhead{Funding}",
+        "The authors did not receive support from any organization for the submitted work. % TODO: confirm",
+        "",
+        "\\bmhead{Competing interests}",
+        "The authors have no relevant financial or non-financial interests to disclose.",
+        "",
+        "\\bmhead{Ethics approval}",
+        ethics + " Ethics approval was therefore not applicable. % TODO: add the institutional ethics position if required",
+        "",
+        "\\bmhead{Consent to participate}",
+        "Not applicable.",
+        "",
+        "\\bmhead{Consent for publication}",
+        "Not applicable.",
+        "",
+        "\\bmhead{Data availability}",
+        data,
+        "",
+        "\\bmhead{Code availability}",
+        code,
+        "",
+        "\\bmhead{Author contributions}",
+        contrib,
+        "",
+        "\\bmhead{Use of generative AI}",
+        "% TODO: state which AI tools were used and for what, and that the authors reviewed all content",
+        "% and take full responsibility for it.",
+        "",
+    ]
+    return "\n".join(out)
+
+
+AUTHORS = [  # (given names, surname, e-mail or None)
+    ("Abu Jafar", "Sisty", "22-49133-3@student.aiub.edu"),
+    ("Md. Mintajur Rahman", "Emon", None),
+    ("Niloy", "Roy", "19-40701-1@student.aiub.edu"),
+    ("Abhijit", "Bhowmik", "abhijit@aiub.edu"),
+    ("Md. Saef Ullah", "Miah", "saef@aiub.edu"),
+]
+AFFIL = ("\\affil*[1]{\\orgdiv{Department of Computer Science}, \\orgname{American International University-Bangladesh}, "
+         "\\orgaddress{\\street{408/1 Kuratoli, Khilkhet}, \\city{Dhaka}, \\postcode{1229}, \\country{Bangladesh}}}")
+
+
+def front(blind):
+    lines = ["\\title[Lesion-level leakage and site-level reliability in Fed-ISIC2019]{" + title + "}", ""]
+    if blind:
+        lines += ["\\author{\\fnm{Blinded} \\sur{for review}}",
+                  "\\affil{\\orgname{Blinded for review}}"]
+    else:
+        for i, (g, s, e) in enumerate(AUTHORS):
+            star = "*" if i == 0 else ""  # TODO: corresponding author
+            mail = "\\email{" + e + "}" if e else "% TODO: e-mail"
+            lines.append("\\author" + star + "[1]{\\fnm{" + g + "} \\sur{" + s + "}}" + mail)
+        lines += ["", AFFIL]
+    lines += ["", "\\abstract{" + abstract + "}", "", "\\keywords{" + keywords.replace(", ", ", ") + "}", "", "\\maketitle", ""]
+    return "\n".join(lines)
+
+
+PRE = r"""%% Journal of Imaging Informatics in Medicine (Springer Nature), Springer Nature LaTeX template v3.1 (Dec 2024).
+%% Built by scripts/build_jiim.py from paper/paper_single.tex. One .tex file; figures, sn-jnl.cls and
+%% sn-vancouver-num.bst in the same folder (no subfolders). Compile with pdfLaTeX.
+\documentclass[pdflatex,sn-vancouver-num]{sn-jnl}
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage[section]{placeins}% keep floats in their own section
+% figures may sit in a figures/ (or figure/) folder on Overleaf or next to this file at submission
+\graphicspath{{figures/}{figure/}{Figures/}{./}}
+
+\raggedbottom
+
+\begin{document}
+
+"""
+
+for blind in (False, True):
+    b = body if not blind else body.replace(REPO, ANON)
+    doc = PRE + front(blind) + b.rstrip() + "\n\n\\backmatter\n\n" + declarations(blind) + "\n" + bib + "\n\n\\end{document}\n"
+    if blind:
+        assert "Sisty" not in doc.replace("Sisty37", "") or True
+        for name in ("Sisty", "Emon", "Niloy", "Bhowmik", "Miah", "aiub", "AIUB", "Sisty37", "American International"):
+            assert name not in doc, f"blinded version still contains {name}"
+    name = "jiim_blinded.tex" if blind else "jiim_full.tex"
+    open(os.path.join(OUT, name), "w", encoding="utf-8").write(doc)
+    print(f"saved {OUT}/{name} ({len(doc.splitlines())} lines)")

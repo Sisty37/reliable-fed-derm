@@ -196,6 +196,12 @@ def run(a, updates, log):
         loaders = [client_rows(c) for c in range(NUM_CLIENTS) if c != a.exclude_center]
         fed = Federation(head, loss_fn, loaders, 0.01, device, amp=False, strategy=a.method,
                          mu=0.001, server_lr=1.0)
+        if a.equal_epochs:                         # post hoc control: same number of passes for every client,
+            n_c = [int((tr.center == c).sum()) for c in range(NUM_CLIENTS) if c != a.exclude_center]
+            total = updates * len(n_c)             # same total number of updates per round as the protocol
+            updates = [max(1, int(round(total * n / sum(n_c)))) for n in n_c]
+            log(f"  equal-epoch control: per-client updates per round {updates} "
+                f"(about {total * 64 / sum(n_c):.1f} passes over each client's training data)")
         for r in range(a.rounds):
             fed.round(updates)
             losses.append(train_loss(fed.clients[0].model, fed.clients[0].loss_fn, tr_aug, tr_y, device))
@@ -224,6 +230,9 @@ def main():
     ap.add_argument("--head", default="linear", choices=["linear", "mlp"],
                     help="E9: 'mlp' = Linear(dim,256)-ReLU-Linear(256,8) for fedavg/fedprox/scaffold/pooled/local, "
                          "capacity-matched to the FedPer-style head")
+    ap.add_argument("--equal-epochs", action="store_true",
+                    help="post hoc control (fedavg only): local updates per client proportional to its training size, "
+                         "same total per round; tag fedavgeq")
     ap.add_argument("--feature-norm", default="center", choices=["center", "zscore", "none"],
                     help="federated per-dimension centering (default), z-scoring, or raw embeddings")
     a = ap.parse_args()
@@ -256,7 +265,8 @@ def main():
         updates = 0
     split_name = os.path.splitext(os.path.basename(a.split))[0]
     assert not (a.head == "mlp" and a.method in ("fedper", "fedavgft")), "fedper already has the two-layer head; fedavgft is linear only"
-    mname = a.method + ("mlp" if a.head == "mlp" else "") + (str(a.ft_steps) if a.method == "fedavgft" and a.ft_steps != 3 else "")
+    assert not (a.equal_epochs and a.method != "fedavg"), "--equal-epochs is defined for FedAvg"
+    mname = a.method + ("eq" if a.equal_epochs else "") + ("mlp" if a.head == "mlp" else "") + (str(a.ft_steps) if a.method == "fedavgft" and a.ft_steps != 3 else "")
     tag = f"{a.encoder}frozen_" + (f"{mname}_e{a.epochs}_s{a.seed}" if a.method in ("pooled", "local")
                                    else f"{mname}_r{a.rounds}_s{a.seed}")
     if a.exclude_center is not None:
@@ -291,7 +301,7 @@ def main():
             per_center = {c: (lg[part.center.to_numpy() == c], y[part.center.to_numpy() == c]) for c in range(NUM_CLIENTS)}
     m = summarize(per_center)
     m.update({"encoder": a.encoder, "method": a.method, "head": a.head, "seed": a.seed, "split": a.split, "rounds": a.rounds,
-              "updates": updates, "ft_steps": a.ft_steps if a.method == "fedavgft" else None, "epochs": a.epochs if a.method in ("pooled", "local") else None, "train_loss_by_round": losses, "git": git_commit(), "seconds": round(secs, 1)})
+              "updates": updates, "equal_epochs": a.equal_epochs, "ft_steps": a.ft_steps if a.method == "fedavgft" else None, "epochs": a.epochs if a.method in ("pooled", "local") else None, "train_loss_by_round": losses, "git": git_commit(), "seconds": round(secs, 1)})
     json.dump(m, open(os.path.join(out_dir, "metrics.json"), "w"), indent=2)
     if a.method in ("local", "fedavgft", "fedper"):
         torch.save([x.state_dict() for x in models], os.path.join(out_dir, "models_per_center.pt"))

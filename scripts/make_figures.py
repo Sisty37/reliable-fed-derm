@@ -496,7 +496,7 @@ def fig5():
 
 # ---------------------------------------------------------------- Fig. 6 federated conformal on unseen-center models
 CF = [("global", "Global", MUTED, "o"), ("fcp", "FCP", INK2, "D"), ("clientwise", "Client-wise", AQUA, "s"),
-      ("shrink", "ShrinkFCP", MAGENTA, "^"), ("eb", "EB-ShrinkFCP (ours)", VIOLET, "o")]
+      ("shrink", "ShrinkFCP", MAGENTA, "^"), ("eb", "EB-ShrinkFCP", VIOLET, "o")]
 
 
 def fig6():

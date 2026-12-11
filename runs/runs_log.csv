@@ -496,3 +496,15 @@ time,split,method,seed,rounds,bacc_pooled,bacc_mean_centers,minutes,git,status
 2026-12-07 13:56,resplit_image_seed1_val,fedavg,2,9,0.6016,0.5254,21.5,fefb819,ok
 2026-12-07 14:19,resplit_image_seed2_val,fedavg,0,9,0.5649,0.4895,21.5,fefb819,ok
 2026-12-07 14:42,resplit_image_seed2_val,fedavg,1,9,0.5752,0.4724,21.6,fefb819,ok
+2026-12-12 01:44,resplit_image_seed0_val,effb0frozen_fedavgeq,0,9,0.4848,0.4391,14.8,5c370f2,ok
+2026-12-12 02:00,resplit_image_seed0_val,pandermfrozen_fedavgeq,0,9,0.5545,0.4705,15.7,5c370f2,ok
+2026-12-12 02:17,resplit_image_seed1_val,effb0frozen_fedavgeq,1,9,0.5017,0.4284,16.8,5c370f2,ok
+2026-12-12 02:36,resplit_image_seed1_val,pandermfrozen_fedavgeq,1,9,0.5852,0.4882,19.2,5c370f2,ok
+2026-12-12 02:56,resplit_image_seed2_val,effb0frozen_fedavgeq,2,9,0.4921,0.4067,19.2,5c370f2,ok
+2026-12-12 03:12,resplit_image_seed2_val,pandermfrozen_fedavgeq,2,9,0.6032,0.5231,16.2,5c370f2,ok
+2026-12-12 03:31,resplit_lesion_seed0_val,effb0frozen_fedavgeq,0,9,0.4355,0.4701,18.9,5c370f2,ok
+2026-12-12 03:46,resplit_lesion_seed0_val,pandermfrozen_fedavgeq,0,9,0.5160,0.5144,14.4,5c370f2,ok
+2026-12-12 04:02,resplit_lesion_seed1_val,effb0frozen_fedavgeq,1,9,0.4216,0.4280,16.4,5c370f2,ok
+2026-12-12 04:21,resplit_lesion_seed1_val,pandermfrozen_fedavgeq,1,9,0.5046,0.4880,18.0,5c370f2,ok
+2026-12-12 04:38,resplit_lesion_seed2_val,effb0frozen_fedavgeq,2,9,0.3948,0.4361,16.8,5c370f2,ok
+2026-12-12 04:56,resplit_lesion_seed2_val,pandermfrozen_fedavgeq,2,9,0.4990,0.5406,18.5,5c370f2,ok

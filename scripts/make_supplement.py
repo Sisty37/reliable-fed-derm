@@ -573,7 +573,7 @@ def s9():
             ("v0.12", "7 Nov", "E0--E7, PAD, NN; external review", "E8, E9 and their tests; post hoc sensitivity analyses"),
             ("8 Nov (no new version)", "8 Nov", "all results, incl. E8, E9", "post hoc only: S12--S17"),
             ("9 Nov (no new version)", "9 Nov", "all results; follow-up review", "conformal bootstrap superseded for inference; S18"),
-            ("v0.13", "7 Dec", "all E0--E9 results; faculty review", "E10 (three external dermoscopy datasets, H10, H12), E11 (seed decomposition), E12, E13; written before any external image, label audit or prediction and before any E11 model"),
+            ("v0.13", "7 Dec", "all E0--E9 results; internal review", "E10 (three external dermoscopy datasets, H10, H12), E11 (seed decomposition), E12, E13; written before any external image, label audit or prediction and before any E11 model"),
             ("8 Dec (no new version)", "8 Dec", "E10 metadata and embedding similarities only", "label audit recorded; near-duplicate threshold of E10 replaced (see deviations)")]
     out = ["\\section*{S8. Protocol chronology and deviations}\n",
            table("Protocol versions and pre-run tags, with the results available when each was written.", "tab:s9", "llp{3.6cm}p{6.2cm}", "Version / tag & Date (2026) & Results available & Content",
@@ -776,6 +776,88 @@ def s22():
                     "Model & Rule & 0 & 1 & 2 & 3 & 4 & 5 & Set size", rows[:-1], size="\\scriptsize", wide=True))
 
 
+def s23():
+    d = load("Client_influence.json")
+    if d is None:
+        return ""
+    rows = []
+    for key, lab in (("A/fedavg_r9", "A, FedAvg"), ("A/pooled_e20", "A, pooled"), ("A-frozen/fedavg_r9", "A-frozen, FedAvg"),
+                     ("A-frozen/pooled_e20", "A-frozen, pooled"), ("B/fedavg_r9", "B, FedAvg"), ("B/pooled_e20", "B, pooled")):
+        r = d[key]
+        cells = [r["all_clients"]] + [r[f"without_client_{c}"] for c in range(6)]
+        rows.append(lab + " & " + " & ".join(f"{100 * x['inflation']:+.1f} [{100 * x['ci95'][0]:+.1f}, {100 * x['ci95'][1]:+.1f}]"
+                                            for x in cells))
+    mrows = []
+    for key, lab in (("A/fedavg_r9", "A"), ("A-frozen/fedavg_r9", "A-frozen"), ("B/fedavg_r9", "B")):
+        for k, (b, v) in enumerate(d[key]["multiplicity"].items()):
+            bin_tex = b.replace(">=", "$\\ge$")       # outside the f-string: Python < 3.12 forbids a backslash there
+            mrows.append(f"{lab if k == 0 else ''} & {bin_tex} & {v['leaked_test_images_per_seed']} & "
+                         f"{v['recall_leaked']:.3f} & {v['recall_new_standardized']:.3f} & "
+                         f"{100 * v['difference']:+.1f} [{100 * v['ci95'][0]:+.1f}, {100 * v['ci95'][1]:+.1f}]")
+        mrows.append("\\midrule")
+    return ("\\section*{S23. Client influence and lesion multiplicity (post hoc)}\n"
+            "Apparent inflation (points; Eq.~1 of the paper; seeds 0--2, 1,000 lesion-bootstrap replicates) with all "
+            "evaluation clients and with one client removed from the test set (models unchanged). Lower table: recall of "
+            "leaked test images by the number of their lesion's images in training, against the recall of new-lesion images "
+            "of the same clients and classes, standardized to the leaked images' client-by-class composition (FedAvg).\n"
+            + table("Apparent inflation with one evaluation client left out.", "tab:s23a", "lccccccc",
+                    "Model & All & w/o 0 & w/o 1 & w/o 2 & w/o 3 & w/o 4 & w/o 5", rows, size="\\tiny", wide=True)
+            + table("Recall of leaked versus new-lesion images by number of training siblings.", "tab:s23b", "llcccc",
+                    "Model & Siblings in training & Leaked images/seed & Recall leaked & Recall new & Difference [95\\% CI]",
+                    mrows[:-1], size="\\footnotesize"))
+
+
+def s24():
+    d = load("Simulation_extended.json")
+    if d is None:
+        return ""
+    lab = {"homogeneous": "Homogeneous", "heterogeneous": "Heterogeneous (largest shift in smallest client)",
+           "heterogeneous_rev": "Heterogeneous (largest shift in largest client)", "outlier_large": "Outlier: largest client",
+           "outlier_small": "Outlier: smallest client", "heavy_tailed": "Heavy-tailed ($t_3$)", "skewed": "Skewed (exponential)"}
+    rows = []
+    for k, name in lab.items():
+        r = d["scenarios"][k]
+        rows.append(name + " & " + " & ".join(f"{r[m]['worst_mean']:.3f} & {r[m]['worst_q10']:.3f} & {r[m]['worst_p_below_085']:.3f}"
+                                             for m in ("global", "clientwise", "eb")))
+    return ("\\section*{S24. Extended simulation of per-client thresholds (post hoc)}\n"
+            "Six clients with 600, 300, 150, 80, 40 and 20 calibration lesions (1 + Poisson(1) images per lesion), latent "
+            "score = client shift + lesion effect + image noise (lesion share of variance 0.4), logistic link; true coverage "
+            "from 200,000 fresh images per client; LAC-type thresholds at $\\alpha=0.1$; 1,000 calibration draws per scenario "
+            "(\\texttt{scripts/sim\\_eb\\_extended.py}). For each rule: lowest client mean coverage, lowest client q10 and the "
+            "highest client probability of coverage below 0.85.\n"
+            + table("Extended simulation: worst client over six clients.", "tab:s24", "lccccccccc",
+                    "Scenario & \\multicolumn{3}{c}{Global} & \\multicolumn{3}{c}{Client-wise} & \\multicolumn{3}{c}{EB-ShrinkFCP} \\\\ "
+                    " & mean & q10 & P$<$0.85 & mean & q10 & P$<$0.85 & mean & q10 & P$<$0.85", rows, size="\\scriptsize", wide=True))
+
+
+def s25():
+    d = load("Equal_epoch.json")
+    if d is None:
+        return ""
+    pc = lambda x: f"{100 * x['point']:+.1f} [{100 * x['ci95'][0]:+.1f}, {100 * x['ci95'][1]:+.1f}]"
+    rows = []
+    for m in ("A-frozen", "B"):
+        r = d[m]
+        rows.append(f"{m} & {pc(r['inflation_fixed_step'])} & {pc(r['inflation_equal_epoch'])} & {pc(r['difference_equal_minus_fixed'])} & "
+                    f"{r['lesion_ba_pooled']['fixed']:.3f} / {r['lesion_ba_pooled']['equal']:.3f} & "
+                    f"{r['lesion_ba_mean_of_clients']['fixed']:.3f} / {r['lesion_ba_mean_of_clients']['equal']:.3f}")
+    crow = []
+    for m in ("A-frozen", "B"):
+        f_, e_ = d[m]["lesion_ba_per_client"]["fixed"], d[m]["lesion_ba_per_client"]["equal"]
+        crow.append(m + " & " + " & ".join(f"{f_[str(c)]:.3f} / {e_[str(c)]:.3f}" for c in range(6)))
+    return ("\\section*{S25. Equal-epoch control (post hoc)}\n"
+            "FedAvg linear heads of models A-frozen and B (seeds 0--2) trained with the protocol's fixed number of local "
+            "updates per client (6,400 per round, about 46 passes over client 0's training data and about 1,300 over client 5's) "
+            "and with updates proportional to each client's training size and the same total per round (about 147 passes for "
+            "every client; \\texttt{scripts/run\\_equal\\_epoch.ps1}). Inflation (points; Eq.~1) with 2,000 lesion-bootstrap "
+            "replicates on the same test images; the difference is paired.\n"
+            + table("Equal-epoch control: inflation and lesion-grouped balanced accuracy (fixed-step / equal-epoch).", "tab:s25",
+                    "lccccc", "Model & Inflation, fixed-step & Inflation, equal-epoch & Difference & Pooled BA & Mean-of-clients BA",
+                    rows, size="\\scriptsize", wide=True)
+            + table("Equal-epoch control: lesion-grouped balanced accuracy per client (fixed-step / equal-epoch).", "tab:s25b",
+                    "lcccccc", "Model & 0 & 1 & 2 & 3 & 4 & 5", crow, size="\\scriptsize", wide=True))
+
+
 def main():
     doc = r"""\documentclass[10pt]{article}
 \usepackage[margin=2cm]{geometry}
@@ -793,7 +875,7 @@ def main():
 \maketitle
 All tables are generated by \texttt{scripts/make\_supplement.py} from the result files in the code repository
 (\url{https://github.com/Sisty37/reliable-fed-derm}).
-""" + s1() + s2() + s3() + s5_s7().split("\\section*{S6.")[0] + s6() + "\\section*{S6." + s5_s7().split("\\section*{S6.")[1] + s8() + s9() + s10() + s11() + s12() + s13() + s14() + s15() + s16() + s17nn() + s17() + s18fu() + s19() + s20() + s21() + s22() + r"""
+""" + s1() + s2() + s3() + s5_s7().split("\\section*{S6.")[0] + s6() + "\\section*{S6." + s5_s7().split("\\section*{S6.")[1] + s8() + s9() + s10() + s11() + s12() + s13() + s14() + s15() + s16() + s17nn() + s17() + s18fu() + s19() + s20() + s21() + s22() + s23() + s24() + s25() + r"""
 \section*{Figure S1}
 \begin{figure}[!htbp]
 \centering

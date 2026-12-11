@@ -689,7 +689,7 @@ e7, PAD, NN tags & 5--6 Nov & E0--E6 & pre-run tags; PAD interpretation rule; NN
 v0.12 & 7 Nov & E0--E7, PAD, NN; external review & E8, E9 and their tests; post hoc sensitivity analyses \\
 8 Nov (no new version) & 8 Nov & all results, incl. E8, E9 & post hoc only: S12--S17 \\
 9 Nov (no new version) & 9 Nov & all results; follow-up review & conformal bootstrap superseded for inference; S18 \\
-v0.13 & 7 Dec & all E0--E9 results; faculty review & E10 (three external dermoscopy datasets, H10, H12), E11 (seed decomposition), E12, E13; written before any external image, label audit or prediction and before any E11 model \\
+v0.13 & 7 Dec & all E0--E9 results; internal review & E10 (three external dermoscopy datasets, H10, H12), E11 (seed decomposition), E12, E13; written before any external image, label audit or prediction and before any E11 model \\
 8 Dec (no new version) & 8 Dec & E10 metadata and embedding similarities only & label audit recorded; near-duplicate threshold of E10 replaced (see deviations) \\
 \bottomrule
 \end{tabular}
@@ -1407,6 +1407,100 @@ B & Source-pooled & 0.640 & 0.965 & 0.943 & 0.863 & 0.657 & 0.803 & 2.38 \\
  & EB prior mean & 0.684 & 0.976 & 0.954 & 0.881 & 0.648 & 0.870 & 2.56 \\
  & Label-shift (estimated prior) & 0.636 & 0.984 & 0.968 & 0.928 & 0.880 & 0.855 & 3.03 \\
  & Label-shift (true prior)$^*$ & 0.764 & 0.948 & 0.943 & 0.885 & 0.636 & 0.740 & 2.44 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\section*{S23. Client influence and lesion multiplicity (post hoc)}
+Apparent inflation (points; Eq.~1 of the paper; seeds 0--2, 1,000 lesion-bootstrap replicates) with all evaluation clients and with one client removed from the test set (models unchanged). Lower table: recall of leaked test images by the number of their lesion's images in training, against the recall of new-lesion images of the same clients and classes, standardized to the leaked images' client-by-class composition (FedAvg).
+\begin{table*}[!htbp]
+\centering
+\tiny
+\caption{Apparent inflation with one evaluation client left out.}
+\label{tab:s23a}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Model & All & w/o 0 & w/o 1 & w/o 2 & w/o 3 & w/o 4 & w/o 5 \\
+\midrule
+A, FedAvg & +8.1 [+4.6, +11.3] & +2.1 [-1.7, +4.5] & +8.7 [+4.9, +12.6] & +9.4 [+5.6, +12.7] & +8.9 [+4.9, +12.2] & +8.2 [+4.6, +11.3] & +8.1 [+4.6, +11.1] \\
+A, pooled & +16.2 [+12.7, +19.8] & +7.7 [+3.6, +10.0] & +17.3 [+13.3, +21.9] & +16.2 [+12.8, +19.9] & +17.5 [+13.3, +20.9] & +16.4 [+12.8, +19.6] & +16.1 [+12.4, +19.6] \\
+A-frozen, FedAvg & +8.2 [+5.0, +11.5] & +0.9 [-1.8, +3.8] & +8.7 [+4.6, +12.6] & +9.6 [+5.9, +12.9] & +9.6 [+5.7, +13.3] & +8.3 [+4.5, +11.8] & +8.2 [+4.9, +11.2] \\
+A-frozen, pooled & +6.1 [+2.5, +9.9] & +3.2 [-1.1, +5.8] & +6.6 [+2.5, +11.1] & +5.6 [+1.9, +10.0] & +7.1 [+2.9, +11.1] & +6.2 [+2.3, +10.0] & +6.1 [+2.0, +9.8] \\
+B, FedAvg & +8.7 [+5.2, +12.6] & +1.9 [-1.2, +4.4] & +9.2 [+5.0, +14.1] & +9.5 [+5.8, +13.9] & +10.0 [+5.8, +14.5] & +8.8 [+5.3, +12.6] & +8.8 [+5.4, +12.8] \\
+B, pooled & +7.3 [+3.4, +11.5] & +3.5 [-0.8, +6.1] & +7.7 [+3.5, +12.6] & +6.7 [+2.5, +10.9] & +8.5 [+3.8, +13.6] & +7.4 [+3.5, +11.1] & +7.3 [+3.3, +11.1] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Recall of leaked versus new-lesion images by number of training siblings.}
+\label{tab:s23b}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Model & Siblings in training & Leaked images/seed & Recall leaked & Recall new & Difference [95\% CI] \\
+\midrule
+A & 1 & 976 & 0.615 & 0.604 & +1.1 [-1.4, +3.5] \\
+ & 2-3 & 943 & 0.602 & 0.582 & +2.0 [-0.8, +4.9] \\
+ & $\ge$4 & 844 & 0.669 & 0.529 & +14.0 [+9.8, +18.7] \\
+\midrule
+A-frozen & 1 & 976 & 0.543 & 0.518 & +2.6 [-0.2, +5.3] \\
+ & 2-3 & 943 & 0.530 & 0.474 & +5.6 [+2.0, +8.9] \\
+ & $\ge$4 & 844 & 0.562 & 0.430 & +13.2 [+8.9, +18.2] \\
+\midrule
+B & 1 & 976 & 0.607 & 0.568 & +3.9 [+1.1, +6.7] \\
+ & 2-3 & 943 & 0.579 & 0.527 & +5.2 [+1.9, +8.7] \\
+ & $\ge$4 & 844 & 0.639 & 0.501 & +13.8 [+9.4, +19.0] \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section*{S24. Extended simulation of per-client thresholds (post hoc)}
+Six clients with 600, 300, 150, 80, 40 and 20 calibration lesions (1 + Poisson(1) images per lesion), latent score = client shift + lesion effect + image noise (lesion share of variance 0.4), logistic link; true coverage from 200,000 fresh images per client; LAC-type thresholds at $\alpha=0.1$; 1,000 calibration draws per scenario (\texttt{scripts/sim\_eb\_extended.py}). For each rule: lowest client mean coverage, lowest client q10 and the highest client probability of coverage below 0.85.
+\begin{table*}[!htbp]
+\centering
+\scriptsize
+\caption{Extended simulation: worst client over six clients.}
+\label{tab:s24}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Scenario & \multicolumn{3}{c}{Global} & \multicolumn{3}{c}{Client-wise} & \multicolumn{3}{c}{EB-ShrinkFCP} \\  & mean & q10 & P$<$0.85 & mean & q10 & P$<$0.85 & mean & q10 & P$<$0.85 \\
+\midrule
+Homogeneous & 0.899 & 0.890 & 0.000 & 0.900 & 0.843 & 0.121 & 0.901 & 0.890 & 0.003 \\
+Heterogeneous (largest shift in smallest client) & 0.600 & 0.580 & 1.000 & 0.901 & 0.844 & 0.114 & 0.850 & 0.750 & 0.452 \\
+Heterogeneous (largest shift in largest client) & 0.857 & 0.844 & 0.243 & 0.899 & 0.833 & 0.149 & 0.899 & 0.882 & 0.003 \\
+Outlier: largest client & 0.828 & 0.814 & 0.983 & 0.900 & 0.837 & 0.134 & 0.900 & 0.887 & 0.014 \\
+Outlier: smallest client & 0.621 & 0.602 & 1.000 & 0.901 & 0.840 & 0.122 & 0.778 & 0.636 & 0.692 \\
+Heavy-tailed ($t_3$) & 0.514 & 0.484 & 1.000 & 0.899 & 0.835 & 0.140 & 0.813 & 0.675 & 0.590 \\
+Skewed (exponential) & 0.696 & 0.670 & 1.000 & 0.898 & 0.827 & 0.163 & 0.847 & 0.751 & 0.512 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\section*{S25. Equal-epoch control (post hoc)}
+FedAvg linear heads of models A-frozen and B (seeds 0--2) trained with the protocol's fixed number of local updates per client (6,400 per round, about 46 passes over client 0's training data and about 1,300 over client 5's) and with updates proportional to each client's training size and the same total per round (about 147 passes for every client; \texttt{scripts/run\_equal\_epoch.ps1}). Inflation (points; Eq.~1) with 2,000 lesion-bootstrap replicates on the same test images; the difference is paired.
+\begin{table*}[!htbp]
+\centering
+\scriptsize
+\caption{Equal-epoch control: inflation and lesion-grouped balanced accuracy (fixed-step / equal-epoch).}
+\label{tab:s25}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Inflation, fixed-step & Inflation, equal-epoch & Difference & Pooled BA & Mean-of-clients BA \\
+\midrule
+A-frozen & +8.2 [+5.0, +11.4] & +9.0 [+6.2, +11.8] & +0.8 [-1.1, +3.1] & 0.430 / 0.417 & 0.466 / 0.445 \\
+B & +8.7 [+5.3, +12.6] & +8.6 [+5.1, +12.5] & -0.1 [-1.4, +1.3] & 0.525 / 0.507 & 0.539 / 0.514 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[!htbp]
+\centering
+\scriptsize
+\caption{Equal-epoch control: lesion-grouped balanced accuracy per client (fixed-step / equal-epoch).}
+\label{tab:s25b}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model & 0 & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+A-frozen & 0.379 / 0.373 & 0.631 / 0.603 & 0.556 / 0.481 & 0.366 / 0.355 & 0.447 / 0.428 & 0.419 / 0.428 \\
+B & 0.480 / 0.465 & 0.788 / 0.760 & 0.642 / 0.593 & 0.542 / 0.518 & 0.330 / 0.296 & 0.455 / 0.454 \\
 \bottomrule
 \end{tabular}
 \end{table*}

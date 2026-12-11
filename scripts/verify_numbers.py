@@ -82,6 +82,123 @@ def claims():
         ("Budget: local 60 epochs inflation, A-frozen", pts(bud["A-frozen"]["local_e60"]["inflation"]), "7.7"),
         ("Budget: pooled 60 epochs inflation, model B", pts(bud["B"]["pooled_e60"]["inflation"]), "6.3"),
     ]
+    # ---- protocol v0.13 (faculty review): E10-E13 and the model-level LOCO summary
+    sd = j("Seed_decomposition.json")
+    a = {m: sd[m]["anova"] for m in ("A", "A-frozen", "B")}
+    out += [
+        ("E11 inflation min, model A", pts(a["A"]["inflation"]["range"][0]), "2.2"),
+        ("E11 inflation max, model A", pts(a["A"]["inflation"]["range"][1]), "13.3"),
+        ("E11 inflation mean, model A", pts(a["A"]["inflation"]["mean"]), "6.9"),
+        ("E11 inflation min, A-frozen", pts(a["A-frozen"]["inflation"]["range"][0]), "5.8"),
+        ("E11 inflation max, A-frozen", pts(a["A-frozen"]["inflation"]["range"][1]), "13.8"),
+        ("E11 inflation min, model B", pts(a["B"]["inflation"]["range"][0]), "5.0"),
+        ("E11 split-seed share, model A (%)", f"{100 * a['A']['inflation']['var_share']['split']:.0f}", "65"),
+        ("E11 split-seed share, A-frozen (%)", f"{100 * a['A-frozen']['inflation']['var_share']['split']:.0f}", "86"),
+        ("E11 split-seed share, model B (%)", f"{100 * a['B']['inflation']['var_share']['split']:.0f}", "96"),
+        ("E11 training-seed share, model A (%)", f"{100 * a['A']['inflation']['var_share']['training']:.0f}", "24"),
+        ("E11 EB gain mean, model A", pts(a["A"]["eb_gain_q10"]["mean"]), "3.8"),
+        ("E11 EB gain min, model A", pts(a["A"]["eb_gain_q10"]["range"][0]), "1.7"),
+        ("E11 EB gain max, model A", pts(a["A"]["eb_gain_q10"]["range"][1]), "5.8"),
+        ("E11 EB gain mean, model B", pts(a["B"]["eb_gain_q10"]["mean"]), "0.3"),
+        ("E11 EB gain max, model B", pts(a["B"]["eb_gain_q10"]["range"][1]), "1.1"),
+    ]
+    ml = j("Faculty_checks.json")["model_level_eb_vs_clientwise"]
+    out += [
+        ("LOCO model-level EB gain mean, model A", pts(ml["A"]["mean_gain"]), "2.9"),
+        ("LOCO model-level t-interval low, model A", pts(ml["A"]["t_ci"][0]), "2.1"),
+        ("LOCO model-level t-interval high, model A", pts(ml["A"]["t_ci"][1]), "3.6"),
+        ("LOCO models positive, model A", str(ml["A"]["n_positive"]), "18"),
+        ("LOCO model-level EB gain mean, model B", pts(ml["B"]["mean_gain"]), "0.5"),
+        ("LOCO model-level t-interval high, model B", pts(ml["B"]["t_ci"][1]), "1.2"),
+        ("LOCO models positive, model B", str(ml["B"]["n_positive"]), "11"),
+    ]
+    bv = j("Bootstrap_validation.json")["summary"]
+    out += [
+        ("E13 mean interval width, model A", f"{100 * bv['A']['mean_width']:.0f}", "23"),
+        ("E13 mean interval width, model B", f"{100 * bv['B']['mean_width']:.0f}", "19"),
+        ("E13 bias, model A", pts(bv["A"]["bias_boot_mean_minus_est"]), "2.4"),
+    ]
+    lf = j("Labelfree_loco.json")
+    c0 = {m: [lf[m]["summary"][k]["cov_by_heldout"][0] for k in ("pooled", "eb_prior_mean", "mlls_lsw")] for m in ("A", "B")}
+    out += [
+        ("E12 client 0 lowest label-free coverage, model A", f"{min(c0['A']):.2f}", "0.58"),
+        ("E12 client 0 highest label-free coverage, model A", f"{max(c0['A']):.2f}", "0.64"),
+        ("E12 client 0 highest label-free coverage, model B", f"{max(c0['B']):.2f}", "0.68"),
+        ("E12 client 0 true-prior weighting, model A", f"{lf['A']['summary']['oracle_lsw']['cov_by_heldout'][0]:.2f}", "0.78"),
+        ("E12 client 0 true-prior weighting, model B", f"{lf['B']['summary']['oracle_lsw']['cov_by_heldout'][0]:.2f}", "0.76"),
+    ]
+    ex = j("External_E10.json")
+    m = ex["models"]
+    out += [
+        ("E10 near-duplicate lesions excluded", str(ex["flagged_lesions_excluded"]), "99"),
+        ("E10 H10 gain Derm7pt, model A (neg.)", pts(-m["A"]["H10"]["per_site"]["derm7pt"]["gain_q10"]), "5.7"),
+        ("E10 H10 gain HIBA, model A (neg.)", pts(-m["A"]["H10"]["per_site"]["hiba"]["gain_q10"]), "1.2"),
+        ("E10 H10 mean gain, model A (neg.)", pts(-m["A"]["H10"]["mean_gain"]), "2.3"),
+        ("E10 H10 gain Derm7pt, model B", pts(m["B"]["H10"]["per_site"]["derm7pt"]["gain_q10"]), "0.9"),
+        ("E10 H10 gain HIBA, model B", pts(m["B"]["H10"]["per_site"]["hiba"]["gain_q10"]), "0.2"),
+        ("E10 H10 mean gain, model B", pts(m["B"]["H10"]["mean_gain"]), "0.6"),
+        ("E10 HIBA EB size ratio, model A (% larger)", f"{100 * (m['A']['H10']['per_site']['hiba']['size_ratio'] - 1):.0f}", "22"),
+    ]
+    for mdl, vals in (("A", ("0.94", "0.87", "0.83")), ("B", ("0.85", "0.83", "0.84"))):
+        for s, v in zip(("derm7pt", "hiba", "milk10k"), vals):
+            out.append((f"E10 label-free pooled coverage {s}, model {mdl}", f"{m[mdl]['results'][s]['lac_0.1']['0']['pooled']['mean_cov']:.2f}", v))
+    out += [
+        ("E10 EB prior mean MILK10k, model A", f"{m['A']['results']['milk10k']['lac_0.1']['0']['eb_prior_mean']['mean_cov']:.2f}", "0.84"),
+        ("E10 label-shift set size MILK10k, model A", f"{m['A']['results']['milk10k']['lac_0.1']['0']['mlls_lsw']['mean_size']:.1f}", "5.2"),
+        ("E10 label-shift set size MILK10k, model B", f"{m['B']['results']['milk10k']['lac_0.1']['0']['mlls_lsw']['mean_size']:.1f}", "4.2"),
+        ("E10 pooled set size MILK10k, model A", f"{m['A']['results']['milk10k']['lac_0.1']['0']['pooled']['mean_size']:.1f}", "2.8"),
+        ("E10 Derm7pt global set size n=50, model A", f"{m['A']['results']['derm7pt']['lac_0.1']['50']['global']['mean_size']:.2f}", "2.39"),
+        ("E10 Derm7pt EB set size n=50, model A", f"{m['A']['results']['derm7pt']['lac_0.1']['50']['eb']['mean_size']:.2f}", "2.18"),
+    ]
+    return out
+
+
+def sg(x, d=1):
+    """Points as written in the text: a negative value is typeset as $-x$."""
+    v = f"{100 * x:.{d}f}"
+    return f"${v}$" if v.startswith("-") else v
+
+
+def rng2(vals, d=2):
+    """A range 'lo--hi' as written in the text, from a list of values."""
+    return f"{min(vals):.{d}f}--{max(vals):.{d}f}"
+
+
+def posthoc_claims():
+    """Post hoc analyses added after the external review (Supplementary S23-S25)."""
+    ci = j("Client_influence.json")
+    fa = ("A/fedavg_r9", "A-frozen/fedavg_r9", "B/fedavg_r9")
+    out = [
+        ("S23 FedAvg inflation without client 0, model A", pts(ci["A/fedavg_r9"]["without_client_0"]["inflation"]), "2.1"),
+        ("S23 ... 95% CI low, model A", sg(ci["A/fedavg_r9"]["without_client_0"]["ci95"][0]), "$-1.7$"),
+        ("S23 ... 95% CI high, model A", pts(ci["A/fedavg_r9"]["without_client_0"]["ci95"][1]), "4.5"),
+        ("S23 FedAvg inflation without client 0, A-frozen", pts(ci["A-frozen/fedavg_r9"]["without_client_0"]["inflation"]), "0.9"),
+        ("S23 FedAvg inflation without client 0, model B", pts(ci["B/fedavg_r9"]["without_client_0"]["inflation"]), "1.9"),
+        ("S23 pooled inflation without client 0, model A", pts(ci["A/pooled_e20"]["without_client_0"]["inflation"]), "7.7"),
+        ("S23 ... 95% CI, model A pooled", f"{pts(ci['A/pooled_e20']['without_client_0']['ci95'][0])}--{pts(ci['A/pooled_e20']['without_client_0']['ci95'][1])}", "3.6--10.0"),
+        ("S23 largest change leaving out client 1-5", pts(max(abs(v[f"without_client_{o}"]["inflation"] - v["all_clients"]["inflation"])
+                                                           for k, v in ci.items() if k != "note" for o in range(1, 6))), "1.4"),
+        ("S23 recall gain, >=4 training images (range)", rng2([100 * ci[k]["multiplicity"][">=4"]["difference"] for k in fa], 0), "13--14"),
+        ("S23 recall gain, 1 training image (range)", rng2([100 * ci[k]["multiplicity"]["1"]["difference"] for k in fa], 0), "1--4"),
+    ]
+    sc = j("Simulation_extended.json")["scenarios"]
+    large, small = ("heterogeneous_rev", "outlier_large"), ("heterogeneous", "outlier_small", "heavy_tailed", "skewed")
+    out += [
+        ("S24 EB worst-client q10, large shifted clients", rng2([sc[s]["eb"]["worst_q10"] for s in large]), "0.88--0.89"),
+        ("S24 client-wise worst-client q10, same", rng2([sc[s]["clientwise"]["worst_q10"] for s in large]), "0.83--0.84"),
+        ("S24 EB lowest client mean, small shifted client", rng2([sc[s]["eb"]["worst_mean"] for s in small]), "0.78--0.85"),
+    ]
+    ee = j("Equal_epoch.json")
+    for mdl, v in (("A-frozen", ("9.0", "8.2", "0.8", "$-1.1$", "3.1", "0.430", "0.417")),
+                   ("B", ("8.6", "8.7", "$-0.1$", "$-1.4$", "1.3", "0.525", "0.507"))):
+        e = ee[mdl]
+        got = (pts(e["inflation_equal_epoch"]["point"]), pts(e["inflation_fixed_step"]["point"]),
+               sg(e["difference_equal_minus_fixed"]["point"]), sg(e["difference_equal_minus_fixed"]["ci95"][0]),
+               sg(e["difference_equal_minus_fixed"]["ci95"][1]),
+               num(e["lesion_ba_pooled"]["fixed"]), num(e["lesion_ba_pooled"]["equal"]))
+        names = ("inflation equal-epoch", "inflation fixed-step", "difference", "difference CI low",
+                 "difference CI high", "lesion BA pooled fixed", "lesion BA pooled equal")
+        out += [(f"S25 {n}, {mdl}", g, t) for n, g, t in zip(names, got, v)]
     return out
 
 
@@ -90,7 +207,7 @@ def main():
     flat = re.sub(r"\s+", " ", tex)
     bad = 0
     print("=== 1. Key numbers: result file vs paper text ===")
-    for label, computed, in_text in claims():
+    for label, computed, in_text in claims() + posthoc_claims():
         same = computed == in_text
         found = re.search(r"(?<![\d.])" + re.escape(in_text) + r"(?![\d])", flat) is not None
         ok = same and found
