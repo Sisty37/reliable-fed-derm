@@ -871,7 +871,7 @@ def main():
 \graphicspath{{../figures/}{figures/}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
-\title{Supplementary material\\[4pt]\large Lesion-level leakage and site-level reliability in Fed-ISIC2019}
+\title{Supplementary material\\[4pt]\large Lesion-level leakage and client-level reliability in Fed-ISIC2019}
 \date{}
 \begin{document}
 \maketitle

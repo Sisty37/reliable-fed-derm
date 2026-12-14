@@ -27,7 +27,7 @@
 \setcounter{secnumdepth}{3}
 \begin{document}
 
-\title{Lesion-level leakage and site-level reliability in Fed-ISIC2019: an audit of federated skin lesion classification}
+\title{Lesion-level leakage and client-level reliability in Fed-ISIC2019: an audit of federated skin lesion classification}
 
 \author[1]{Abu Jafar Sisty}
 \author[1]{Md. Mintajur Rahman Emon}
@@ -41,8 +41,8 @@
 \corres{Corresponding author: Abu Jafar Sisty. \email{22-49133-3@student.aiub.edu}}
 
 \abstract[Abstract]{\textbf{Background:} Fed-ISIC2019, a widely used federated skin lesion benchmark,
-assigns images rather than lesions to training and test sets, and reliability at
-individual sites is rarely reported.
+assigns images rather than lesions to training and test sets, and reliability for
+individual clients is rarely reported.
 \textbf{Methods:} We audited its six clients (23,247 dermoscopy images) with image-level and lesion-grouped
 splits, three encoders and up to eight training methods, under a version-controlled
 protocol. We measured apparent test-set inflation, ran a randomized
@@ -58,7 +58,7 @@ benchmark, but not in the external test (gain $-2.3$ and $+0.6$ points). Without
 target labels, transferred thresholds covered 0.83--0.94 on the external datasets, 0.58--0.68 at one held-out
 client and 0.60--0.67 on smartphone images; 25 labelled lesions restored mean coverage to at least 0.90.
 \textbf{Conclusions:} Federated dermatology benchmarks should use lesion-grouped splits, report reliability
-per site and confirm methods on independent data.}
+per client and confirm methods on independent data.}
 
 \keywords{federated learning, data leakage, skin lesion classification, calibration, conformal prediction, benchmarking}
 
@@ -1115,7 +1115,7 @@ benchmarks with repeated imaging. This extends findings on centralized dermatolo
 \cite{cassidy2022isic,groger2023reliable,abhishek2025dermamnist} and other imaging domains
 \cite{bussola2021tiles,yagis2021leakage} to a federated benchmark and to calibration and coverage.
 
-\subsection{Reliability at the level of the site}
+\subsection{Reliability for individual clients and new sites}
 
 Pooled ECE of 0.02--0.05 concealed per-client values up to 0.26. The apparent ECE difference between new-lesion
 and leaky test sets was explained by sample size and composition, so binned ECE should be compared only at

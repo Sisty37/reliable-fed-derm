@@ -12,7 +12,7 @@ OUT = os.path.join(P, "jiim")
 src = open(os.path.join(P, "supplement.tex"), encoding="utf-8").read()
 REPO = "https://github.com/Sisty37/reliable-fed-derm"
 ANON = "https://anonymous.4open.science/r/reliable-fed-derm"  # TODO: replace with the anonymized link
-TITLE = "Lesion-level leakage and site-level reliability in Fed-ISIC2019: an audit of federated skin lesion classification"
+TITLE = "Lesion-level leakage and client-level reliability in Fed-ISIC2019: an audit of federated skin lesion classification"
 old_title = src[src.index("\\title{"): src.index("\\date{}")]
 
 full_head = ("\\title{Online Resource 1\\\\[4pt]\\large " + TITLE + "}\n"

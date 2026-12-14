@@ -142,7 +142,7 @@ AFFIL = ("\\affil*[1]{\\orgdiv{Department of Computer Science}, \\orgname{Americ
 
 
 def front(blind):
-    lines = ["\\title[Lesion-level leakage and site-level reliability in Fed-ISIC2019]{" + title + "}", ""]
+    lines = ["\\title[Lesion-level leakage and client-level reliability in Fed-ISIC2019]{" + title + "}", ""]
     if blind:
         lines += ["% double-blind: no author or affiliation (these are entered in Editorial Manager)"]
     else:
