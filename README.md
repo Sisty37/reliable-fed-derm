@@ -1,19 +1,117 @@
-# Reliable Federated Dermoscopy
+# Lesion-level leakage and client-level reliability in Fed-ISIC2019
 
-Code, data splits, predictions and protocol history for:
-**Lesion-level leakage and client-level reliability in Fed-ISIC2019: an audit of federated skin lesion classification**
+Code, lesion-grouped splits, model predictions and the full protocol history for the manuscript
+**"Lesion-level leakage and client-level reliability in Fed-ISIC2019: an audit of federated skin lesion
+classification"** (under review).
 
-All commands run from the repository folder (Windows PowerShell shown; Linux/macOS work the same with `/`).
+**In short.** Fed-ISIC2019, the most widely used federated skin-lesion benchmark, splits *images* rather
+than *lesions* into training and test sets. Many lesions were photographed several times, so views of the same
+lesion end up on both sides. We measured how much this inflates accuracy, whether it changes which federated
+method looks best, and how reliable calibration and conformal prediction sets are for each client, on held-out
+clients and on three external dermoscopy datasets.
 
-## Environment
+<p align="center">
+  <img src="docs/figures/Fig1_design_leakage.png" width="900" alt="One lesion, three images: image-level versus lesion-grouped splitting, and the leaked share of each client's test set">
+</p>
+<p align="center"><sub><b>Fig. 1</b> (a) An image-level split puts two views of one melanoma in training and the third in test;
+a lesion-grouped split keeps them together. (b) Share of each client's test images whose lesion is also in training.</sub></p>
 
-    pip install -r requirements.txt          # exact versions: requirements-lock.txt
-    python scripts\record_environment.py      # writes results\Environment.json (Python, GPU, SHA-256 checksums)
+## Key findings
 
-Data: Fed-ISIC2019 via FLamby (commit edacf54) in `data\fedisic`, PAD-UFES-20 in `data\padufes20`,
-PanDerm-Base checkpoint in `..\models\panderm` (not redistributed).
+| | Finding | Number |
+| --- | --- | --- |
+| 1 | Leakage is very uneven across the six clients | 0.1% to 93% of each client's test images have a sibling image in training (official split) |
+| 2 | Leaky test sets overstate accuracy, with every encoder | FedAvg balanced accuracy **+8.1 points** (95% CI 4.7–11.2) over new lesions; up to 16 points for centralized training |
+| 3 | Sibling images in training raise accuracy themselves (lesions with several images) | Randomized sibling exposure: **+9.1 points** (5.5–12.3) on the *same* test images |
+| 4 | Leakage can reorder methods | Ranking agreement image-level vs lesion-grouped: Kendall's τb 0.79 (fine-tuned EfficientNet-B0) but **0.05** (frozen PanDerm) |
+| 5 | One shared conformal threshold under-covers some clients | Lowest client mean coverage 0.72–0.83 at a 0.90 target |
+| 6 | A per-client empirical-Bayes rule (EB-ShrinkFCP) helped on the benchmark but **not** on new data | External test: gain −2.3 and +0.6 points (pre-specified criterion not met) |
+| 7 | Thresholds without target labels are unreliable | Coverage 0.58–0.68 at one held-out client; 25 labelled lesions per external dataset restored mean coverage to at least 0.90 |
 
-## Workflow
+<table>
+<tr>
+<td width="50%"><img src="docs/figures/Fig3_leakage_inflation.png" alt="Apparent leakage inflation per encoder and training regime"><br>
+<sub><b>Fig. 3</b> Apparent inflation (full image-level test set minus standardized new-lesion subset) with 95% lesion-bootstrap CI.</sub></td>
+<td width="50%"><img src="docs/figures/Fig4_rankings.png" alt="Method rankings on image-level and lesion-grouped test sets"><br>
+<sub><b>Fig. 4</b> Method rankings on image-level (left) and lesion-grouped (right) test sets.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/figures/Fig7_conformal.png" alt="Per-client conformal coverage on leave-one-client-out models"><br>
+<sub><b>Fig. 7</b> Per-client conformal coverage (mean and 10th percentile) on leave-one-client-out models; developmental evidence.</sub></td>
+<td><img src="docs/figures/Fig9_external_sites.png" alt="Conformal coverage on three external dermoscopy datasets"><br>
+<sub><b>Fig. 9</b> Coverage on MILK10k, HIBA and Derm7pt by number of labelled lesions from each dataset.</sub></td>
+</tr>
+</table>
+
+**Recommendation for federated benchmarks:** split by lesion (or patient), report accuracy, calibration and
+coverage per client, and confirm new methods on data that were not used to design them.
+
+## Study design
+
+<p align="center">
+  <img src="docs/figures/Fig2_framework.png" width="900" alt="Study framework">
+</p>
+
+Six Fed-ISIC2019 clients (23,247 dermoscopy images, 11,847 lesions); image-level and lesion-grouped splits;
+three encoders (EfficientNet-B0 fine-tuned, the same network frozen, frozen PanDerm-Base); up to eight training
+methods (FedAvg, FedProx, SCAFFOLD, FedBN, FedAvg-FT, FedPer, pooled, local-only); stress tests on held-out
+clients, PAD-UFES-20 smartphone images and three external dermoscopy datasets. All tests were fixed in a
+version-controlled protocol before the corresponding runs, and failed tests are reported.
+
+## Repository layout
+
+```
+reliable-fed-derm/
+├── PROTOCOL.md            protocol v0.1–v0.13 with the full amendment log
+├── fedderm/               library: data loading, models, federated training, conformal methods
+├── scripts/               every experiment, analysis, table, figure and check (see tables below)
+├── splits/                locked split files with SHA-256 checksums (see splits/README.md)
+├── runs/                  run logs, metrics and predictions of every model (weights not included)
+├── results/               JSON results of every analysis; the paper's numbers come from here
+├── tables/                LaTeX tables generated by scripts/make_tables.py
+├── figures/               paper figures (PDF) generated by scripts/make_figures.py
+├── paper/                 manuscript sources, supplement and the journal (Springer) version in paper/jiim/
+├── docs/figures/          PNG copies of the key figures for this README
+└── tests/                 integrity tests of the split files
+```
+
+## Quick check (no GPU, about a minute)
+
+```
+pip install -r requirements.txt          # exact versions: requirements-lock.txt
+python -m pytest tests                    # split integrity: no lesion in both train and test, same 23,247 images
+python scripts\verify_numbers.py          # recomputes the paper's key numbers, tables and supplement from results\
+```
+
+`verify_numbers.py` ends with `ALL NUMBERS MATCH` when every number in the paper text, every table and the
+supplement agree with the result files. Commands are shown for Windows PowerShell; on Linux or macOS use `/`.
+
+## Using the lesion-grouped splits in your own work
+
+Each split file in `splits/` has one row per image with the columns `image, center, target, lesion_id, fold`
+(`fold` is `train` or `test`; `center` is the Fed-ISIC2019 client 0–5; `target` is the class index in the order
+MEL, NV, BCC, AK, BKL, DF, VASC, SCC). For a leakage-free benchmark use `resplit_lesion_seed{0..4}.csv`:
+
+```python
+import pandas as pd
+split = pd.read_csv("splits/resplit_lesion_seed0.csv")
+train, test = split[split.fold == "train"], split[split.fold == "test"]
+assert not set(train.lesion_id) & set(test.lesion_id)   # no lesion on both sides
+```
+
+The images themselves are not redistributed; obtain Fed-ISIC2019 through FLamby (see Data below).
+
+## Data and models
+
+Fed-ISIC2019 via FLamby (commit `edacf54`) in `data\fedisic`; PAD-UFES-20 in `data\padufes20`; MILK10k, HIBA and
+Derm7pt in `data\external\{milk10k,hiba,derm7pt}` (see `scripts\prepare_external.py`); the PanDerm-Base checkpoint in
+`..\models\panderm`. None of these is redistributed here: each dataset keeps its own licence (ISIC 2019 and
+MILK10k CC-BY-NC, PAD-UFES-20 and HIBA CC-BY, Derm7pt CC-BY-NC-SA), and frozen-encoder embeddings and
+PanDerm-derived heads are not shared because of the PanDerm licence. `python scripts\record_environment.py`
+writes the Python and GPU versions and the SHA-256 checksums of the checkpoints and metadata files to
+`results\Environment.json`.
+
+## Full reproduction (GPU)
 
 | Step | Command | Output |
 | --- | --- | --- |
@@ -28,11 +126,11 @@ PanDerm-Base checkpoint in `..\models\panderm` (not redistributed).
 | E12, E13, model-level LOCO (v0.13) | `labelfree_loco.py`, `bootstrap_validation.py`, `faculty_checks.py` | `results\Labelfree_loco.json`, `Bootstrap_validation.json`, `Faculty_checks.json` |
 | Post hoc after external review (S23–S25) | `client_influence.py`, `sim_eb_extended.py`, `scripts\run_equal_epoch.ps1` + `equal_epoch_analysis.py` | `results\Client_influence.json`, `Simulation_extended.json`, `Equal_epoch.json` |
 | Gate 2, E2/E7, E3/E6, E5/E6 conformal, E8 | `gate2.py`, `e2_analysis.py`, `e3_e6_analysis.py`, `e5_conformal.py [--loco]`, `padufes_analysis.py`, `e8_analysis.py` | `results\*.json` |
-| Post hoc analyses | `scripts\run_posthoc_analyses.ps1` (audit, conformal and calibration sensitivity, class-conditional, EB variants, simulation), `nn_matched.py`, `budget_analysis.py`, `followup_analyses.py` | `results\*.json` |
+| Post hoc analyses | `audit_supplement.py`, `conformal_sensitivity.py`, `calibration_sensitivity.py`, `sim_leakage_conformal.py`, `nn_proximity.py`, `nn_matched.py`, `budget_analysis.py`, `followup_analyses.py` | `results\*.json` |
 | Tables, figures, supplement | `make_tables.py`, `make_figures.py`, `make_supplement.py`, `build_single.py` | `tables\`, `figures\`, `paper\supplement.tex`, `paper\paper_single.tex` |
 | Check | `python scripts\check_runs.py`; `python scripts\verify_numbers.py` | consistency report |
 
-## Main tables and figures
+## Where each table and figure comes from
 
 | Item | Input results | Script |
 | --- | --- | --- |
@@ -58,3 +156,8 @@ PanDerm-Base checkpoint in `..\models\panderm` (not redistributed).
 `PROTOCOL.md` holds the protocol and its amendment log; git tags `v0.1-protocol` to `v0.13-protocol` and the
 pre-run tags (`*-preregistered`, `*-prerun`) mark the states before each batch of runs. Supplementary S8 maps
 versions to commits and tags.
+
+## Citation
+
+The manuscript is under review; a citation will be added here on publication. Until then, please cite this
+repository.

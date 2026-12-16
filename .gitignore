@@ -26,3 +26,14 @@ embeddings_smoke/
 runs/**/models_per_center.pt
 
 models/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.toc
+*.synctex.gz
+paper/**/*.pdf
+!figures/*.pdf
