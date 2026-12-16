@@ -520,6 +520,22 @@ B & one image per lesion, 500 $\times$ 20 draws & [$-$0.2, +1.6] & [+13.4, +19.1
 \bottomrule
 \end{tabular}
 \end{table}
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Historical record: the pre-specified conformal tests as originally analysed, with the defective lesion bootstrap that let copies of a resampled lesion fall into both the calibration and the evaluation half. These intervals are not valid and are superseded by the replication-based analysis of the paper; the main text reports only the point estimates.}
+\label{tab:s5hist}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Test & Model & Gain [defective 95\% interval] & Outcome \\
+\midrule
+RQ4 (ShrinkFCP, in-federation) & A & +2.5 [$-$2.8, +3.9] & not met \\
+ & B & $-$7.3 [$-$14.0, $-$5.4] & not met \\
+5b (EB-ShrinkFCP, LOCO) & A & +2.3 [+0.8, +3.9] & met \\
+ & B & +0.5 [$-$1.7, +0.9] & not met \\
+\bottomrule
+\end{tabular}
+\end{table}
 \section*{S6. Conformal prediction on personalized models (descriptive)}
 \begin{table}[!htbp]
 \centering

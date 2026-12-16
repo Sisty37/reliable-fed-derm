@@ -230,8 +230,11 @@ EB-ShrinkFCP is therefore an exploratory component of the audit.
 when a client's scores are genuinely shifted, it imports the shift. EB-ShrinkFCP instead estimates how much
 the clients differ beyond sampling noise and shrinks only by that much, using normal-means empirical Bayes
 \cite{efron1975stein} with the DerSimonian--Laird estimator \cite{dersimonian1986meta}
-(Algorithm~\ref{alg:eb}). Each client shares its quantile and a variance estimate from the spread of order
-statistics, widened by the images per lesion as a heuristic allowance for correlated images (checked post hoc). The server returns
+(Algorithm~\ref{alg:eb}). Each client shares its quantile and a variance estimate from the spread of order statistics: $d$ is the
+binomial standard deviation $\sqrt{m_c p_c(1-p_c)}$ of the rank of the empirical quantile, widened by the images per
+lesion $m_c/n_c$ as a heuristic allowance for correlated images (checked post hoc), and $\sigma_c$ is half the
+distance between the scores $d$ ranks below and above it. The floor of $10^{-6}$ on $\sigma_c^2$ only prevents
+division by zero when these scores coincide. The server returns
 \begin{equation}
   \hat q_c = w_c\,q_c + (1-w_c)\,\bar q, \qquad w_c=\frac{\tau^2}{\tau^2+\sigma_c^2},
   \label{eq:eb}
@@ -290,10 +293,12 @@ prediction \cite{podkopaev2021labelshift} with the class prior estimated by expe
 gain (q10 of EB-ShrinkFCP minus that of the better of global and local) above zero in every dataset and of at
 least 2 points on average, a set size at most 10\% larger than the reference's and a mean coverage of at
 least 0.89; it decides by replication across datasets, not by an interval. \emph{H12} reports a label-free
-threshold as failing if mean coverage is below 0.85. Lesions were excluded if their PanDerm similarity to any
-Fed-ISIC2019 image exceeded the 99th percentile of nearest different-lesion similarity within Fed-ISIC2019.
-The pre-specified threshold flagged every external lesion and was replaced before any E10 analysis; the
-analysis without exclusions is a sensitivity analysis.
+threshold as failing if mean coverage is below 0.85. Lesions were excluded if their PanDerm similarity to any Fed-ISIC2019 image exceeded the 99th percentile of
+nearest different-lesion similarity within Fed-ISIC2019 (0.937). This rule replaced the pre-specified one (the 5th
+percentile of same-lesion similarity, 0.379), which flagged all 7,283 external lesions because the nearest
+Fed-ISIC2019 image of a lesion is usually more similar than that; the replacement used embedding similarities only and was
+fixed before any external label or prediction was analysed. E10 is therefore an evaluation under an amended
+protocol, and the pre-specified analysis without exclusions is reported as a sensitivity analysis.
 
 \paragraph{E11, E12 and E13} E11 crossed split seeds 0--2 with training seeds 0--2 for FedAvg models A,
 A-frozen and B on both split types (36 new runs) and decomposed inflation, BA, ECE and the EB-ShrinkFCP gain
@@ -314,7 +319,7 @@ preceded all experiments; version 0.11 (3 November) preceded the LOCO models; ve
 written after all other results and an external review, before any E8 or E9 model; and version 0.13
 (7 December, tag \texttt{v0.13-protocol}) before any data or prediction of the external datasets and any E11
 model. The pre-specified tests (Table~\ref{tab:scorecard}) were Gate~1, a pipeline check (model~A FedAvg pooled
-BA on the official split within $0.657\pm0.05$ of the FENDA-FL baseline \cite{tavakoli2024fendafl}); Gate~2,
+BA on the official split no more than 0.05 from the FENDA-FL baseline of 0.657 \cite{tavakoli2024fendafl}); Gate~2,
 the primary outcome (model~A FedAvg inflation of at least 2 points with the 95\% interval above zero); H3b;
 RQ4 (ShrinkFCP raises the worst-client q10 by at least 2 points over the better of global and client-wise
 calibration, with the interval above zero, a set size at most 10\% larger and every client's mean coverage

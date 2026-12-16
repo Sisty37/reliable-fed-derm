@@ -210,6 +210,18 @@ def s6():
     out.append(table("95\\% intervals of the EB-ShrinkFCP gain in worst-client q10 over client-wise and global thresholds "
                      "on the LOCO models (points), from lesion bootstraps that keep resampled copies of a lesion together.",
                      "tab:s6boot", "llrr", "Model & Bootstrap & vs client-wise & vs global", rows))
+    hist = []
+    for test, fa, fb, key in (("RQ4 (ShrinkFCP, in-federation)", "E5_conformal.json", "E5_conformal_pandermfrozen.json", "shrink"),
+                              ("5b (EB-ShrinkFCP, LOCO)", "E6_conformal_loco.json", "E6_conformal_loco_pandermfrozen.json", "eb")):
+        for model, f in (("A", fa), ("B", fb)):
+            t = load(f)["tests"][key]
+            hist.append(f"{test if model == 'A' else ''} & {model} & {p1(t['gain'], t['ci95'])} & "
+                        f"{'met' if t['success'] else 'not met'}")
+    out.append(table("Historical record: the pre-specified conformal tests as originally analysed, with the defective lesion "
+                     "bootstrap that let copies of a resampled lesion fall into both the calibration and the evaluation half. "
+                     "These intervals are not valid and are superseded by the replication-based analysis of the paper; the "
+                     "main text reports only the point estimates.", "tab:s5hist", "llrl",
+                     "Test & Model & Gain [defective 95\\% interval] & Outcome", hist))
     return "".join(out)
 
 

@@ -100,8 +100,9 @@ def declarations(blind):
         abbrev.replace("\n", " "),
         "",
     ]
-    if not blind:
-        out += ["\\bmhead{Acknowledgements}", "% TODO: acknowledgements, or delete this heading.", ""]
+    ack = re.sub(r"\s*%.*", "", bmsec("Acknowledgments")).strip()
+    if ack and not blind:                      # printed only when the authors supply a text
+        out += ["\\bmhead{Acknowledgements}", ack, ""]
     out += [
         "\\section*{Declarations}",
         "",

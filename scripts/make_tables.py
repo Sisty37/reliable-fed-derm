@@ -157,11 +157,11 @@ def table2():
         ("H3b (RQ3)", "Personalized minus FedAvg inflation, clients 0, 2, 3", "A", hAv, verdict(hAok)),
         ("", "", "B", hBv, verdict(hBok)),
         ("RQ4", "ShrinkFCP, in-federation models: q10 gain $\\ge 2$ + guards", "A",
-         pts(e5A["shrink"]["gain"], e5A["shrink"]["ci95"]) + "$^\\dagger$", verdict(e5A["shrink"]["success"])),
-        ("", "", "B", pts(e5B["shrink"]["gain"], e5B["shrink"]["ci95"]) + "$^\\dagger$", verdict(e5B["shrink"]["success"])),
-        ("5b (RQ4)", "EB-ShrinkFCP on LOCO models, same rule", "A", pts(e6A["eb"]["gain"], e6A["eb"]["ci95"]) + "$^\\dagger$",
+         pts(e5A["shrink"]["gain"]) + "$^\\dagger$", verdict(e5A["shrink"]["success"])),
+        ("", "", "B", pts(e5B["shrink"]["gain"]) + "$^\\dagger$", verdict(e5B["shrink"]["success"])),
+        ("5b (RQ4)", "EB-ShrinkFCP on LOCO models, same rule", "A", pts(e6A["eb"]["gain"]) + "$^\\dagger$",
          ("met" if e6A["eb"]["success"] else "not met") + "$^\\dagger$"),
-        ("", "", "B", pts(e6B["eb"]["gain"], e6B["eb"]["ci95"]) + "$^\\dagger$",
+        ("", "", "B", pts(e6B["eb"]["gain"]) + "$^\\dagger$",
          ("met" if e6B["eb"]["success"] else "not met") + "$^\\dagger$"),
     ]
     pad = load("E6_padufes.json") if os.path.exists(os.path.join(R, "E6_padufes.json")) else None
@@ -196,20 +196,21 @@ def table2():
     body = r"""\begin{table*}[!t]
 \centering
 \caption{All pre-specified tests, in the order they were registered. Effects in balanced-accuracy points
-(Gates, H3b, E8) or coverage points (RQ4, 5b), with 95\% lesion-bootstrap intervals (patients for
-PAD-UFES-20). RQ4 and 5b require the gain for \emph{each} of models A and B; the reference is client-wise
+(Gates, H3b, E8) or coverage points (RQ4, 5b); 95\% lesion-bootstrap intervals (patients for
+PAD-UFES-20) in brackets where a valid interval exists, and otherwise the summary named in the criterion. RQ4 and 5b require the gain for \emph{each} of models A and B; the reference is client-wise
 calibration. Gate 1 compares with the FedAvg baseline reported in the FENDA-FL study
 \cite{tavakoli2024fendafl}; meeting it is a replication tolerance. Gate 2 is the single primary outcome;
-the other tests are secondary and not adjusted for multiplicity. $^\dagger$Outcome of the pre-specified
-analysis, whose conformal bootstrap let copies of a resampled lesion fall into both halves; it is kept as the
-historical record and superseded; Section~\ref{sec:res-conformal} gives the replication-based analysis. E11, H10
+the other tests are secondary and not adjusted for multiplicity. $^\dagger$Point estimate and outcome of the
+pre-specified analysis, whose conformal bootstrap let copies of a resampled lesion fall into both halves; its intervals
+are not valid and are not shown (historical record in the supplementary material), and the outcome is superseded by
+the replication-based analysis of Section~\ref{sec:res-conformal}. E11, H10
 and H12 were added in protocol version 0.13 (Section~\ref{sec:confirm}); H10 decides by replication across the
 three external datasets, not by an interval (per-dataset gains in Table~\ref{tab:external}), and H12 lists the mean coverage
 of the source-pooled threshold at Derm7pt, HIBA and MILK10k (other label-free thresholds in Table~\ref{tab:external}).}
 \label{tab:scorecard}
 \begin{tabular}{@{}llccl@{}}
 \toprule
-Test & Hypothesis or criterion & Model & Estimate [95\% CI] & Result \\
+Test & Hypothesis or criterion & Model & Estimate or summary & Result \\
 \midrule
 """ + "\n".join(lines) + r"""
 \bottomrule

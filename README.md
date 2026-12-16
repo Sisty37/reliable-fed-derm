@@ -36,12 +36,14 @@ PanDerm-Base checkpoint in `..\models\panderm` (not redistributed).
 
 | Item | Input results | Script |
 | --- | --- | --- |
-| Table 1 | `Audit_supplement.json`, `E7_analysis.json` | `make_tables.py` |
-| Table 2 | `E1_gate2.json`, `E7_analysis*.json`, `E5/E6_conformal*.json`, `E6_padufes.json`, `E8_sibling_exposure.json`, `Conformal_sensitivity.json` | `make_tables.py` |
-| Table 3 | `E7_analysis*.json` | `make_tables.py` |
-| Table 4 | `E6_conformal_loco*.json`, `Conformal_sensitivity.json` | `make_tables.py` |
-| Table 2 (v0.13 rows), Table 6 | `Seed_decomposition.json`, `External_E10.json` | `make_tables.py` |
+| Table 1 (`Table1_dataset.tex`) | `Audit_supplement.json`, `E7_analysis.json` | `make_tables.py` |
+| Table 2 (`Table2_scorecard.tex`) | `E1_gate2.json`, `E7_analysis*.json`, `E5/E6_conformal*.json`, `E6_padufes.json`, `E8_sibling_exposure.json`, `Seed_decomposition.json`, `External_E10.json` | `make_tables.py` |
+| Table 3 (`Table5_exposure.tex`) | `E8_sibling_exposure.json` | `make_tables.py` |
+| Table 4 (`Table3_balanced_accuracy.tex`) | `E7_analysis*.json` | `make_tables.py` |
+| Table 5 (`Table4_conformal.tex`) | `E6_conformal_loco*.json`, `Conformal_sensitivity.json` | `make_tables.py` |
+| Table 6 (`Table6_external.tex`) | `External_E10.json` | `make_tables.py` |
 | Fig. 1 | `splits\split_official.csv`, images | `make_figures.py` |
+| Fig. 2 | (study design, no results) | `make_figures.py` |
 | Fig. 3 | `E1_gate2*.json` | `make_figures.py` |
 | Fig. 4, 5 | `E7_analysis*.json`, `NN_proximity.json` | `make_figures.py` |
 | Fig. 6 | `E3_E6_analysis*.json`, `E7_calibration*.json` | `make_figures.py` |

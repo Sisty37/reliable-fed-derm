@@ -17,7 +17,7 @@ more between clients than between methods; a global threshold left some clients 
 marginal rule covered rare classes such as dermatofibroma in only 0.50--0.59 of cases (RQ1). An
 empirical-Bayes rule developed on the benchmark improved the worst-client tail for one encoder, but the
 pre-specified external test did not confirm this (RQ4). Without target labels, transferred thresholds were
-unreliable, and 25 labelled lesions restored the target on average.
+unreliable, and on the external dermoscopy datasets 25 labelled lesions restored the target on average.
 
 \subsection{Why leakage inflates apparent accuracy}
 
@@ -68,7 +68,8 @@ q10 well below 0.90. The evidence on RQ4 is therefore mixed. EB-ShrinkFCP kept m
 the target everywhere; on Fed-ISIC2019 its lower-tail advantage was consistent for model~A (18 of 18 LOCO
 models, nine of nine seed combinations) and absent for model~B, but this evidence is developmental and not statistically conclusive: the models share their test
 lesions, and the sampling standard deviation of one model's gain over test lesions was about 3 points, as large as the gain itself. On three
-external datasets, under a test fixed before their data were seen, the advantage did not replicate: for
+external datasets, under test criteria fixed before their data were seen (with one exclusion rule amended before analysis), the
+advantage did not replicate: for
 model~A it was negative where the global threshold over-covered, and for model~B positive but small. A method's
 advantage on the benchmark that motivated it should therefore not be read as evidence that it generalizes,
 and a lower-tail criterion should be reported with mean coverage and set size, because it can favour a
@@ -82,8 +83,8 @@ weighting.
 Without labels from the target site, no threshold was reliable. On held-out clients, every label-free rule
 left client~0 at 0.58--0.68, and the true class prior did not repair it; on the external datasets the same
 thresholds missed the target by up to 7 points in either direction, and label-shift weighting avoided
-under-coverage only with larger sets. Twenty-five labelled lesions sufficed for client-wise or EB-ShrinkFCP
-thresholds to reach the target on average, so a small labelled calibration sample should be part of deploying
+under-coverage only with larger sets. On these dermoscopy datasets, twenty-five labelled lesions sufficed for client-wise or EB-ShrinkFCP thresholds to
+reach the target on average, although this is no guarantee for every client or modality, so a small labelled calibration sample should be part of deploying
 a federated model at a new site. On smartphone images, transferred thresholds lost 23--30 points of coverage,
 consistent with the absence of guarantees under shift \cite{tibshirani2019covariate,barber2023beyond}. Local
 recalibration restored marginal coverage only with four to five of six classes per set, and post hoc

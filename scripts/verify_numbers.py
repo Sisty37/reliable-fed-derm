@@ -62,8 +62,8 @@ def claims():
         ("Global threshold, lowest client mean (model B, E5)", num(min(e5B["lac_a0.1"]["global"]["mean_coverage"]), 2), "0.72"),
         ("Global threshold, lowest client mean (model A, LOCO)", num(min(loA["lac_a0.1"]["global"]["mean_coverage"]), 2), "0.83"),
         ("EB gain model A (5b)", pts(loA["tests"]["eb"]["gain"]), "2.3"),
-        ("EB gain CI low", pts(loA["tests"]["eb"]["ci95"][0]), "0.8"),
-        ("EB gain CI high", pts(loA["tests"]["eb"]["ci95"][1]), "3.9"),
+        ("EB gain CI low (supplement, historical)", pts(loA["tests"]["eb"]["ci95"][0]), "0.8"),
+        ("EB gain CI high (supplement, historical)", pts(loA["tests"]["eb"]["ci95"][1]), "3.9"),
         ("EB gain model B (5b)", pts(loB["tests"]["eb"]["gain"]), "0.5"),
         ("PAD transferred coverage A", num(pad["A"]["lac_a0.1"]["transfer"]["coverage"], 2), "0.60"),
         ("PAD transferred coverage B", num(pad["B"]["lac_a0.1"]["transfer"]["coverage"], 2), "0.67"),
@@ -205,11 +205,13 @@ def posthoc_claims():
 def main():
     tex = open(os.path.join("paper", "paper_single.tex"), encoding="utf-8").read()
     flat = re.sub(r"\s+", " ", tex)
+    supp = re.sub(r"\s+", " ", open(os.path.join("paper", "supplement.tex"), encoding="utf-8").read())
     bad = 0
     print("=== 1. Key numbers: result file vs paper text ===")
     for label, computed, in_text in claims() + posthoc_claims():
         same = computed == in_text
-        found = re.search(r"(?<![\d.])" + re.escape(in_text) + r"(?![\d])", flat) is not None
+        where = supp if "(supplement" in label else flat     # defective-bootstrap intervals live only in the supplement
+        found = re.search(r"(?<![\d.])" + re.escape(in_text) + r"(?![\d])", where) is not None
         ok = same and found
         bad += not ok
         why = "" if ok else (f"  <- result file gives {computed}, text has {in_text}" if not same else "  <- not found in paper text")
