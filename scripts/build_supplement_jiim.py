@@ -17,9 +17,9 @@ old_title = src[src.index("\\title{"): src.index("\\date{}")]
 
 full_head = ("\\title{Online Resource 1\\\\[4pt]\\large " + TITLE + "}\n"
              "\\author{Journal of Imaging Informatics in Medicine\\\\[4pt]\n"
-             "Abu Jafar Sisty, Md. Mintajur Rahman Emon, Niloy Roy, Abhijit Bhowmik, Md. Saef Ullah Miah\\\\\n"  # TODO: confirm authors
+             "Abu Jafar Sisty, Md. Mintajur Rahman Emon, Niloy Roy, Abhijit Bhowmik, Md. Saef Ullah Miah\\\\\n"
              "Department of Computer Science, American International University-Bangladesh, Dhaka, Bangladesh\\\\\n"
-             "Corresponding author: Abu Jafar Sisty, \\url{22-49133-3@student.aiub.edu}}\n")  # TODO: corresponding author
+             "Corresponding author: Abu Jafar Sisty, \\url{22-49133-3@student.aiub.edu}}\n")
 blind_head = ("\\title{Online Resource 1\\\\[4pt]\\large " + TITLE + "}\n"
               "\\author{Journal of Imaging Informatics in Medicine (manuscript blinded for review)}\n")
 

@@ -110,8 +110,7 @@ def table5():
 \centering
 \caption{Randomized sibling exposure (E8): balanced accuracy of the fixed target images with their siblings in
 training minus without (points, seeds 0--2), with 95\% lesion-bootstrap intervals that condition on the fitted
-models and realized allocations; seed-level effects; and the non-target sanity difference between arms.
-All methods in Supplementary~S10.}
+models and realized allocations; seed-level effects; and the non-target sanity difference between arms.}
 \label{tab:exposure}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llccc@{}}
@@ -246,8 +245,7 @@ def table3():
 \centering
 \caption{Balanced accuracy on image-level (Img) and lesion-grouped (Les) test sets (E2/E7, mean of five
 seeds). Pooled: one balanced accuracy over all test images; mean of clients: average of the six per-client
-values. Best value per column in bold; differences of a few points are within seed-to-seed variation
-(Supplementary~S9). Model B has no FedBN (no BatchNorm in a linear head); its FedPer is the FedPer-style
+values. Best value per column in bold; differences of a few points are within seed-to-seed variation. Model B has no FedBN (no BatchNorm in a linear head); its FedPer is the FedPer-style
 two-layer head, whereas its other heads are linear. Kendall's $\tau_b$ compares the rankings of all
 methods of each model (eight for model A, seven for model B).}
 \label{tab:ba}
@@ -302,7 +300,7 @@ def table4():
 \caption{Federated conformal calibration on the 18 LOCO models per encoder (LAC, $\alpha=0.1$, 100
 lesion-wise calibration/evaluation draws; held-out-client labels enter temperature scaling and conformal
 calibration). q10: for each model, the 10th percentile of coverage over draws in its worst client, averaged
-over the 18 models (primary; the worst client of the model-averaged q10 is given in Supplementary~S18);
+over the 18 models (primary);
 min cov.: lowest client mean coverage; $|C|$: mean set size (equal weight
 per client). Best in bold. $^m$Targets coverage on the mixture of clients, not per client.
 $^\dagger$Proposed (exploratory). $^p$Post hoc comparator (1,000 draws).}

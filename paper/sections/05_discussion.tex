@@ -67,8 +67,7 @@ noise: with about 44 evaluation images per draw in the smallest client, even a r
 q10 well below 0.90. The evidence on RQ4 is therefore mixed. EB-ShrinkFCP kept mean client coverage close to
 the target everywhere; on Fed-ISIC2019 its lower-tail advantage was consistent for model~A (18 of 18 LOCO
 models, nine of nine seed combinations) and absent for model~B, but this evidence is developmental and not statistically conclusive: the models share their test
-lesions, and the sampling standard deviation of one model's gain over test lesions was about 3 points
-(Supplementary~S21), as large as the gain itself. On three
+lesions, and the sampling standard deviation of one model's gain over test lesions was about 3 points, as large as the gain itself. On three
 external datasets, under a test fixed before their data were seen, the advantage did not replicate: for
 model~A it was negative where the global threshold over-covered, and for model~B positive but small. A method's
 advantage on the benchmark that motivated it should therefore not be read as evidence that it generalizes,
@@ -89,7 +88,7 @@ a federated model at a new site. On smartphone images, transferred thresholds lo
 consistent with the absence of guarantees under shift \cite{tibshirani2019covariate,barber2023beyond}. Local
 recalibration restored marginal coverage only with four to five of six classes per set, and post hoc
 class-conditional recalibration brought actinic keratosis and squamous cell carcinoma to 0.90 with sets of
-3.9 (model~A) and 4.0 (model~B) classes (Supplementary~S13). Recalibration can make uncertainty honest, but it
+3.9 (model~A) and 4.0 (model~B) classes. Recalibration can make uncertainty honest, but it
 cannot make an unsuitable model useful, and marginal coverage can hide class-conditional failures
 \cite{lu2022fair}.
 
@@ -113,8 +112,7 @@ models. Instead, a new rule was specified before the held-out models existed and
 the same test pools, tested once more on external data under fixed criteria, where it did not pass; without
 that step we would have reported an advantage that was an artefact of where the rule was developed. The
 protocol also prevented a selective reading of H3b. It was version-controlled rather than externally
-registered, three amendments followed known results, and one exclusion rule had to be replaced
-(Supplementary~S8), so we present the full chronology rather than describing the study as pre-registered in
+registered, three amendments followed known results, and one exclusion rule had to be replaced, so we present the full chronology rather than describing the study as pre-registered in
 the strict sense \cite{nosek2018preregistration,kapoor2023leakage,varoquaux2022failures}.
 
 \subsection{Limitations}

@@ -41,7 +41,7 @@ difference pointed the same way in all six E1 settings (model~A FedAvg 6.9 point
 and 6.0; model~B 6.2 and 3.9). Apparent melanoma recall was also higher on the full test sets (model~A FedAvg
 0.48--0.54 versus 0.35--0.41 on new lesions; model~B 0.52--0.55 versus 0.37--0.39).
 
-The inflation came mostly from client~0, whose lesions have the most images (post hoc; Supplementary~S23).
+The inflation came mostly from client~0, whose lesions have the most images (post hoc).
 Without its test images, FedAvg inflation was 2.1 points ($-1.7$ to 4.5) for model~A, 0.9 for A-frozen and 1.9
 for model~B, whereas pooled training of model~A still showed 7.7 points (3.6--10.0); leaving out any other client
 changed inflation by at most 1.4 points. Leaked images whose lesion had at least four images in training were
@@ -56,7 +56,7 @@ image.
   \label{fig:inflation}
 \end{figure}
 
-Because split and training seeds coincided in these runs, E11 crossed them (Supplementary~S19). The inflation
+Because split and training seeds coincided in these runs, E11 crossed them. The inflation
 was positive in all 27 combinations (three encoders $\times$ nine seed pairs): 2.2--13.3 points for model~A
 (mean 6.9), 5.8--13.8 for A-frozen and 5.0--13.3 for model~B; for model~A it was at least 2 points in all
 nine pairs, meeting the robustness rule. The mean of 6.9 includes the three primary runs and is a robustness
@@ -64,7 +64,7 @@ check, not a replacement for the primary 8.1 points. Most of its variance came f
 86\% and 96\% for models A, A-frozen and B) rather than the training seed (24\%, 0\% and 0\%), so the spread
 reflects which lesions fall into the test set more than initialization.
 
-In the randomized E8 experiment (Table~\ref{tab:exposure}; Supplementary~S10), BA of the fixed target images
+In the randomized E8 experiment (Table~\ref{tab:exposure}), BA of the fixed target images
 of model~A FedAvg was 9.1 points higher when their siblings were in training (95\% CI 5.5--12.3; test met),
 close to the observational 8.1 points; NLL fell by 0.10 and the Brier score by 3.6 points. The effect
 differed between training regimes: for model~A it was 13.3 points (10.1--16.7) for FedPer, 18.6
@@ -92,7 +92,7 @@ agreed closely (Kendall's $\tau_b=0.79$, 95\% CI 0.57--0.93), and single-seed ag
 seventh place. For model~B, pooled-BA rankings were essentially unrelated across split types
 ($\tau_b=0.05$, $-0.24$ to $0.24$; single-seed 0.10 vs floor 0.74): the FedPer-style head ranked first on
 image-level splits (BA 0.656) and seventh on lesion-grouped splits (0.502). Several differences are small
-relative to seed variation (Supplementary~S9). In E9 (Supplementary~S11), a FedAvg model with the same two-layer
+relative to seed variation. In E9, a FedAvg model with the same two-layer
 head showed 10.4 points of inflation in clients 0, 2 and 3 (FedPer-style head 10.6, linear FedAvg 6.1) and fell
 from sixth to last place (pooled BA 0.606 to 0.466), and two-layer pooled and local-only heads inflated more
 than linear ones (6.4 vs 2.7 and 6.8 vs 4.2 points), so the behaviour of the FedPer-style head depends largely
@@ -128,7 +128,7 @@ inflation and H3b was not supported (0.9 points, $-0.2$ to 2.1); the FedPer-styl
 how strongly a model fits its training lesions, not a controlled effect; E8 and E9 order the methods the same
 way.
 
-Post hoc budget controls (seeds 0--2; Supplementary~S17) qualify this. Varying FedAvg-FT from 1 to 30 steps
+Post hoc budget controls (seeds 0--2) qualify this. Varying FedAvg-FT from 1 to 30 steps
 (model~A) or 1 to 100 (frozen encoders) raised lesion-grouped BA (model~A 0.480 to 0.564, model~B 0.526 to
 0.574) but left inflation within 1.5 points of FedAvg. For frozen encoders, 27 instead of 9 FedAvg rounds
 changed inflation by at most 0.3 points, whereas pooled and local-only heads inflated more with longer
@@ -138,19 +138,19 @@ protocol setting therefore depends on their training budget. Giving every client
 over its data (about 147 per round instead of 46 to 1,300) left the inflation of the federated linear heads
 unchanged (A-frozen 9.0 versus 8.2 points, difference 0.8, $-1.1$ to 3.1; model~B 8.6 versus 8.7, difference
 $-0.1$, $-1.4$ to 1.3) and lowered lesion-grouped pooled BA slightly (0.430 to 0.417 and 0.525 to 0.507; post
-hoc, Supplementary~S25), so the fixed-step protocol does not explain the inflation of these models.
+hoc), so the fixed-step protocol does not explain the inflation of these models.
 
 Per-client inflation was larger in clients with more leakage (Figure~\ref{fig:mechanism}a), but this
 dose--response is weak: slopes of 8.1 (FedAvg) to 21.5 (local-only) points per 100\% leakage for model~A and
-6.2 to 18.9 for model~B fell to $-2.2$ to 10.0 and $-1.9$ to 4.1 without client~0 (Supplementary~S3), and
+6.2 to 18.9 for model~B fell to $-2.2$ to 10.0 and $-1.9$ to 4.1 without client~0, and
 the slope is partly built into the measure.
 
 An exploratory nearest-neighbor analysis suggests how even linear heads can benefit from leakage
-(Figure~\ref{fig:mechanism}c; Supplementary Figure~S1). Leaked test images were closer to the training set
+(Figure~\ref{fig:mechanism}c). Leaked test images were closer to the training set
 than new-lesion images (cosine similarity to the nearest training image 0.81 vs 0.75 for A-frozen; 0.85 vs
 0.79 for model~B), and for 54\% and 58\% of leaked images the nearest training image belonged to the same
 lesion. A 1-nearest-neighbor classifier showed 22.7 and 22.4 points of unweighted inflation, the linear heads
-6.2 and 6.6. Matched by client and class (Supplementary~S16), the excess proximity was the same (0.059 and
+6.2 and 6.6. Matched by client and class, the excess proximity was the same (0.059 and
 0.055), whereas the nearest image of another lesion was not closer for leaked images ($-0.004$ and $+0.001$);
 without the siblings in training, the standardized 1-nearest-neighbor inflation fell from 25.9 to 0.0
 (A-frozen) and from 25.2 to $-0.9$ points (model~B). The proximity of leaked images thus comes from their
@@ -175,7 +175,7 @@ occurred in client~1 or the small client~5, partly reflecting the small-sample b
 
 ECE on the new-lesion subset was initially higher than on the full image-level test set (2.9 points, 95\% CI
 2.5--3.9, model~A FedAvg; 2.0, 1.6--2.9, model~B FedAvg), suggesting that leaky test sets understate
-miscalibration. A post hoc analysis did not confirm this (Supplementary~S7): against size- and
+miscalibration. A post hoc analysis did not confirm this: against size- and
 composition-matched subsets of the full set, the difference vanished or reversed (model~A FedAvg $-0.5$
 points, $-1.0$ to 0.0; model~B $-1.0$, $-1.6$ to $-0.4$; model~A pooled $-2.4$, $-2.8$ to $-1.6$). Standardized
 NLL and Brier score were slightly worse on new lesions (NLL by 0.03, 0.04 and 0.09; Brier by 1.0, 1.4 and 3.9
@@ -218,13 +218,13 @@ t-interval 2.1--3.6) and 11 of 18 for model~B (0.5 points; $-0.1$ to 1.2); the m
 not independent replications. With seeds crossed (E11), the in-federation gain was positive in all nine
 combinations for model~A (mean 3.8, range 1.7--5.8) and near zero for model~B (0.3, range 0.0--1.1). A
 lesion bootstrap that keeps copies together gave 3.4 to 8.6 points for model~A, not containing its own
-estimate of 3.1; the subsampling check E13 (Supplementary~S21) showed such intervals to be about 23 (model~A)
+estimate of 3.1; the subsampling check E13 showed such intervals to be about 23 (model~A)
 and 19 (model~B) points wide against a sampling SD of about 3 and shifted upwards by 2.4 points for model~A, so
 we do not use them. With one image per lesion, the gain was 3.2 and 0.4 points. In all four settings
 EB-ShrinkFCP kept every client's mean coverage between 0.897 and 0.901, whereas ShrinkFCP dropped the worst
-client to 0.77--0.86. APS scores and other $\alpha$ are in Supplementary~S4.
+client to 0.77--0.86.
 
-Post hoc analyses (Supplementary~S5 and S18) qualify these results. q10 from 100 draws is noisy (0.797--0.813
+Post hoc analyses qualify these results. q10 from 100 draws is noisy (0.797--0.813
 for client-wise thresholds across five independent sets, comparable to the gain); with fixed evaluation halves
 EB-ShrinkFCP kept its advantage (3.4 and 0.9 points); the label-shift-weighted comparator did not repair the
 global threshold's shortfall (lowest client 0.85 and 0.72). When each client was evaluated only with the three
@@ -232,26 +232,25 @@ models trained without it, client-wise and EB-ShrinkFCP thresholds kept its mean
 global threshold at 0.78 (model~A, client~3) and 0.68 (model~B, client~4); these results use the held-out
 client's labels. Without any of them (E12; exploratory), every label-free threshold left client~0 at
 0.58--0.64 mean coverage for model~A and 0.64--0.68 for model~B, and two or three held-out clients below 0.85
-for most rules (Supplementary~S22); even the true class prior reached only 0.78 (model~A) and 0.76 (model~B)
+for most rules; even the true class prior reached only 0.78 (model~A) and 0.76 (model~B)
 for client~0, so the shortfall is not label shift alone.
 
-None of the marginal rules provided coverage by class (post hoc; Supplementary~S13): on the LOCO models,
+None of the marginal rules provided coverage by class (post hoc): on the LOCO models,
 global, client-wise and EB-ShrinkFCP thresholds covered dermatofibroma in 0.58--0.59 of cases (model~A) and
 0.50--0.53 (model~B) at overall coverage 0.90; class-conditional (Mondrian) thresholds raised every class to
 0.87--0.90 at a mean set size of 3.5--3.6 classes instead of 2.6.
 
-An extended simulation (post hoc; Supplementary~S24) showed where EB-ShrinkFCP helps and where it fails:
+An extended simulation (post hoc) showed where EB-ShrinkFCP helps and where it fails:
 it improved on client-wise thresholds when the shifted clients were large (worst-client q10 0.88--0.89 against
 0.83--0.84) but under-covered a small, strongly shifted client (lowest client mean coverage 0.78--0.85), whose
-shift it cannot distinguish from sampling noise. In the earlier simulation (Supplementary~S15), EB-ShrinkFCP matched the global
+shift it cannot distinguish from sampling noise. In a simpler simulation with clustered scores, EB-ShrinkFCP matched the global
 threshold without client shift (worst-client q10 of true coverage 0.89; client-wise 0.83--0.85); with shift,
 the global threshold under-covered the most shifted client (q10 0.62--0.81), whereas EB-ShrinkFCP kept mean
 coverage at 0.90 and a worst-client q10 of 0.85--0.86. Its variance approximation was 1.5 to 2.6 times the
 true sampling variance (0.58 to 1.03 times a lesion-bootstrap variance on the real data); replacing it changed
-the worst-client q10 by at most 0.4 points, whereas a random-effects mean lowered it by 0.7 to 2.2 points
-(Supplementary~S14). Capping calibration sets at 10 to 100 lesions on the LOCO models, EB-ShrinkFCP gained
+the worst-client q10 by at most 0.4 points, whereas a random-effects mean lowered it by 0.7 to 2.2 points. Capping calibration sets at 10 to 100 lesions on the LOCO models, EB-ShrinkFCP gained
 nothing at 10 lesions and 1.4 to 2.9 points at higher caps, while the global threshold left some client at
-0.75--0.82 at every cap (Supplementary~S18). On personalized models (descriptive; Supplementary~S6), a global
+0.75--0.82 at every cap. On personalized models (descriptive), a global
 threshold left some client at 0.76--0.87, client-wise thresholds kept every client at 0.897--0.911 and
 EB-ShrinkFCP at 0.888--0.944.
 
@@ -299,7 +298,7 @@ population, acquisition, prevalence and label definitions.
 
 The pre-specified external test did not confirm the lower-tail advantage of EB-ShrinkFCP (H10 not met for
 either encoder; Figure~\ref{fig:external}; Table~\ref{tab:external}). The near-duplicate check flagged 99
-MILK10k lesions (1.9\%) and none in HIBA or Derm7pt; keeping them changed no conclusion (Supplementary~S20).
+MILK10k lesions (1.9\%) and none in HIBA or Derm7pt; keeping them changed no conclusion.
 With 50 labelled lesions, the worst-case gain of EB-ShrinkFCP over the better reference was $-5.7$, $-1.2$ and
 0.0 points for model~A (Derm7pt, HIBA, MILK10k; mean $-2.3$) and 0.9, 0.2 and 0.6 points for model~B (mean
 0.6, below the required 2). For model~A the reference at Derm7pt and HIBA was the global threshold, which

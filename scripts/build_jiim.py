@@ -56,16 +56,23 @@ tab2 = body[i:j].replace("\\begin{table}[!t]", "\\begin{table}[!htb]", 1)
 body = body[:i] + body[j:]
 m = body.index("\\subsection{Extent of lesion leakage")
 body = body[:m] + tab2 + "\n\n" + body[m:]
-# Fig. 9: placed at the start of Section 3.9 (top of page), which avoids a half-empty float page
-k = body.index("\\label{fig:external}")
-i = body.rindex("\\begin{figure", 0, k)
-j = body.index("\\end{figure", k)
-j = body.index("}", j) + 1
-fig9 = re.sub(r"^\\begin\{figure\*?\}(\[[^\]]*\])?", lambda _m: "\\begin{figure}[!t]", body[i:j], count=1)
-fig9 = re.sub(r"\\end\{figure\*?\}$", lambda _m: "\\end{figure}", fig9)
-body = body[:i] + body[j:]
+# Section 4.9 floats (chosen to avoid half-empty pages): Table 6 after the first paragraph of the section
+# (top of page), Fig. 9 before the paragraph on label-free thresholds
+def _cut(body, label, env):
+    k = body.index("\\label{" + label + "}")
+    i = body.rindex("\\begin{" + env, 0, k)
+    j = body.index("\\end{" + env, k)
+    j = body.index("}", j) + 1
+    blk = re.sub(r"^\\begin\{" + env + r"\*?\}(\[[^\]]*\])?", lambda _m: "\\begin{" + env + "}[OPT]", body[i:j], count=1)
+    blk = re.sub(r"\\end\{" + env + r"\*?\}$", lambda _m: "\\end{" + env + "}", blk)
+    return body[:i] + body[j:], blk
+body, tab6 = _cut(body, "tab:external", "table")
+body, fig9 = _cut(body, "fig:external", "figure")
 m = body.index("\\subsection{Independent confirmation on external")
-body = body[:m] + fig9 + "\n\n" + body[m:]
+m = body.index("\n\n", body.index("\n\n", m) + 2) + 2   # after the heading block and the first paragraph
+body = body[:m] + tab6.replace("[OPT]", "[!t]") + "\n\n" + body[m:]
+m = body.index("Without labels, coverage depended")
+body = body[:m] + fig9.replace("[OPT]", "[!htbp]") + "\n\n" + body[m:]
 # floats stay inside their section (placeins[section]); no barrier per subsection, which left half-empty pages
 body = body.replace("[htbp]", "[!htbp]")
 body = body.replace("\\section{Materials and methods}", "\\section{Materials and Methods}")
@@ -123,8 +130,7 @@ def declarations(blind):
         contrib,
         "",
         "\\bmhead{Use of generative AI}",
-        "% TODO: state which AI tools were used and for what, and that the authors reviewed all content",
-        "% and take full responsibility for it.",
+        bmsec("Use of generative AI").split("\n\n")[0],
         "",
     ]
     return "\n".join(out)
@@ -132,7 +138,7 @@ def declarations(blind):
 
 AUTHORS = [  # (given names, surname, e-mail or None)
     ("Abu Jafar", "Sisty", "22-49133-3@student.aiub.edu"),
-    ("Md. Mintajur Rahman", "Emon", None),
+    ("Md. Mintajur Rahman", "Emon", "25-93888-3@student.aiub.edu"),
     ("Niloy", "Roy", "19-40701-1@student.aiub.edu"),
     ("Abhijit", "Bhowmik", "abhijit@aiub.edu"),
     ("Md. Saef Ullah", "Miah", "saef@aiub.edu"),
@@ -147,7 +153,7 @@ def front(blind):
         lines += ["% double-blind: no author or affiliation (these are entered in Editorial Manager)"]
     else:
         for i, (g, s, e) in enumerate(AUTHORS):
-            star = "*" if i == 0 else ""  # TODO: corresponding author
+            star = "*" if i == 0 else ""  # corresponding author: Abu Jafar Sisty
             mail = "\\email{" + e + "}" if e else "% TODO: e-mail"
             lines.append("\\author" + star + "[1]{\\fnm{" + g + "} \\sur{" + s + "}}" + mail)
         lines += ["", AFFIL]
