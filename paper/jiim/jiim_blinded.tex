@@ -4,6 +4,7 @@
 \documentclass[pdflatex,sn-vancouver-num]{sn-jnl}
 
 \usepackage{graphicx}%
+\usepackage{float}% [H] for Figure 1
 \usepackage{multirow}%
 \usepackage{amsmath,amssymb,amsfonts}%
 \usepackage{amsthm}%
@@ -71,9 +72,11 @@ image-level splits have been documented in dermatology and other imaging dataset
 \cite{cassidy2022isic,groger2023reliable,abhishek2025dermamnist,bussola2021tiles,yagis2021leakage}. None of
 the seven Fed-ISIC2019 evaluations found in a targeted, non-systematic search grouped images by lesion.
 
-\begin{figure}[!htbp]
+
+
+\begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{Fig1_design_leakage}
+  \includegraphics[width=0.9\textwidth]{Fig1_design_leakage}
   \caption{Lesion-level leakage in Fed-ISIC2019. (a) Three images of one client-0 melanoma (lesion
   BCN\_0000057): the official split puts two in training and one in test; a lesion-grouped split keeps them
   together. (b) Leaked and new image-level test images per client; percentages are leakage rates (mean of
@@ -98,7 +101,8 @@ is chosen and the trust placed in it.
 These problems are amplified in FL. First, institutions acquire, re-image and curate lesions independently, so
 client data are heterogeneous \cite{kairouz2021advances,tan2023pfl}, and so is the number of images per
 lesion: in the official Fed-ISIC2019 split, 93\% of one client's test images have a sibling image in training,
-against 0.1\% in another. Leakage can therefore distort comparisons between methods that fit client data to
+against
+0.1\% in another (Figure~\ref{fig:leakage}b). Leakage can therefore distort comparisons between methods that fit client data to
 different degrees, such as local and personalized models. Second, FL keeps images and their metadata at each
 site \cite{rieke2020future}, so repeated lesions that an audit of pooled data would reveal can go unnoticed in a
 federation; a public benchmark is where they can still be measured. Third, aggregation and shared calibration

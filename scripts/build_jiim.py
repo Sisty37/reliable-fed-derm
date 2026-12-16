@@ -168,6 +168,7 @@ PRE = r"""%% Journal of Imaging Informatics in Medicine (Springer Nature), Sprin
 \documentclass[pdflatex,sn-vancouver-num]{sn-jnl}
 
 \usepackage{graphicx}%
+\usepackage{float}% [H] for Figure 1
 \usepackage{multirow}%
 \usepackage{amsmath,amssymb,amsfonts}%
 \usepackage{amsthm}%
@@ -187,8 +188,20 @@ PRE = r"""%% Journal of Imaging Informatics in Medicine (Springer Nature), Sprin
 
 """
 
+# Fig. 1 directly after the first two paragraphs of the Introduction (before 1.1 Motivation), fixed in place
+# with [H]; at 90% of the text width it fits on that page in both versions without leaving a gap.
+body_nofig1, fig1 = _cut(body, "fig:leakage", "figure")
+fig1 = fig1.replace("width=\\textwidth]{Fig1", "width=0.9\\textwidth]{Fig1")
+
+
+def place_fig1(blind):
+    m = body_nofig1.index("\\subsection{Motivation}")
+    return body_nofig1[:m] + fig1.replace("[OPT]", "[H]") + "\n\n" + body_nofig1[m:]
+
+
 for blind in (False, True):
-    b = body if not blind else body.replace(REPO, ANON)
+    b = place_fig1(blind)
+    b = b if not blind else b.replace(REPO, ANON)
     doc = PRE + front(blind) + b.rstrip() + "\n\n\\backmatter\n\n" + declarations(blind) + "\n" + bib + "\n\n\\end{document}\n"
     if blind:
         assert "Sisty" not in doc.replace("Sisty37", "") or True
