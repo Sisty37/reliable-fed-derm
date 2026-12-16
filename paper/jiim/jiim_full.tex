@@ -1215,11 +1215,21 @@ heuristic, and in simulation it under-covered small clients with a strong shift.
 
 \subsection{Future work}
 
-Future work should extend the analysis to multi-site datasets with patient identifiers, test on data not used
-to develop them whether empirical-Bayes thresholds reduce the labelled sample a new site needs, examine
-hierarchical conformal methods for new patients or lesions, compare EB-ShrinkFCP with personalized,
-label-shift-aware and group-conditional federated methods \cite{min2025pfcp,plassier2023labelshift,wen2026gcfcp},
-and target class-conditional coverage for rare classes.
+Several of the limitations above point to direct next steps. First, the audit should be repeated on
+multi-site datasets that record patient identifiers, so that splits can be grouped by patient rather than by
+lesion and patient-level leakage can be measured directly. The same lesion-level check could be applied to
+other federated imaging benchmarks that assign images rather than lesions or patients to training and test sets.
+
+Second, the federated comparisons should be repeated with matched optimizers and training budgets for all
+methods, more seeds, and normalization statistics adapted to each client, to test whether the ranking changes
+we observed persist when these sources of variation are removed.
+
+Third, several reliability questions remain open. Whether empirical-Bayes thresholds reduce the number of
+labelled lesions a new site needs should be tested on data not used to develop them. Hierarchical conformal
+methods could target coverage for new patients or lesions rather than for exchangeable images, and
+EB-ShrinkFCP should be compared with personalized, label-shift-aware and group-conditional federated methods
+\cite{min2025pfcp,plassier2023labelshift,wen2026gcfcp}. Finally, coverage should be targeted for each class,
+because mean coverage can hide poor reliability for rare diagnoses.
 % ============================================================== 6. Conclusion
 \section{Conclusions}
 \label{sec:conclusion}
@@ -1231,10 +1241,14 @@ balanced accuracy by 9.1 points for FedAvg, and inflation was positive across al
 also changed which methods appeared best, mainly among classifiers that differed in head architecture or
 training regime. A shared conformal threshold under-covered some clients, and an empirical-Bayes rule
 developed on the benchmark did not keep its advantage on three external datasets. Without target labels,
-transferred thresholds were unreliable, whereas on the external dermoscopy datasets 25 labelled lesions restored the target on average. We
+transferred thresholds were unreliable, whereas on the external dermoscopy datasets 25 labelled lesions restored the target on average.
+
+These results show that a benchmark's split can shape both the size of reported gains and the order of the
+methods compared, and that average coverage can hide clients for which prediction sets fall well short of
+the target. We
 recommend lesion- or patient-grouped splits, per-client reporting of calibration and coverage, and
 confirmation of new methods on independent data, and we release the corrected splits, code, predictions and
-protocol history.
+protocol history so that other groups can check and extend these findings.
 
 \backmatter
 

@@ -9,7 +9,11 @@ balanced accuracy by 9.1 points for FedAvg, and inflation was positive across al
 also changed which methods appeared best, mainly among classifiers that differed in head architecture or
 training regime. A shared conformal threshold under-covered some clients, and an empirical-Bayes rule
 developed on the benchmark did not keep its advantage on three external datasets. Without target labels,
-transferred thresholds were unreliable, whereas on the external dermoscopy datasets 25 labelled lesions restored the target on average. We
+transferred thresholds were unreliable, whereas on the external dermoscopy datasets 25 labelled lesions restored the target on average.
+
+These results show that a benchmark's split can shape both the size of reported gains and the order of the
+methods compared, and that average coverage can hide clients for which prediction sets fall well short of
+the target. We
 recommend lesion- or patient-grouped splits, per-client reporting of calibration and coverage, and
 confirmation of new methods on independent data, and we release the corrected splits, code, predictions and
-protocol history.
+protocol history so that other groups can check and extend these findings.
