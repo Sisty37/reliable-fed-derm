@@ -188,14 +188,12 @@ PRE = r"""%% Journal of Imaging Informatics in Medicine (Springer Nature), Sprin
 
 """
 
-# Fig. 1 directly after the first two paragraphs of the Introduction (before 1.1 Motivation), fixed in place
-# with [H]; at 90% of the text width it fits on that page in both versions without leaving a gap.
+# Fig. 1 at the full text width directly after 1.1 Motivation (before 1.2 Aim and contributions), fixed with [H].
 body_nofig1, fig1 = _cut(body, "fig:leakage", "figure")
-fig1 = fig1.replace("width=\\textwidth]{Fig1", "width=0.9\\textwidth]{Fig1")
 
 
 def place_fig1(blind):
-    m = body_nofig1.index("\\subsection{Motivation}")
+    m = body_nofig1.index("\\subsection{Aim and contributions}")
     return body_nofig1[:m] + fig1.replace("[OPT]", "[H]") + "\n\n" + body_nofig1[m:]
 
 

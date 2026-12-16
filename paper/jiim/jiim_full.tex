@@ -80,16 +80,6 @@ the seven Fed-ISIC2019 evaluations found in a targeted, non-systematic search gr
 
 
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{Fig1_design_leakage}
-  \caption{Lesion-level leakage in Fed-ISIC2019. (a) Three images of one client-0 melanoma (lesion
-  BCN\_0000057): the official split puts two in training and one in test; a lesion-grouped split keeps them
-  together. (b) Leaked and new image-level test images per client; percentages are leakage rates (mean of
-  five re-splits). Images: ISIC 2019 (CC-BY-NC 4.0).}
-  \label{fig:leakage}
-\end{figure}
-
 \subsection{Motivation}
 \label{sec:motivation}
 
@@ -124,6 +114,16 @@ Fed-ISIC2019 has not been reported.
 The size of leakage can be defined in two ways: the accuracy gap between leaked and new-lesion test images is
 easy to measure but compares different images, whereas the effect of exposure itself requires an experiment
 that adds or withholds the siblings of the same test images. We report both.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Fig1_design_leakage}
+  \caption{Lesion-level leakage in Fed-ISIC2019. (a) Three images of one client-0 melanoma (lesion
+  BCN\_0000057): the official split puts two in training and one in test; a lesion-grouped split keeps them
+  together. (b) Leaked and new image-level test images per client; percentages are leakage rates (mean of
+  five re-splits). Images: ISIC 2019 (CC-BY-NC 4.0).}
+  \label{fig:leakage}
+\end{figure}
 
 \subsection{Aim and contributions}
 \label{sec:aim}
