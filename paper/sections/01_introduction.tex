@@ -3,25 +3,25 @@
 \label{sec:intro}
 
 Deep learning classifiers for dermoscopy images can match dermatologists on curated test sets
-\cite{esteva2017dermatologist}, but their performance often drops on unfamiliar data
-\cite{daneshjou2022disparities}. Because privacy rules often prevent pooling data across institutions,
+\cite{esteva2017dermatologist}, yet their performance often drops on unfamiliar data
+\cite{daneshjou2022disparities}. Because privacy rules frequently prevent institutions from pooling data,
 federated learning (FL), in which sites train a shared model without exchanging images, has become a central
-approach for multi-institutional medical imaging \cite{rieke2020future,sheller2020federated,dayan2021exam}.
-Claims about FL rest on benchmarks, which are informative only if the test set reflects new lesions; and
-because sites differ in size, label mix and acquisition, a pooled score can hide large differences between
-them \cite{kairouz2021advances,tan2023pfl}.
+approach to multi-institutional medical imaging \cite{rieke2020future,sheller2020federated,dayan2021exam}.
+Claims about FL rest on benchmarks, and a benchmark is informative only if its test set reflects new lesions.
+Moreover, because sites differ in size, label mix and acquisition, a pooled score can hide large differences
+between them \cite{kairouz2021advances,tan2023pfl}.
 
 The most widely used federated skin lesion benchmark is Fed-ISIC2019 from the FLamby suite
 \cite{flamby2022}. Its six clients are acquisition sources of the ISIC 2019 data
-\cite{codella2018isic,tschandl2018ham,combalia2019bcn}, three of them from one institution. Methods are
+\cite{codella2018isic,tschandl2018ham,combalia2019bcn}, three of which come from one institution. Methods are
 compared on its fixed split, often by a few points of balanced accuracy
-\cite{flamby2022,tavakoli2024fendafl}, yet this split assigns images rather than lesions to training and
-test sets. Many lesions were photographed several times, so correlated views of one lesion fall on both
-sides (Figure~\ref{fig:leakage}a). Such leakage is a known source of over-optimism in machine learning and
-medical imaging \cite{kapoor2023leakage,varoquaux2022failures,roberts2021pitfalls}, and duplicates or
-image-level splits have been documented in dermatology and other imaging datasets
-\cite{cassidy2022isic,groger2023reliable,abhishek2025dermamnist,bussola2021tiles,yagis2021leakage}. None of
-the seven Fed-ISIC2019 evaluations found in a targeted, non-systematic search grouped images by lesion.
+\cite{flamby2022,tavakoli2024fendafl}, yet this split assigns images rather than lesions to the training and
+test sets. Because many lesions were photographed several times, correlated views of the same lesion fall on
+both sides (Figure~\ref{fig:leakage}a). Such leakage is a recognized source of over-optimism in machine
+learning and medical imaging \cite{kapoor2023leakage,varoquaux2022failures,roberts2021pitfalls}, and
+duplicates or image-level splits have been documented in dermatology and other imaging datasets
+\cite{cassidy2022isic,groger2023reliable,abhishek2025dermamnist,bussola2021tiles,yagis2021leakage}. In a
+targeted, non-systematic search, none of the seven Fed-ISIC2019 evaluations we found grouped images by lesion.
 
 \begin{figure}[htbp]
   \centering
@@ -36,58 +36,58 @@ the seven Fed-ISIC2019 evaluations found in a targeted, non-systematic search gr
 \subsection{Motivation}
 \label{sec:motivation}
 
-Benchmark results decide which federated methods are adopted and how far their outputs are trusted. In
+Benchmark results determine which federated methods are adopted and how far their outputs are trusted. In
 dermoscopy, where classifiers approach dermatologist-level accuracy on curated test sets but lose accuracy on
 unfamiliar data \cite{esteva2017dermatologist,daneshjou2022disparities}, what matters clinically is
-performance on lesions a model has not seen. Lesion-level leakage hides exactly this: a test image whose lesion
-was also photographed for training is partly recognized rather than diagnosed, so the accuracy, method ranking
-and confidence measured on it describe familiar lesions rather than new ones
-\cite{kapoor2023leakage,varoquaux2022failures}. Because the choice of a model for deployment, and the use of
-its individual predictions, depend on these numbers and on calibrated uncertainty
-\cite{guo2017calibration,angelopoulos2023gentle}, an optimistic benchmark can carry over into the model that
-is chosen and the trust placed in it.
+performance on lesions that a model has not seen. Lesion-level leakage obscures precisely this quantity. A test
+image whose lesion was also photographed for training is partly recognized rather than diagnosed, so the
+accuracy, method ranking and confidence measured on it describe familiar lesions rather than new ones
+\cite{kapoor2023leakage,varoquaux2022failures}. Since both the choice of a model for deployment and the use of
+its individual predictions depend on these numbers and on calibrated uncertainty
+\cite{guo2017calibration,angelopoulos2023gentle}, an optimistic benchmark can carry over into the model that is
+selected and the trust that is placed in it.
 
-These problems are amplified in FL. First, institutions acquire, re-image and curate lesions independently, so
-client data are heterogeneous \cite{kairouz2021advances,tan2023pfl}, and so is the number of images per
-lesion: in the official Fed-ISIC2019 split, 93\% of one client's test images have a sibling image in training,
-against
-0.1\% in another (Figure~\ref{fig:leakage}b). Leakage can therefore distort comparisons between methods that fit client data to
-different degrees, such as local and personalized models. Second, FL keeps images and their metadata at each
-site \cite{rieke2020future}, so repeated lesions that an audit of pooled data would reveal can go unnoticed in a
-federation; a public benchmark is where they can still be measured. Third, aggregation and shared calibration
-combine clients. A clinician at one site needs calibrated probabilities and prediction sets whose error rate
-holds at that site, but a pooled conformal threshold can meet its mixture target while under-covering
-individual clients \cite{lu2023fcp}, a small client's own threshold varies strongly between calibration
-samples, and repeated images of one lesion break the image-level exchangeability on which conformal guarantees
-rest \cite{lee2023hierarchical,dunn2022hierarchical}. Federated conformal methods target the mixture of
-clients, label shift, or personalized and group-defined coverage
+These problems are amplified in FL. First, institutions acquire, re-image and curate lesions independently,
+so client data are heterogeneous \cite{kairouz2021advances,tan2023pfl}, and so is the number of images per
+lesion. In the official Fed-ISIC2019 split, 93\% of one client's test images have a sibling image in training,
+compared with 0.1\% in another (Figure~\ref{fig:leakage}b). Leakage can therefore distort comparisons between
+methods that fit client data to different degrees, such as local and personalized models. Second, FL keeps
+images and their metadata at each site \cite{rieke2020future}, so repeated lesions that an audit of pooled data
+would reveal can go unnoticed within a federation; a public benchmark is one of the few places where they can
+still be measured. Third, aggregation and shared calibration combine clients, whereas a clinician at one site
+needs calibrated probabilities and prediction sets whose error rate holds at that site. A pooled conformal
+threshold can meet its mixture target while under-covering individual clients \cite{lu2023fcp}, a small
+client's own threshold varies strongly between calibration samples, and repeated images of one lesion break
+the image-level exchangeability on which conformal guarantees rest
+\cite{lee2023hierarchical,dunn2022hierarchical}. Federated conformal methods target the mixture of clients,
+label shift, or personalized and group-defined coverage
 \cite{humbert2023oneshot,plassier2023labelshift,min2025pfcp,wen2026gcfcp}, but how these issues play out on
 Fed-ISIC2019 has not been reported.
 
-The size of leakage can be defined in two ways: the accuracy gap between leaked and new-lesion test images is
-easy to measure but compares different images, whereas the effect of exposure itself requires an experiment
-that adds or withholds the siblings of the same test images. We report both.
+The size of the leakage effect can be defined in two ways. The accuracy gap between leaked and new-lesion
+test images is easy to measure but compares different images, whereas the effect of exposure itself can only
+be estimated by an experiment that adds or withholds the siblings of the same test images. We report both.
 
 \subsection{Aim and contributions}
 \label{sec:aim}
 
 We therefore audit Fed-ISIC2019 with image-level and lesion-grouped splits, up to eight federated,
-personalized, centralized and local methods and three encoder configurations (a fine-tuned convolutional
-network, the same network frozen, and a frozen dermatology foundation model). We evaluate accuracy,
-rankings, calibration and conformal coverage per client, on held-out clients, on smartphone images and, in a
-later protocol version, on three external dermoscopy datasets, and we report failed tests alongside
-successful ones. Our contributions are:
+personalized, centralized and local methods, and three encoder configurations: a fine-tuned convolutional
+network, the same network frozen, and a frozen dermatology foundation model. We evaluate accuracy, method
+rankings, calibration and conformal coverage for each client, on held-out clients, on smartphone images and,
+in a later protocol version, on three external dermoscopy datasets, and we report failed tests alongside
+successful ones. Our contributions are as follows:
 \begin{enumerate}
-  \item A per-client audit of lesion-level leakage in Fed-ISIC2019 and its consequences for accuracy,
-    rankings, calibration and coverage, with a randomized sibling-exposure experiment and a decomposition of
-    split and training seeds.
-  \item Evidence that leakage inflates accuracy also with frozen encoders, with randomized and
-    capacity-matched experiments consistent with, but not isolating, an influence of fitting strength rather
-    than personalization.
+  \item A per-client audit of lesion-level leakage in Fed-ISIC2019 and of its consequences for accuracy,
+    rankings, calibration and coverage, including a randomized sibling-exposure experiment and a
+    decomposition of split and training seeds.
+  \item Evidence that leakage inflates accuracy even with frozen encoders, together with randomized and
+    capacity-matched experiments that are consistent with, but do not isolate, an influence of fitting
+    strength rather than personalization.
   \item A per-client analysis of federated conformal coverage that accounts for repeated images, and a
     pre-specified external test in which an empirical-Bayes rule for per-client thresholds (EB-ShrinkFCP),
-    developed on the benchmark, did not keep its lower-tail advantage, and label-free transferred thresholds
-    were unreliable.
-  \item Lesion-grouped splits, code, predictions and the protocol history, released for leakage-free
-    federated benchmarking.
+    developed on the benchmark, did not retain its lower-tail advantage, and in which label-free transferred
+    thresholds were unreliable.
+  \item Lesion-grouped splits, code, predictions and the protocol history, released to support
+    leakage-free federated benchmarking.
 \end{enumerate}
