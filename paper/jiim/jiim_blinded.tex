@@ -89,7 +89,7 @@ uncertainty \cite{guo2017calibration,angelopoulos2023gentle}, an optimistic benc
 deployment. These problems are amplified in FL. First, institutions acquire and curate lesions independently,
 so the number of images per lesion is heterogeneous \cite{kairouz2021advances,tan2023pfl}: in the official
 Fed-ISIC2019 split, 93\% of one client's test images have a sibling image in training, compared with 0.1\% in
-another (Figure~\ref{fig:leakage}b). Such differences can distort comparisons between methods that fit
+another (Table~\ref{tab:dataset}; re-split rates in Figure~\ref{fig:leakage}b). Such differences can distort comparisons between methods that fit
 client data to different degrees. Second, FL keeps images and metadata at each site \cite{rieke2020future}, so repeated
 lesions can go unnoticed, and a public benchmark is where they can still be measured. Third, a clinician
 needs prediction sets whose error rate holds at their own site, yet a pooled conformal threshold can meet its mixture target while under-covering individual clients \cite{lu2023fcp}, and
@@ -1258,7 +1258,7 @@ protocol history so that other groups can check and extend these findings.
 Supplementary material S1--S25 and Figure S1 are provided as a separate file (Online Resource 1).
 
 \bmhead{Abbreviations}
-BA, balanced accuracy; CI, confidence interval; ECE, expected calibration error; FL, federated learning; LAC, least ambiguous set-valued classifier; LOCO, leave-one-client-out; q10, 10th percentile of coverage over calibration draws.
+APS, adaptive prediction sets; BA, balanced accuracy; CI, confidence interval; ECE, expected calibration error; FCP, federated conformal prediction; FL, federated learning; LAC, least ambiguous set-valued classifier; LOCO, leave-one-client-out; NLL, negative log-likelihood; q10, 10th percentile of coverage over calibration draws.
 
 \section*{Declarations}
 
