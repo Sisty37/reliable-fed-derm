@@ -194,7 +194,7 @@ body_nofig1, fig1 = _cut(body, "fig:leakage", "figure")
 
 def place_fig1(blind):
     m = body_nofig1.index("\\subsection{Aim and contributions}")
-    return body_nofig1[:m] + fig1.replace("[OPT]", "[H]") + "\n\n" + body_nofig1[m:]
+    return body_nofig1[:m] + fig1.replace("[OPT]", "[!tbp]") + "\n\n" + body_nofig1[m:]
 
 
 for blind in (False, True):
