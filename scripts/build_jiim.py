@@ -144,6 +144,8 @@ AUTHORS = [  # (given names, surname, e-mail or None)
     ("Abhijit", "Bhowmik", "abhijit@aiub.edu"),
     ("Md. Saef Ullah", "Miah", "saef@aiub.edu"),
 ]
+ORCID = {"Sisty": "0009-0001-4517-2362", "Emon": "0009-0006-8396-8616", "Roy": "0009-0003-8773-433X",
+         "Bhowmik": "0000-0002-9166-347X", "Miah": "0000-0003-4587-4636"}
 AFFIL = ("\\affil*[1]{\\orgdiv{Department of Computer Science}, \\orgname{American International University-Bangladesh}, "
          "\\orgaddress{\\street{408/1 Kuratoli, Khilkhet}, \\city{Dhaka}, \\postcode{1229}, \\country{Bangladesh}}}")
 
@@ -156,7 +158,8 @@ def front(blind):
         for i, (g, s, e) in enumerate(AUTHORS):
             star = "*" if i == 0 else ""  # corresponding author: Abu Jafar Sisty
             mail = "\\email{" + e + "}" if e else "% TODO: e-mail"
-            lines.append("\\author" + star + "[1]{\\fnm{" + g + "} \\sur{" + s + "}}" + mail)
+            oid = "\\,\\orcid{https://orcid.org/" + ORCID[s] + "}" if s in ORCID else ""
+            lines.append("\\author" + star + "[1]{\\fnm{" + g + "} \\sur{" + s + "}" + oid + "}" + mail)
         lines += ["", AFFIL]
     lines += ["", "\\abstract{" + abstract + "}", "", "\\keywords{" + keywords.replace(", ", ", ") + "}", "", "\\maketitle", ""]
     return "\n".join(lines)
@@ -169,6 +172,8 @@ PRE = r"""%% Journal of Imaging Informatics in Medicine (Springer Nature), Sprin
 
 \usepackage{graphicx}%
 \usepackage{float}% [H] for Figure 1
+\usepackage{tikz}% ORCID iD icon (the class's \orcidlogo needs an EPS file)
+\makeatletter\gdef\orcidlogo{\raisebox{-0.15ex}{\tikz{\fill[green!55!black] (0,0) circle (0.75ex);\node[text=white,font=\fontsize{4.5}{4.5}\selectfont\bfseries\sffamily,inner sep=0pt] at (0,0) {iD};}}}\makeatother
 \usepackage{multirow}%
 \usepackage{amsmath,amssymb,amsfonts}%
 \usepackage{amsthm}%

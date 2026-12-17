@@ -5,6 +5,8 @@
 
 \usepackage{graphicx}%
 \usepackage{float}% [H] for Figure 1
+\usepackage{tikz}% ORCID iD icon (the class's \orcidlogo needs an EPS file)
+\makeatletter\gdef\orcidlogo{\raisebox{-0.15ex}{\tikz{\fill[green!55!black] (0,0) circle (0.75ex);\node[text=white,font=\fontsize{4.5}{4.5}\selectfont\bfseries\sffamily,inner sep=0pt] at (0,0) {iD};}}}\makeatother
 \usepackage{multirow}%
 \usepackage{amsmath,amssymb,amsfonts}%
 \usepackage{amsthm}%
@@ -24,11 +26,11 @@
 
 \title[Lesion-level leakage and client-level reliability in Fed-ISIC2019]{Lesion-level leakage and client-level reliability in Fed-ISIC2019: an audit of federated skin lesion classification}
 
-\author*[1]{\fnm{Abu Jafar} \sur{Sisty}}\email{22-49133-3@student.aiub.edu}
-\author[1]{\fnm{Md. Mintajur Rahman} \sur{Emon}}\email{25-93888-3@student.aiub.edu}
-\author[1]{\fnm{Niloy} \sur{Roy}}\email{19-40701-1@student.aiub.edu}
-\author[1]{\fnm{Abhijit} \sur{Bhowmik}}\email{abhijit@aiub.edu}
-\author[1]{\fnm{Md. Saef Ullah} \sur{Miah}}\email{saef@aiub.edu}
+\author*[1]{\fnm{Abu Jafar} \sur{Sisty}\,\orcid{https://orcid.org/0009-0001-4517-2362}}\email{22-49133-3@student.aiub.edu}
+\author[1]{\fnm{Md. Mintajur Rahman} \sur{Emon}\,\orcid{https://orcid.org/0009-0006-8396-8616}}\email{25-93888-3@student.aiub.edu}
+\author[1]{\fnm{Niloy} \sur{Roy}\,\orcid{https://orcid.org/0009-0003-8773-433X}}\email{19-40701-1@student.aiub.edu}
+\author[1]{\fnm{Abhijit} \sur{Bhowmik}\,\orcid{https://orcid.org/0000-0002-9166-347X}}\email{abhijit@aiub.edu}
+\author[1]{\fnm{Md. Saef Ullah} \sur{Miah}\,\orcid{https://orcid.org/0000-0003-4587-4636}}\email{saef@aiub.edu}
 
 \affil*[1]{\orgdiv{Department of Computer Science}, \orgname{American International University-Bangladesh}, \orgaddress{\street{408/1 Kuratoli, Khilkhet}, \city{Dhaka}, \postcode{1229}, \country{Bangladesh}}}
 

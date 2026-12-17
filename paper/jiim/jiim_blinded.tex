@@ -5,6 +5,8 @@
 
 \usepackage{graphicx}%
 \usepackage{float}% [H] for Figure 1
+\usepackage{tikz}% ORCID iD icon (the class's \orcidlogo needs an EPS file)
+\makeatletter\gdef\orcidlogo{\raisebox{-0.15ex}{\tikz{\fill[green!55!black] (0,0) circle (0.75ex);\node[text=white,font=\fontsize{4.5}{4.5}\selectfont\bfseries\sffamily,inner sep=0pt] at (0,0) {iD};}}}\makeatother
 \usepackage{multirow}%
 \usepackage{amsmath,amssymb,amsfonts}%
 \usepackage{amsthm}%
