@@ -23,9 +23,9 @@ unreliable, and on the external dermoscopy datasets 25 labelled lesions restored
 
 Frozen encoders with linear heads still showed about 8 points of inflation, and inflation increased with how
 closely a classifier fits its training lesions: linear heads about 6--9 points, the two-layer head about 11,
-fine-tuned networks trained for 20 epochs 12--16, and a 1-nearest-neighbor rule about 22. A consistent
+fine-tuned networks trained for 20 epochs 12--16, and a 1-nearest-neighbour rule about 22. A consistent
 explanation is that images of one lesion lie close together in feature space. A test image whose sibling is in
-training therefore sits next to a correctly labelled neighbor even in a generic embedding, and how much of this
+training therefore sits next to a correctly labelled neighbour even in a generic embedding, and how much of this
 proximity translates into accuracy depends on how closely the classifier follows individual training points. This explanation
 fits the large inflation of non-personalized pooled training, the small inflation of FedBN and FedAvg-FT, and
 the reversal of the local-only advantage between models A and B; H3b, framed in terms of personalization, was
@@ -76,7 +76,7 @@ method generalizes, and a lower-tail criterion should be reported together with 
 because it can favour a threshold that over-covers. That EB-ShrinkFCP reached the target with the fewest labelled external lesions is
 a hypothesis for an independent test. Like all marginal rules, it left rare classes below the target, a shortfall that only
 class-conditional thresholds corrected, at the cost of larger sets. It exchanges a quantile and a variance per
-client; we did not analyze its formal privacy properties, and of the related federated conformal methods
+client; we did not analyse its formal privacy properties, and of the related federated conformal methods
 \cite{plassier2023labelshift,humbert2023oneshot,min2025pfcp,wen2026gcfcp} we compared only label-shift
 weighting.
 

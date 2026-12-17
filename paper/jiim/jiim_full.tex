@@ -104,16 +104,6 @@ repeated images break the exchangeability on which conformal guarantees rest
 \cite{humbert2023oneshot,plassier2023labelshift,min2025pfcp,wen2026gcfcp} behave on Fed-ISIC2019 has not been
 reported.
 
-\begin{figure}[!tbp]
-  \centering
-  \includegraphics[width=\textwidth]{Fig1_design_leakage}
-  \caption{Lesion-level leakage in Fed-ISIC2019. (a) Three images of one client-0 melanoma (lesion
-  BCN\_0000057): the official split puts two in training and one in test; a lesion-grouped split keeps them
-  together. (b) Leaked and new image-level test images per client; percentages are leakage rates (mean of
-  five re-splits). Images: ISIC 2019 (CC-BY-NC 4.0).}
-  \label{fig:leakage}
-\end{figure}
-
 \subsection{Aim and contributions}
 \label{sec:aim}
 
@@ -138,6 +128,16 @@ successful ones. Our contributions are as follows:
     leakage-free federated benchmarking.
 \end{enumerate}
 % ============================================================== 2. Related work
+\begin{figure}[!b]
+  \centering
+  \includegraphics[width=\textwidth]{Fig1_design_leakage}
+  \caption{Lesion-level leakage in Fed-ISIC2019. (a) Three images of one client-0 melanoma (lesion
+  BCN\_0000057): the official split puts two in training and one in test; a lesion-grouped split keeps them
+  together. (b) Leaked and new image-level test images per client; percentages are leakage rates (mean of
+  five re-splits). Images: ISIC 2019 (CC-BY-NC 4.0).}
+  \label{fig:leakage}
+\end{figure}
+
 \section{Related work}
 \label{sec:related}
 
@@ -274,7 +274,7 @@ NV; basal cell carcinoma, BCC; actinic keratosis, AK; benign keratosis, BKL; der
 lesion, VASC; squamous cell carcinoma, SCC). The six clients are acquisition sources (Table~\ref{tab:dataset}):
 BCN20000 (client~0), MSK (client~4) and four HAM10000 subsets, three of which (clients 1, 2 and 5) come from
 one Vienna institution with different devices. We therefore refer to them as clients rather than hospitals.
-Images were preprocessed with FLamby's procedure (shorter edge 224 pixels, color constancy with power 6).
+Images were preprocessed with FLamby's procedure (shorter edge 224 pixels, colour constancy with power 6).
 
 Lesion identifiers came from the HAM10000 metadata (clients 1, 2, 3 and 5) and the ISIC 2019 metadata
 (clients 0 and 4). Every image has a lesion identifier, none of which equals the image name, and no lesion
@@ -361,7 +361,7 @@ pretraining sources, although overlap could not be ruled out.
 
 For frozen encoders, embeddings were computed once for one plain view (FLamby's test transform; resized to
 224 pixels for PanDerm) and five augmented views per image with fixed seeds. Training draws one augmented
-view at random, whereas validation and test use the plain view. Embeddings were centered with a federatedly computed
+view at random, whereas validation and test use the plain view. Embeddings were centred with a federatedly computed
 training mean. The number of local updates per round of the federated heads ($U=6{,}400$ steps of 64 images)
 was fixed per encoder by a pre-specified rule on seed~0 and used unchanged for all splits, seeds and methods.
 As in FLamby, every client performs the same number of local updates regardless of its size, which
@@ -836,14 +836,14 @@ dose--response relationship is weak: slopes of 8.1 (FedAvg) to 21.5 (local-only)
 6.2 to 18.9 for model~B fell to $-2.2$ to 10.0 and $-1.9$ to 4.1 without client~0, and
 the slope is partly built into the measure.
 
-An exploratory nearest-neighbor analysis suggests how even linear heads can benefit from leakage
+An exploratory nearest-neighbour analysis suggests how even linear heads can benefit from leakage
 (Figure~\ref{fig:mechanism}c). Leaked test images were closer to the training set
 than new-lesion images (cosine similarity to the nearest training image 0.81 vs 0.75 for A-frozen; 0.85 vs
 0.79 for model~B), and for 54\% and 58\% of leaked images the nearest training image belonged to the same
-lesion. A 1-nearest-neighbor classifier showed 22.7 and 22.4 points of unweighted inflation, the linear heads
+lesion. A 1-nearest-neighbour classifier showed 22.7 and 22.4 points of unweighted inflation, the linear heads
 6.2 and 6.6. Matched by client and class, the excess proximity was the same (0.059 and
 0.055), whereas the nearest image of another lesion was not closer for leaked images ($-0.004$ and $+0.001$);
-without the siblings in training, the standardized 1-nearest-neighbor inflation fell from 25.9 to 0.0
+without the siblings in training, the standardized 1-nearest-neighbour inflation fell from 25.9 to 0.0
 (A-frozen) and from 25.2 to $-0.9$ points (model~B). The greater proximity of leaked images thus arises from their siblings.
 
 \begin{figure}[!htbp]
@@ -851,7 +851,7 @@ without the siblings in training, the standardized 1-nearest-neighbor inflation 
   \includegraphics[width=\textwidth]{Fig5_mechanism}
   \caption{Exploratory associations. (a) Per-client inflation versus leakage rate (model~A; weighted
   least-squares lines; marker area: new-lesion images). (b) Inflation in clients 0, 2 and 3 by method.
-  (c) Inflation of frozen-encoder linear heads and a 1-nearest-neighbor classifier (mean $\pm$ SD over seeds).}
+  (c) Inflation of frozen-encoder linear heads and a 1-nearest-neighbour classifier (mean $\pm$ SD over seeds).}
   \label{fig:mechanism}
 \end{figure}
 
@@ -1100,9 +1100,9 @@ unreliable, and on the external dermoscopy datasets 25 labelled lesions restored
 
 Frozen encoders with linear heads still showed about 8 points of inflation, and inflation increased with how
 closely a classifier fits its training lesions: linear heads about 6--9 points, the two-layer head about 11,
-fine-tuned networks trained for 20 epochs 12--16, and a 1-nearest-neighbor rule about 22. A consistent
+fine-tuned networks trained for 20 epochs 12--16, and a 1-nearest-neighbour rule about 22. A consistent
 explanation is that images of one lesion lie close together in feature space. A test image whose sibling is in
-training therefore sits next to a correctly labelled neighbor even in a generic embedding, and how much of this
+training therefore sits next to a correctly labelled neighbour even in a generic embedding, and how much of this
 proximity translates into accuracy depends on how closely the classifier follows individual training points. This explanation
 fits the large inflation of non-personalized pooled training, the small inflation of FedBN and FedAvg-FT, and
 the reversal of the local-only advantage between models A and B; H3b, framed in terms of personalization, was
@@ -1153,7 +1153,7 @@ method generalizes, and a lower-tail criterion should be reported together with 
 because it can favour a threshold that over-covers. That EB-ShrinkFCP reached the target with the fewest labelled external lesions is
 a hypothesis for an independent test. Like all marginal rules, it left rare classes below the target, a shortfall that only
 class-conditional thresholds corrected, at the cost of larger sets. It exchanges a quantile and a variance per
-client; we did not analyze its formal privacy properties, and of the related federated conformal methods
+client; we did not analyse its formal privacy properties, and of the related federated conformal methods
 \cite{plassier2023labelshift,humbert2023oneshot,min2025pfcp,wen2026gcfcp} we compared only label-shift
 weighting.
 

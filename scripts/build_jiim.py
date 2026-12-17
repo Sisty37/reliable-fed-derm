@@ -188,13 +188,13 @@ PRE = r"""%% Journal of Imaging Informatics in Medicine (Springer Nature), Sprin
 
 """
 
-# Fig. 1 at the full text width directly after 1.1 Motivation (before 1.2 Aim and contributions), fixed with [H].
+# Fig. 1 at the full text width at the end of the Introduction (after 1.2), before Section 2.
 body_nofig1, fig1 = _cut(body, "fig:leakage", "figure")
 
 
 def place_fig1(blind):
-    m = body_nofig1.index("\\subsection{Aim and contributions}")
-    return body_nofig1[:m] + fig1.replace("[OPT]", "[!tbp]") + "\n\n" + body_nofig1[m:]
+    m = body_nofig1.index("\\section{Related work}")
+    return body_nofig1[:m] + fig1.replace("[OPT]", "[!tb]" if blind else "[!b]") + "\n\n" + body_nofig1[m:]
 
 
 for blind in (False, True):

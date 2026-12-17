@@ -53,7 +53,7 @@ NV; basal cell carcinoma, BCC; actinic keratosis, AK; benign keratosis, BKL; der
 lesion, VASC; squamous cell carcinoma, SCC). The six clients are acquisition sources (Table~\ref{tab:dataset}):
 BCN20000 (client~0), MSK (client~4) and four HAM10000 subsets, three of which (clients 1, 2 and 5) come from
 one Vienna institution with different devices. We therefore refer to them as clients rather than hospitals.
-Images were preprocessed with FLamby's procedure (shorter edge 224 pixels, color constancy with power 6).
+Images were preprocessed with FLamby's procedure (shorter edge 224 pixels, colour constancy with power 6).
 
 Lesion identifiers came from the HAM10000 metadata (clients 1, 2, 3 and 5) and the ISIC 2019 metadata
 (clients 0 and 4). Every image has a lesion identifier, none of which equals the image name, and no lesion
@@ -114,7 +114,7 @@ pretraining sources, although overlap could not be ruled out.
 
 For frozen encoders, embeddings were computed once for one plain view (FLamby's test transform; resized to
 224 pixels for PanDerm) and five augmented views per image with fixed seeds. Training draws one augmented
-view at random, whereas validation and test use the plain view. Embeddings were centered with a federatedly computed
+view at random, whereas validation and test use the plain view. Embeddings were centred with a federatedly computed
 training mean. The number of local updates per round of the federated heads ($U=6{,}400$ steps of 64 images)
 was fixed per encoder by a pre-specified rule on seed~0 and used unchanged for all splits, seeds and methods.
 As in FLamby, every client performs the same number of local updates regardless of its size, which
