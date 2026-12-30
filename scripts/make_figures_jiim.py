@@ -532,13 +532,11 @@ CF = [("global", "Global", MUTED, "o"), ("fcp", "FCP", INK2, "D"), ("clientwise"
 
 def fig6():
     fig, axs = plt.subplots(1, 2, figsize=(DOUBLE, 2.7), sharey=True, gridspec_kw={"wspace": 0.06, "left": 0.115, "right": 0.995, "top": 0.86, "bottom": 0.14})
-    for ax, (f, title, letter) in zip(axs, (("E6_conformal_loco.json", "Model A", "a"),
-                                            ("E6_conformal_loco_pandermfrozen.json", "Model B", "b"))):
-        d = load(f)
-        r = d["lac_a0.1"]
+    for ax, (f, title, letter) in zip(axs, (("A", "Model A", "a"), ("B", "Model B", "b"))):
+        r = load("Presubmission_checks.json")["loco_rules"][f]           # 1,000 draws, the run behind Table 6
         off = np.linspace(-0.32, 0.32, len(CF))
         for (k, lab, col, mk), o in zip(CF, off):
-            mean, q10 = np.array(r[k]["mean_coverage"]), np.array(r[k]["lower_tail_q10"])
+            mean, q10 = np.array(r[k]["mean_coverage"]), np.array(r[k]["q10_per_client"])
             x = np.arange(6) + o
             ax.vlines(x, q10, mean, color=col, lw=1.3 if k == "eb" else 0.9)
             ax.plot(x, mean, mk, ms=4.8 if k == "eb" else (4.4 if mk == "^" else 3.8), mfc=col, mec="white", mew=0.6, ls="", zorder=3, label=lab)

@@ -210,6 +210,7 @@ def loco_rules(n_draws=1000):
         for k in E.METHODS:
             cov = np.mean([r[k]["mean_coverage"] for r in rs], 0)
             out[m][k] = {"worst_client_q10": float(np.mean([r[k]["worst_center_q10"] for r in rs])),
+                         "q10_per_client": np.mean([r[k]["lower_tail_q10"] for r in rs], 0).tolist(),      # Fig. 7
                          "mean_coverage": cov.tolist(), "min_client_mean_coverage": float(cov.min()),
                          "set_size": float(np.mean([np.mean(r[k]["mean_set_size"]) for r in rs]))}
         g = [r["eb"]["worst_center_q10"] - r["clientwise"]["worst_center_q10"] for r in rs]

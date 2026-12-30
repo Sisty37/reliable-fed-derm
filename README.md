@@ -161,7 +161,7 @@ datasets, the encoder checkpoints or the dermoscopy images shown in the figures.
 | Fig. 3 | `E1_gate2*.json` | `make_figures.py` |
 | Fig. 4, 5 | `E7_analysis*.json`, `NN_proximity.json` | `make_figures.py` |
 | Fig. 6 | `E3_E6_analysis*.json`, `E7_calibration*.json` | `make_figures.py` |
-| Fig. 7 | `E6_conformal_loco*.json`, `Faculty_checks.json` | `make_figures.py` |
+| Fig. 7 | `Presubmission_checks.json` (1,000 draws, the run behind Table 6), `Faculty_checks.json` | `make_figures_jiim.py` |
 | Fig. 8 | `E6_padufes.json`, `E3_E6_analysis*.json` | `make_figures.py` |
 | Fig. 9 | `External_E10.json` | `make_figures.py` |
 | Supplement S1–S25 | all `results\*.json` | `make_supplement.py` |

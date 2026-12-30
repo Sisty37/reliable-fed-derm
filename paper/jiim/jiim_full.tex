@@ -518,7 +518,7 @@ remaining risk for small clients lies in unfavourable calibration draws. For eac
 10th percentile of evaluation coverage over the calibration draws (q10), then the minimum over clients, and averaged
 this \emph{worst-client q10} over models. q10 also contains evaluation noise (in client~5, one image corresponds to about
 2.3 coverage points), and gains are paired on the same draws. The protocol fixed 100 draws; the LOCO results in
-the text and in Table~\ref{tab:conformal} use 1,000.
+the text, Table~\ref{tab:conformal} and Figure~\ref{fig:conformal} use 1,000.
 
 \paragraph{LOCO and smartphone evaluation} For test~5b, each of the 18 LOCO models per encoder scored all six
 clients, including the held-out one, and thresholds were calibrated as above. The held-out client is unseen
@@ -923,7 +923,7 @@ strong shift.
   \centering
   \includegraphics{Fig7_conformal}
   \caption{Conformal coverage on LOCO models (LAC, $\alpha=0.1$; 18 models per encoder): mean coverage (marker) and
-  q10 over 100 calibration draws (tick) per rule and client; dashed line: target 0.90. EB-ShrinkFCP improved the
+  q10 over 1,000 calibration draws (tick) per rule and client; dashed line: target 0.90. EB-ShrinkFCP improved the
   worst-client q10 over client-wise thresholds in 18 of 18 models for model~A and 11 of 18 for model~B
   (developmental).}
   \label{fig:conformal}
