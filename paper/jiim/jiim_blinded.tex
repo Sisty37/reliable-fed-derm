@@ -18,8 +18,8 @@
 \usepackage{algorithmicx}%
 \usepackage{algpseudocode}%
 \usepackage[section]{placeins}% keep floats in their own section
-% figures may sit in a figures/ (or figure/) folder on Overleaf or next to this file at submission
-\graphicspath{{figures/}{figure/}{Figures/}{./}}
+% the figures sit next to this file (the journal does not accept subfolders)
+\graphicspath{{./}{figures/}}
 
 \raggedbottom
 
@@ -121,7 +121,7 @@ successful ones. Our contributions are as follows:
 % ============================================================== 2. Related work
 \begin{figure}[!tb]
   \centering
-  \includegraphics[width=\textwidth]{Fig1_design_leakage}
+  \includegraphics{Fig1_design_leakage}
   \caption{Lesion-level leakage in Fed-ISIC2019. (a) Three images of one client-0 melanoma (lesion
   BCN\_0000057): the official split puts two in training and one in test; a lesion-grouped split keeps them
   together. (b) Leaked and new image-level test images per client; percentages are leakage rates (mean of
@@ -167,12 +167,16 @@ Same-lesion leakage has recently been quantified for centralized training. On IS
 an internal macro-F1 that was 0.197 higher under image-level than under lesion-level splitting, whereas the two
 types of model differed by only 0.018 on a common lesion-disjoint test set \cite{kesimal2026leakage}. On HAM10000,
 Khan et al.\ measured 9.5 macro-F1 points more with an image-level split, and on PAD-UFES-20 a lesion-level split
-still scored 9.6 points higher than a patient-level split for one of their models \cite{khan2026boundaries}. Correcting
-the split of a HAM10000 pipeline cost about 11 accuracy points in another audit \cite{jamaludin2026integrity}. Similar audits have appeared for brain MRI,
+still scored 9.6 points higher than a patient-level split for one of their models \cite{khan2026boundaries}. In another
+audit of a HAM10000 pipeline, accuracy was 94.6\% with the original leaky split and 78.4\% with a lesion-level split; in
+its five-seed comparison of the same configuration under both protocols, the drop was about 11 points
+\cite{jamaludin2026integrity}. Similar audits have appeared for brain MRI,
 kidney CT and breast ultrasound \cite{uddin2026brain,ucar2026kidney,gundogdu2026ultrasound}. For Fed-ISIC2019 itself, a
 preprint on decentralized learning removed 6,102 training images whose lesion was also in the test set, without
 measuring the effect \cite{ma2026refer}, and a public code project released in December 2026 reports the same
-overall overlap as we do, counts per client and a lower accuracy on a lesion-disjoint split \cite{chauhan2026fedderm}.
+overall overlap as we do, counts per client, 65.4\% balanced accuracy on seen against 57.2\% on new lesions within the
+published split, and a lower accuracy on a lesion-disjoint split (50.9\% against 64.1\%) \cite{chauhan2026fedderm}. It has
+not been peer reviewed and does not include a randomized exposure experiment.
 
 We therefore do not claim to be the first to show this inflation. We ask how it is distributed across the
 clients of a federated benchmark, what sibling exposure does under randomization, whether leakage reorders federated
@@ -269,7 +273,7 @@ E13 & Is the conformal lesion bootstrap valid? & 0 & Methodological \\
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{Fig2_framework}
+  \includegraphics{Fig2_framework}
   \caption{Study framework: six Fed-ISIC2019 clients, image-level and lesion-grouped splits, federated
   training with three encoders and up to eight methods, and four evaluation questions. Images: ISIC 2019
   (CC-BY-NC 4.0).}
@@ -597,7 +601,9 @@ The FedAvg value is 4.2 points below the FENDA-FL baseline of 0.657 \cite{tavako
 pre-specified margin, and above FLamby's own FedAvg results (mean 0.534; 0.585 without one failed seed) \cite{flamby2022}.
 
 Table~\ref{tab:scorecard} lists the pre-specified tests that have a valid analysis. The primary test of leakage
-inflation, the sibling-exposure test, the seed-robustness test and the smartphone-transfer rule were met. The
+inflation, the sibling-exposure test and the seed-robustness test were met. Two rules define failure, so meeting them is
+an unfavourable result: transferred thresholds failed on smartphone images for both encoders, and
+without target labels they failed at one (model~A) and at all three (model~B) external dermoscopy datasets. The
 personalization test was met for model~A and not for model~B, and the external test of EB-ShrinkFCP was not met for
 either encoder. Two earlier conformal tests relied on an invalid bootstrap: RQ4 was not met, and 5b was met for model~A
 only (Online Resource~1).
@@ -608,10 +614,11 @@ only (Online Resource~1).
 \centering
 \caption{Pre-specified tests with a valid analysis. Effects are in balanced-accuracy points (coverage points for
 H10), with 95\% lesion-bootstrap intervals (patients for PAD-UFES-20). H12 lists coverage at Derm7pt, HIBA and MILK10k.
-The two conformal tests whose bootstrap was invalid (RQ4, not met; 5b, met for model~A only) are reported in Online Resource~1.}
+The two conformal tests whose bootstrap was invalid (RQ4, not met; 5b, met for model~A only) are reported in Online Resource~1. For the smartphone and label-free rows,
+the rule defines failure, so ``failure confirmed'' is an unfavourable result.}
 \label{tab:scorecard}
 \footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.2cm}ccl@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.7cm}cc>{\raggedright\arraybackslash}p{1.75cm}@{}}
 \toprule
 Test & Hypothesis or criterion & Model & Estimate or summary & Result \\
 \midrule
@@ -619,14 +626,14 @@ Pipeline reproduction (Gate 1) & FedAvg BA on the official split within 0.05 of 
 Leakage inflation, primary (Gate 2) & FedAvg inflation $\ge 2$, CI $>0$ & A & +8.1 [+4.7, +11.2] & \textbf{met} \\
 Personalization and inflation (H3b) & Local and personalized minus FedAvg $>0$ & A & +3.2 [+2.0, +4.6] & \textbf{met} \\
  &  & B & +0.9 [$-$0.2, +2.1] & not met \\
-Smartphone transfer (PAD) & Transferred coverage below 0.90, CI excl.\ 0.90 & A & 0.596 [0.576, 0.614] & \textbf{met} \\
- &  & B & 0.669 [0.650, 0.687] & \textbf{met} \\
+Smartphone transfer (PAD) & Transferred coverage below 0.90, CI excl.\ 0.90 & A & 0.596 [0.576, 0.614] & failure confirmed \\
+ &  & B & 0.669 [0.650, 0.687] & failure confirmed \\
 Sibling exposure (E8) & FedAvg effect $\ge 2$, CI $>0$ & A & +9.1 [+5.5, +12.3] & \textbf{met} \\
 Seed robustness (E11) & FedAvg inflation $\ge 2$ in all nine seed pairs & A & min +2.2 & \textbf{met} \\
 External test of EB-ShrinkFCP (H10) & q10 gain $>0$ in each dataset, mean $\ge 2$, guards & A & mean $-$2.3 & not met \\
  &  & B & mean +0.6 & not met \\
-Label-free external transfer (H12) & Source-pooled threshold fails if coverage $<0.85$ & A & 0.941, 0.868, 0.832 & 1/3 fail \\
- &  & B & 0.846, 0.834, 0.843 & 3/3 fail \\
+Label-free external transfer (H12) & Source-pooled threshold fails if coverage $<0.85$ & A & 0.941, 0.868, 0.832 & failure in 1/3 \\
+ &  & B & 0.846, 0.834, 0.843 & failure in 3/3 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -660,7 +667,7 @@ and class, compared with 1--4 points for lesions with one training image.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.8\textwidth]{Fig3_leakage_inflation}
+  \includegraphics{Fig3_leakage_inflation}
   \caption{Apparent leakage inflation (Eq.~\ref{eq:inflation}). Circles and squares: mean over three seeds with 95\%
   lesion-bootstrap interval, splits fixed; filled circles are FedAvg with 9 rounds (model~A is the primary analysis). Diamonds: FedAvg over all five splits with 95\% t-interval (post
   hoc; models A and B).}
@@ -740,10 +747,10 @@ depends largely on its architecture. With these heads added, agreement for model
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{Fig4_rankings}
+  \includegraphics{Fig4_rankings}
   \caption{Method rankings on image-level (left) and lesion-grouped (right) test sets by mean BA over five
   seeds (top = best). Coloured lines mark the methods discussed in the text. Below each panel: Kendall's $\tau_b$
-  (95\% CI) and single-seed agreement versus the seed-to-seed noise floor.}
+  (95\% CI), single-seed agreement and the seed-to-seed noise floor.}
   \label{fig:rankings}
 \end{figure}
 
@@ -843,9 +850,9 @@ without the siblings in training, the standardized 1-nearest-neighbour inflation
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{Fig5_mechanism}
+  \includegraphics{Fig5_mechanism}
   \caption{Exploratory associations. (a) Per-client inflation versus leakage rate (model~A; weighted
-  least-squares lines; marker area: new-lesion images). (b) Inflation in clients 0, 2 and 3 by method.
+  least-squares lines; marker area: new-lesion images; numbers at the top mark the clients). (b) Inflation in clients 0, 2 and 3 by method.
   (c) Inflation of frozen-encoder linear heads and a 1-nearest-neighbour classifier (mean $\pm$ SD over seeds).}
   \label{fig:mechanism}
 \end{figure}
@@ -875,7 +882,7 @@ image-level test sets differed by at most 1.5 points, with overall coverage 0.90
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{Fig6_calibration}
+  \includegraphics{Fig6_calibration}
   \caption{Calibration. (a, b) Per-client ECE after temperature scaling on lesion-grouped test sets (mean of
   five seeds; clients 4 and 5 imprecise). (c) ECE ($\times100$) before (open) and after temperature scaling on
   image-level (orange) and lesion-grouped (blue) test sets.}
@@ -908,7 +915,7 @@ strong shift.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{Fig7_conformal}
+  \includegraphics{Fig7_conformal}
   \caption{Conformal coverage on LOCO models (LAC, $\alpha=0.1$; 18 models per encoder): mean coverage (marker) and
   q10 over 100 calibration draws (tick) per rule and client; dashed line: target 0.90. EB-ShrinkFCP improved the
   worst-client q10 over client-wise thresholds in 18 of 18 models for model~A and 11 of 18 for model~B
@@ -949,14 +956,14 @@ On PAD-UFES-20, BA fell from 0.471 on the Fed-ISIC2019 test set (same six-class 
 0.333--0.380) for model~A and from 0.522 to 0.342 (0.320--0.366) for model~B, and ECE rose from 0.058 to 0.190
 and from 0.034 to 0.212. Actinic keratosis, the second most frequent class, was rarely recognized (recall 0.08
 and 0.19). Transferred thresholds covered 0.596 (0.576--0.614) and 0.669 (0.650--0.687) of cases instead of 0.90,
-which met the pre-specified failure rule. Recalibrating on half of the patients restored marginal coverage to 0.900 (q10 0.880
+which confirmed failure under the pre-specified rule. Recalibrating on half of the patients restored marginal coverage to 0.900 (q10 0.880
 and 0.884), but sets then contained on average 4.9 (model~A) and 4.3 (model~B) of six classes, and coverage of
 actinic keratosis and squamous cell carcinoma remained at 0.80--0.84. This shift combines differences in
 modality, population, acquisition, prevalence and label definitions.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{Fig8_domain_shift}
+  \includegraphics{Fig8_domain_shift}
   \caption{Unseen clients and smartphone images. (a) Basal cell carcinoma in a dermoscopy and a smartphone
   image. (b) BA per client when in the federation (open) and held out (arrow head). (c) Coverage at
   $\alpha=0.1$ on Fed-ISIC2019 (in-sample), on PAD-UFES-20 with the transferred threshold (95\% CI) and after
@@ -977,7 +984,8 @@ the local thresholds had a mean coverage of 0.90--0.92 in every dataset.
 \centering
 \caption{External test with 50 labelled lesions (E10; LAC, $\alpha=0.1$, mean of five seeds, 500 calibration draws):
 q10 of coverage by rule, gain of EB-ShrinkFCP over the better of global and local (points), its set-size ratio to that
-rule, and its mean coverage. $^a$Post hoc: calibration and evaluation separated by patient.}
+rule, and its mean coverage. $^a$Post hoc: calibration and evaluation separated by patient. For model~B, the better
+reference rule then changes from local to global, which has smaller sets; this raises the size ratio from 0.98 to 1.30.}
 \label{tab:external}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llcccccc@{}}
@@ -1035,10 +1043,10 @@ patient-grouped draws, the corresponding values were 0.90--0.91.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{Fig9_external_sites}
+  \includegraphics{Fig9_external_sites}
   \caption{Conformal coverage on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$; mean of five
   seeds; HIBA by lesion) by number of labelled lesions: mean coverage (filled marker) and q10 (tick) over 500 draws; open
-  markers: label-free thresholds. Dashed line: target 0.90; dotted line: failure limit 0.85.}
+  markers: label-free thresholds. Dashed line: target 0.90; dotted line: failure limit 0.85; $n$: lesions.}
   \label{fig:external}
 \end{figure}
 % ============================================================== 5. Discussion
@@ -1119,8 +1127,10 @@ hide class-conditional failures \cite{lu2022fair}.
 \subsection{Practical use}
 
 The findings translate into checks at three points. When a dataset is released or a benchmark is built, the group identifier (patient or lesion) should be published, the split should respect it, and the leakage rate of
-any image-level split should be reported per source. The audit tool in our repository computes these rates from a table
-with image, client, fold and group columns; on the official split it reproduces the rates in Table~\ref{tab:dataset}.
+any image-level split should be reported per source. The audit tool in our repository
+(\texttt{scripts/leakage\_audit.py}) computes these rates from a table with image, client, fold and group columns. We
+checked it on the official split of all 23,247 images, where it reproduced the leakage rate of every client in
+Table~\ref{tab:dataset} exactly.
 When a federation is set up, each site should check for repeated patients or lesions before local splits are made,
 fit temperature and conformal thresholds on data grouped like the test data, and report accuracy, calibration
 and coverage per client with their uncertainty. When an external model is considered for a site, its thresholds should
@@ -1230,9 +1240,7 @@ The code for training, analysis, tables and figures, the protocol versions and t
 Removed for double-blind review.
 
 \bmhead{Use of generative AI}
-Claude (Anthropic) was used to assist with analysis code, post hoc analyses, reference checking, and drafting and
-language editing, and Grammarly for grammar checking. The authors reviewed all code, results and text and take full
-responsibility for the content.
+See Section~\ref{sec:impl}.
 
 \begin{thebibliography}{99}
 

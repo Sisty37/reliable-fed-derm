@@ -2,7 +2,8 @@
 \centering
 \caption{Pre-specified tests with a valid analysis. Effects are in balanced-accuracy points (coverage points for
 H10), with 95\% lesion-bootstrap intervals (patients for PAD-UFES-20). H12 lists coverage at Derm7pt, HIBA and MILK10k.
-The two conformal tests whose bootstrap was invalid (RQ4, not met; 5b, met for model~A only) are reported in Online Resource~1.}
+The two conformal tests whose bootstrap was invalid (RQ4, not met; 5b, met for model~A only) are reported in Online Resource~1. For the smartphone and label-free rows,
+the rule defines failure, so ``failure confirmed'' is an unfavourable result.}
 \label{tab:scorecard}
 \begin{tabular}{@{}llccl@{}}
 \toprule
@@ -12,14 +13,14 @@ Pipeline reproduction (Gate 1) & FedAvg BA on the official split within 0.05 of 
 Leakage inflation, primary (Gate 2) & FedAvg inflation $\ge 2$, CI $>0$ & A & +8.1 [+4.7, +11.2] & \textbf{met} \\
 Personalization and inflation (H3b) & Local and personalized minus FedAvg $>0$ & A & +3.2 [+2.0, +4.6] & \textbf{met} \\
  &  & B & +0.9 [$-$0.2, +2.1] & not met \\
-Smartphone transfer (PAD) & Transferred coverage below 0.90, CI excl.\ 0.90 & A & 0.596 [0.576, 0.614] & \textbf{met} \\
- &  & B & 0.669 [0.650, 0.687] & \textbf{met} \\
+Smartphone transfer (PAD) & Transferred coverage below 0.90, CI excl.\ 0.90 & A & 0.596 [0.576, 0.614] & failure confirmed \\
+ &  & B & 0.669 [0.650, 0.687] & failure confirmed \\
 Sibling exposure (E8) & FedAvg effect $\ge 2$, CI $>0$ & A & +9.1 [+5.5, +12.3] & \textbf{met} \\
 Seed robustness (E11) & FedAvg inflation $\ge 2$ in all nine seed pairs & A & min +2.2 & \textbf{met} \\
 External test of EB-ShrinkFCP (H10) & q10 gain $>0$ in each dataset, mean $\ge 2$, guards & A & mean $-$2.3 & not met \\
  &  & B & mean +0.6 & not met \\
-Label-free external transfer (H12) & Source-pooled threshold fails if coverage $<0.85$ & A & 0.941, 0.868, 0.832 & 1/3 fail \\
- &  & B & 0.846, 0.834, 0.843 & 3/3 fail \\
+Label-free external transfer (H12) & Source-pooled threshold fails if coverage $<0.85$ & A & 0.941, 0.868, 0.832 & failure in 1/3 \\
+ &  & B & 0.846, 0.834, 0.843 & failure in 3/3 \\
 \bottomrule
 \end{tabular}
 \end{table*}

@@ -157,7 +157,7 @@ def table2():
             if t is not None:
                 cov, ci = t
                 rows.append(("Smartphone transfer (PAD)" if mdl == "A" else "", "Transferred coverage below 0.90, CI excl.\\ 0.90" if mdl == "A" else "",
-                             mdl, f"{cov:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]", r"\textbf{met}" if ci[1] < 0.90 else "not met"))
+                             mdl, f"{cov:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]", "failure confirmed" if ci[1] < 0.90 else "no failure"))
     e8 = load("E8_sibling_exposure.json") if os.path.exists(os.path.join(R, "E8_sibling_exposure.json")) else None
     if e8 is not None and "primary" in e8:
         p8 = e8["primary"]
@@ -177,13 +177,14 @@ def table2():
             fails = sum(v["fails"] for v in h.values())
             covs = ", ".join(f"{h[s]['mean_cov']:.3f}" for s in ("derm7pt", "hiba", "milk10k"))
             rows.append(("Label-free external transfer (H12)" if mdl == "A" else "", "Source-pooled threshold fails if coverage $<0.85$"
-                         if mdl == "A" else "", mdl, covs, f"{fails}/3 fail"))
+                         if mdl == "A" else "", mdl, covs, f"failure in {fails}/3"))
     lines = [f"{a} & {b} & {m} & {v} & {r} \\\\" for a, b, m, v, r in rows]
     body = r"""\begin{table*}[!t]
 \centering
 \caption{Pre-specified tests with a valid analysis. Effects are in balanced-accuracy points (coverage points for
 H10), with 95\% lesion-bootstrap intervals (patients for PAD-UFES-20). H12 lists coverage at Derm7pt, HIBA and MILK10k.
-The two conformal tests whose bootstrap was invalid (RQ4, not met; 5b, met for model~A only) are reported in Online Resource~1.}
+The two conformal tests whose bootstrap was invalid (RQ4, not met; 5b, met for model~A only) are reported in Online Resource~1. For the smartphone and label-free rows,
+the rule defines failure, so ``failure confirmed'' is an unfavourable result.}
 \label{tab:scorecard}
 \begin{tabular}{@{}llccl@{}}
 \toprule
@@ -339,7 +340,8 @@ Model & Dataset (lesions) & Source-pooled & EB prior mean & Label-shift weighted
 \centering
 \caption{External test with 50 labelled lesions (E10; LAC, $\alpha=0.1$, mean of five seeds, 500 calibration draws):
 q10 of coverage by rule, gain of EB-ShrinkFCP over the better of global and local (points), its set-size ratio to that
-rule, and its mean coverage. $^a$Post hoc: calibration and evaluation separated by patient.}
+rule, and its mean coverage. $^a$Post hoc: calibration and evaluation separated by patient. For model~B, the better
+reference rule then changes from local to global, which has smaller sets; this raises the size ratio from 0.98 to 1.30.}
 \label{tab:external}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llcccccc@{}}

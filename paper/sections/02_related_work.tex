@@ -37,12 +37,16 @@ Same-lesion leakage has recently been quantified for centralized training. On IS
 an internal macro-F1 that was 0.197 higher under image-level than under lesion-level splitting, whereas the two
 types of model differed by only 0.018 on a common lesion-disjoint test set \cite{kesimal2026leakage}. On HAM10000,
 Khan et al.\ measured 9.5 macro-F1 points more with an image-level split, and on PAD-UFES-20 a lesion-level split
-still scored 9.6 points higher than a patient-level split for one of their models \cite{khan2026boundaries}. Correcting
-the split of a HAM10000 pipeline cost about 11 accuracy points in another audit \cite{jamaludin2026integrity}. Similar audits have appeared for brain MRI,
+still scored 9.6 points higher than a patient-level split for one of their models \cite{khan2026boundaries}. In another
+audit of a HAM10000 pipeline, accuracy was 94.6\% with the original leaky split and 78.4\% with a lesion-level split; in
+its five-seed comparison of the same configuration under both protocols, the drop was about 11 points
+\cite{jamaludin2026integrity}. Similar audits have appeared for brain MRI,
 kidney CT and breast ultrasound \cite{uddin2026brain,ucar2026kidney,gundogdu2026ultrasound}. For Fed-ISIC2019 itself, a
 preprint on decentralized learning removed 6,102 training images whose lesion was also in the test set, without
 measuring the effect \cite{ma2026refer}, and a public code project released in December 2026 reports the same
-overall overlap as we do, counts per client and a lower accuracy on a lesion-disjoint split \cite{chauhan2026fedderm}.
+overall overlap as we do, counts per client, 65.4\% balanced accuracy on seen against 57.2\% on new lesions within the
+published split, and a lower accuracy on a lesion-disjoint split (50.9\% against 64.1\%) \cite{chauhan2026fedderm}. It has
+not been peer reviewed and does not include a randomized exposure experiment.
 
 We therefore do not claim to be the first to show this inflation. We ask how it is distributed across the
 clients of a federated benchmark, what sibling exposure does under randomization, whether leakage reorders federated

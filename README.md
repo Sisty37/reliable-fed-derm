@@ -26,7 +26,7 @@ a lesion-grouped split keeps them together. (b) Share of each client's test imag
 | 4 | Leakage can reorder methods | Ranking agreement image-level vs lesion-grouped: Kendall's τb 0.79 (fine-tuned EfficientNet-B0) but **0.05** (frozen PanDerm) |
 | 5 | One shared conformal threshold under-covers some clients | Lowest client mean coverage 0.72–0.83 at a 0.90 target |
 | 6 | A per-client empirical-Bayes rule (EB-ShrinkFCP) helped on the benchmark but **not** on new data | External test: gain −2.3 and +0.6 points (pre-specified criterion not met) |
-| 7 | Thresholds without target labels are unreliable | Coverage 0.58–0.68 at one held-out client; 25 labelled lesions per external dataset restored mean coverage to at least 0.90 |
+| 7 | Thresholds without target labels are unreliable | Coverage 0.58–0.68 at one held-out client; 25 labelled lesions per external dataset brought mean coverage to 0.92–0.93 (0.90–0.91 at HIBA when lesions are drawn by patient) |
 
 <table>
 <tr>
@@ -62,6 +62,7 @@ version-controlled protocol before the corresponding runs, and failed tests are 
 
 ```
 reliable-fed-derm/
+├── LICENSE                MIT License (code only)
 ├── PROTOCOL.md            protocol v0.1–v0.13 with the full amendment log
 ├── fedderm/               library: data loading, models, federated training, conformal methods
 ├── scripts/               every experiment, analysis, table, figure and check (see tables below)
@@ -120,6 +121,9 @@ MILK10k CC-BY-NC, PAD-UFES-20 and HIBA CC-BY, Derm7pt CC-BY-NC-SA), and frozen-e
 PanDerm-derived heads are not shared because of the PanDerm licence. `python scripts\record_environment.py`
 writes the Python and GPU versions and the SHA-256 checksums of the checkpoints and metadata files to
 `results\Environment.json`.
+
+The code in this repository is released under the MIT License (`LICENSE`). The licence covers the code only, not the
+datasets, the encoder checkpoints or the dermoscopy images shown in the figures.
 
 ## Full reproduction (GPU)
 

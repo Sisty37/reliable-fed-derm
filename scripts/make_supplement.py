@@ -178,7 +178,9 @@ def s6():
            "scores with weights $\\hat\\pi_c(y)/\\hat\\pi(y)$ from calibration class counts (classes absent from the pooled "
            "calibration set get weight 0), a test-point weight bounded by $\\max_y \\hat\\pi_c(y)/\\hat\\pi(y)$, and the quantile "
            "read at the upper edge of 1,000-bin histograms; it adapts weighted split conformal prediction under label shift "
-           "and is not an exact implementation of a published federated method.\n"]
+           "and is not an exact implementation of a published federated method. Values for the same rule differ slightly "
+           "between S5, S14, S18 and the main paper (for example, client-wise q10 of 0.804--0.808 for model A on the LOCO models) because each "
+           "analysis uses its own random draws.\n"]
     if d is None:
         return out[0] + "Pending.\n"
     rows = []
@@ -347,7 +349,7 @@ def s13():
            "Studies found in a targeted search (7 November 2026; not a systematic review). None of the seven reported a lesion-grouped split; all "
            "evaluated on the FLamby test set or stated that they followed FLamby's settings. Differences between "
            "the compared methods in these studies are often a few balanced-accuracy points, comparable to the "
-           "apparent leakage effect measured here. A later check (30 December 2026) found two sources that do group by lesion: a preprint (arXiv:2610.26800) that removed 6,102 training images sharing a lesion with the FLamby test set, and a public code project (FedDerm, GitHub, December 2026) that reports balanced accuracies of 0.641 on the published split and 0.509 on a lesion-disjoint split with its own model.\n",
+           "apparent leakage effect measured here. A later check (30 December 2026) found two sources that do group by lesion: a preprint (arXiv:2610.26800) that removed 6,102 training images sharing a lesion with the FLamby test set, and a public code project (FedDerm, GitHub, December 2026) that reports balanced accuracies of 0.641 on the published split (0.654 on seen and 0.572 on new lesions) and 0.509 on a lesion-disjoint split with its own model.\n",
            table("Fed-ISIC2019 evaluations (BA, balanced accuracy, as reported by each study).", "tab:s13",
                  "p{4.2cm}p{5.0cm}p{6.3cm}", "Study & Split as described & Reported results",
                  [f"{a} & {b} & {c}" for a, b, c in rows], size="\\scriptsize", wide=True),

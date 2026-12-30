@@ -76,8 +76,10 @@ hide class-conditional failures \cite{lu2022fair}.
 \subsection{Practical use}
 
 The findings translate into checks at three points. When a dataset is released or a benchmark is built, the group identifier (patient or lesion) should be published, the split should respect it, and the leakage rate of
-any image-level split should be reported per source. The audit tool in our repository computes these rates from a table
-with image, client, fold and group columns; on the official split it reproduces the rates in Table~\ref{tab:dataset}.
+any image-level split should be reported per source. The audit tool in our repository
+(\texttt{scripts/leakage\_audit.py}) computes these rates from a table with image, client, fold and group columns. We
+checked it on the official split of all 23,247 images, where it reproduced the leakage rate of every client in
+Table~\ref{tab:dataset} exactly.
 When a federation is set up, each site should check for repeated patients or lesions before local splits are made,
 fit temperature and conformal thresholds on data grouped like the test data, and report accuracy, calibration
 and coverage per client with their uncertainty. When an external model is considered for a site, its thresholds should

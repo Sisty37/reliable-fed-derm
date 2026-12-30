@@ -62,7 +62,7 @@ blind_head = ("\\title{Online Resource 1\\\\[4pt]\\large " + TITLE + "}\n"
 
 for name, head, url in (("ESM1_full.tex", full_head, REPO), ("ESM1_blinded.tex", blind_head, ANON)):
     doc = src.replace(old_title, head).replace(REPO, url)
-    doc = doc.replace("\\graphicspath{{../figures/}{figures/}}", "\\graphicspath{{figures/}{figure/}{Figures/}{./}{../figures/}}")
+    doc = doc.replace("\\graphicspath{{../figures/}{figures/}}", "\\graphicspath{{./}{figures/}}")
     if "blinded" in name:
         for s in ("Sisty", "Emon", "Niloy", "Bhowmik", "Miah", "aiub", "American International"):
             assert s not in doc, s

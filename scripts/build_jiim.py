@@ -44,7 +44,7 @@ for lab, fix in (("tab:scorecard", "\\footnotesize\\setlength{\\tabcolsep}{3pt}\
     j = body.index("\\begin{tabular}", i)
     body = body[:j] + fix + body[j:]
 i = body.index("\\label{tab:scorecard}")
-body = body[:i] + body[i:].replace("\\begin{tabular}{@{}llccl@{}}", "\\begin{tabular}{@{}>{\\raggedright\\arraybackslash}p{3.6cm}>{\\raggedright\\arraybackslash}p{4.2cm}ccl@{}}", 1)
+body = body[:i] + body[i:].replace("\\begin{tabular}{@{}llccl@{}}", "\\begin{tabular}{@{}>{\\raggedright\\arraybackslash}p{3.1cm}>{\\raggedright\\arraybackslash}p{3.7cm}cc>{\\raggedright\\arraybackslash}p{1.75cm}@{}}", 1)
 # Table 2: placed at the end of Section 3.1 so that it follows the "3 Results" heading
 k = body.index("\\label{tab:scorecard}")
 i = body.rindex("\\begin{table}[!t]", 0, k)
@@ -119,7 +119,7 @@ def declarations(blind):
         contrib,
         "",
         "\\bmhead{Use of generative AI}",
-        bmsec("Use of generative AI").split("\n\n")[0],
+        "See Section~\\ref{sec:impl}.",
         "",
     ]
     return "\n".join(out)
@@ -173,8 +173,8 @@ PRE = r"""%% Journal of Imaging Informatics in Medicine (Springer Nature), Sprin
 \usepackage{algorithmicx}%
 \usepackage{algpseudocode}%
 \usepackage[section]{placeins}% keep floats in their own section
-% figures may sit in a figures/ (or figure/) folder on Overleaf or next to this file at submission
-\graphicspath{{figures/}{figure/}{Figures/}{./}}
+% the figures sit next to this file (the journal does not accept subfolders)
+\graphicspath{{./}{figures/}}
 
 \raggedbottom
 
