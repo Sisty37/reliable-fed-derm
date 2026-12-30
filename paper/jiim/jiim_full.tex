@@ -127,7 +127,7 @@ successful ones. Our contributions are as follows:
 % ============================================================== 2. Related work
 \begin{figure}[!b]
   \centering
-  \includegraphics{Fig1_design_leakage}
+  \includegraphics[width=\textwidth]{Fig1_design_leakage}
   \caption{Lesion-level leakage in Fed-ISIC2019. (a) Three images of one client-0 melanoma (lesion
   BCN\_0000057): the official split puts two in training and one in test; a lesion-grouped split keeps them
   together. (b) Leaked and new image-level test images per client; percentages are leakage rates (mean of
@@ -279,7 +279,7 @@ E13 & Is the conformal lesion bootstrap valid? & 0 & Methodological \\
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics{Fig2_framework}
+  \includegraphics[width=\textwidth]{Fig2_framework}
   \caption{Study framework: six Fed-ISIC2019 clients, image-level and lesion-grouped splits, federated
   training with three encoders and up to eight methods, and four evaluation questions. Images: ISIC 2019
   (CC-BY-NC 4.0).}
@@ -673,7 +673,7 @@ and class, compared with 1--4 points for lesions with one training image.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics{Fig3_leakage_inflation}
+  \includegraphics[width=0.8\textwidth]{Fig3_leakage_inflation}
   \caption{Apparent leakage inflation (Eq.~\ref{eq:inflation}). Circles and squares: mean over three seeds with 95\%
   lesion-bootstrap interval, splits fixed; filled circles are FedAvg with 9 rounds (model~A is the primary analysis). Diamonds: FedAvg over all five splits with 95\% t-interval (post
   hoc; models A and B).}
@@ -753,7 +753,7 @@ depends largely on its architecture. With these heads added, agreement for model
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics{Fig4_rankings}
+  \includegraphics[width=\textwidth]{Fig4_rankings}
   \caption{Method rankings on image-level (left) and lesion-grouped (right) test sets by mean BA over five
   seeds (top = best). Coloured lines mark the methods discussed in the text. Below each panel: Kendall's $\tau_b$
   (95\% CI), single-seed agreement and the seed-to-seed noise floor.}
@@ -856,7 +856,7 @@ without the siblings in training, the standardized 1-nearest-neighbour inflation
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics{Fig5_mechanism}
+  \includegraphics[width=\textwidth]{Fig5_mechanism}
   \caption{Exploratory associations. (a) Per-client inflation versus leakage rate (model~A; weighted
   least-squares lines; marker area: new-lesion images; numbers at the top mark the clients). (b) Inflation in clients 0, 2 and 3 by method.
   (c) Inflation of frozen-encoder linear heads and a 1-nearest-neighbour classifier (mean $\pm$ SD over seeds).}
@@ -888,7 +888,7 @@ image-level test sets differed by at most 1.5 points, with overall coverage 0.90
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics{Fig6_calibration}
+  \includegraphics[width=\textwidth]{Fig6_calibration}
   \caption{Calibration. (a, b) Per-client ECE after temperature scaling on lesion-grouped test sets (mean of
   five seeds; clients 4 and 5 imprecise). (c) ECE ($\times100$) before (open) and after temperature scaling on
   image-level (orange) and lesion-grouped (blue) test sets.}
@@ -921,7 +921,7 @@ strong shift.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics{Fig7_conformal}
+  \includegraphics[width=\textwidth]{Fig7_conformal}
   \caption{Conformal coverage on LOCO models (LAC, $\alpha=0.1$; 18 models per encoder): mean coverage (marker) and
   q10 over 1,000 calibration draws (tick) per rule and client; dashed line: target 0.90. EB-ShrinkFCP improved the
   worst-client q10 over client-wise thresholds in 18 of 18 models for model~A and 11 of 18 for model~B
@@ -969,7 +969,7 @@ modality, population, acquisition, prevalence and label definitions.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics{Fig8_domain_shift}
+  \includegraphics[width=\textwidth]{Fig8_domain_shift}
   \caption{Unseen clients and smartphone images. (a) Basal cell carcinoma in a dermoscopy and a smartphone
   image. (b) BA per client when in the federation (open) and held out (arrow head). (c) Coverage at
   $\alpha=0.1$ on Fed-ISIC2019 (in-sample), on PAD-UFES-20 with the transferred threshold (95\% CI) and after
@@ -1049,10 +1049,10 @@ patient-grouped draws, the corresponding values were 0.90--0.91.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics{Fig9_external_sites}
+  \includegraphics[width=\textwidth]{Fig9_external_sites}
   \caption{Conformal coverage on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$; mean of five
   seeds; HIBA by lesion) by number of labelled lesions: mean coverage (filled marker) and q10 (tick) over 500 draws; open
-  markers: label-free thresholds. Dashed line: target 0.90; dotted line: failure limit 0.85; $n$: lesions.}
+  markers: label-free thresholds. Dashed line: target 0.90; dotted line: failure limit 0.85.}
   \label{fig:external}
 \end{figure}
 % ============================================================== 5. Discussion

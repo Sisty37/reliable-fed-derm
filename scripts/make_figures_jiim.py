@@ -1,7 +1,7 @@
 r"""
 Figures of the Journal of Imaging Informatics in Medicine version: same data as scripts/make_figures.py (unchanged),
-redrawn after the pre-submission reviews at the text width of the journal class (372 pt = 5.147 in), so that they are
-included without scaling and every text is at least 8 pt on the page. Built only from the result files in results/ (no hand-typed numbers).
+redrawn after the pre-submission review with every text at least 8 pt, shorter titles and no result text inside the
+panels. Built only from the result files in results/ (no hand-typed numbers).
 
 Writes figures_jiim/Fig1_*.pdf ... Fig9_*.pdf and FigS1_*.pdf (vector, fonts embedded). The old figures in figures/
 are not touched. Figures 1, 2, 8 and S1 need the images on disk; otherwise placeholders are drawn.
@@ -10,7 +10,6 @@ Usage (from the repo folder, on the PC with the data):  python scripts\make_figu
 """
 import json
 import os
-import re
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -22,9 +21,7 @@ from matplotlib.patches import FancyBboxPatch, Patch
 R = "results"
 OUT = "figures_jiim"
 MIN_PT = 8.0                                   # smallest text in the figures
-DOUBLE = 5.10                                  # figure width in inches
-TEXTWIDTH = 372 / 72.27                        # \\textwidth of sn-jnl; no figure may be wider (it would be scaled)
-SUPP = 7.16                                    # Fig. S1: the supplement has a wider text block
+SINGLE, DOUBLE = 3.5, 7.16
 
 # ---------------------------------------------------------------- style
 INK, INK2, MUTED, GRID, AXIS = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
@@ -57,19 +54,14 @@ def load(name):
         return json.load(f)
 
 
-def save(fig, name, max_width=TEXTWIDTH):
-    """Vector PDF; refuses any text under MIN_PT and any page wider than the text block."""
+def save(fig, name):
+    """Vector PDF; refuses any text under MIN_PT."""
     from matplotlib.text import Text
     os.makedirs(OUT, exist_ok=True)
     small = sorted({round(t.get_fontsize(), 1) for t in fig.findobj(Text) if t.get_text().strip() and t.get_visible()
                     and t.get_fontsize() < MIN_PT - 1e-6})
     assert not small, f"{name}: text under {MIN_PT} pt: {small}"
-    path = os.path.join(OUT, f"{name}.pdf")
-    fig.savefig(path)
-    with open(path, "rb") as f:
-        box = re.search(rb"/MediaBox \[ ?([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)", f.read())
-    width = (float(box.group(3)) - float(box.group(1))) / 72
-    assert width <= max_width + 1e-3, f"{name}: {width:.2f} in is wider than the text block ({max_width:.2f} in)"
+    fig.savefig(os.path.join(OUT, f"{name}.pdf"))
     plt.close(fig)
     print(f"saved {OUT}/{name}.pdf")
 
@@ -177,77 +169,75 @@ def fig1():
     sib, others, _ = schematic_images()
     S = [lesion_img(n) for n in sib]
     O = [lesion_img(n) for o in others for n in o]
-    Hin = 4.45                                              # (a) on top, (b) below; 1 unit = 1% of the width
+    Hin = 2.75
     fig, ax = canvas(DOUBLE, Hin)
-    T = 100 * Hin / DOUBLE
-    ax.text(0.2, T - 0.4, "(a) One lesion, three images: image-level vs lesion-grouped split", fontsize=9,
-            weight="bold", va="top")
-
-    def badge(x, y, t, col=INK):
-        ax.text(x, y, t, fontsize=8, color="white", weight="bold", ha="center", va="center", zorder=7,
-                bbox=dict(boxstyle="circle,pad=0.15", fc=col, ec="none"))
+    fig.text(0.004, 0.99, "(a) One lesion, three images: image-level vs lesion-grouped splitting", fontsize=9,
+             weight="bold", va="top")
 
     # source lesion: three images of the same melanoma
-    top = T - 5.0
-    hgt = 45.0
-    rbox(ax, 0.4, top - hgt, 17.0, hgt, fc="#f6f6f4", ec="none")
-    ax.text(8.9, top - 1.2, "Lesion L", ha="center", fontsize=8, weight="bold", va="top")
-    ax.text(8.9, top - 4.2, "3 images of\none melanoma", ha="center", fontsize=8, color=INK2, va="top", linespacing=1.05)
+    rbox(ax, 0.4, 1.0, 12.0, 32.0, fc="#f6f6f4", ec="none")
+    ax.text(6.4, 31.4, "Lesion L", ha="center", fontsize=8, weight="bold", va="top")
+    ax.text(6.4, 29.2, "3 images of one\nmelanoma", ha="center", fontsize=8, color=INK2, va="top", linespacing=1.05)
     for k in range(3):
-        y = top - 21.4 - k * 11.2
-        thumb(ax, S[k], 3.8, y, 10.2)
-        badge(5.5, y + 8.5, f"{k + 1}")
+        y = 16.6 - k * 7.6
+        thumb(ax, S[k], 2.8, y, 6.8)
+        ax.text(3.9, y + 5.7, f"{k + 1}", fontsize=8, color="white", weight="bold", ha="center", va="center", zorder=7,
+                bbox=dict(boxstyle="circle,pad=0.18", fc=INK, ec="none"))
 
     def lane(y0, col, title, sub):
-        ax.add_patch(plt.Rectangle((19.4, y0), 0.6, 21.8, fc=col, ec="none"))
-        ax.text(21.2, y0 + 21.8, title, fontsize=8, weight="bold", color=col, va="top")
-        ax.text(21.2, y0 + 18.8, sub, fontsize=8, color=INK2, va="top")
-        rbox(ax, 21.2, y0, 33.6, 15.0, fc="#f6f6f4", ec=AXIS)
-        rbox(ax, 57.4, y0, 42.0, 15.0, fc="white", ec=col, lw=0.9)
-        ax.text(22.4, y0 + 14.2, "train", fontsize=8, color=INK2, va="top")
-        ax.text(58.6, y0 + 14.2, "test", fontsize=8, color=col, va="top", weight="bold")
+        ax.add_patch(plt.Rectangle((14.3, y0), 0.45, 15.6, fc=col, ec="none"))
+        ax.text(15.6, y0 + 15.5, title, fontsize=8, weight="bold", color=col, va="top")
+        ax.text(15.6, y0 + 13.3, sub, fontsize=8, color=INK2, va="top")
+        rbox(ax, 15.6, y0, 22.4, 10.6, fc="#f6f6f4", ec=AXIS)
+        rbox(ax, 40.0, y0, 23.4, 10.6, fc="white", ec=col, lw=0.9)
+        ax.text(16.4, y0 + 10.0, "train", fontsize=8, color=INK2, va="top")
+        ax.text(40.8, y0 + 10.0, "test", fontsize=8, color=col, va="top", weight="bold")
 
     # lane 1: image-level split
-    y1 = top - 21.8
+    y1 = 17.4
     lane(y1, IMAGE, "Image-level split", "images are assigned independently")
-    for k, x in enumerate((31.0, 42.6)):
-        thumb(ax, S[k], x, y1 + 1.2, 9.6)
-        badge(x + 1.7, y1 + 9.1, f"{k + 1}")
-    thumb(ax, S[2], 65.6, y1 + 1.2, 9.6, ec=IMAGE, lw=1.4)
-    badge(67.3, y1 + 9.1, "3", IMAGE)
-    ax.annotate("", xy=(52.6, y1 + 5.0), xytext=(65.2, y1 + 5.0),
+    def badge(x, y, t, col=INK):
+        ax.text(x, y, t, fontsize=8, color="white", weight="bold", ha="center", va="center", zorder=7,
+                bbox=dict(boxstyle="circle,pad=0.18", fc=col, ec="none"))
+
+    for k, x in enumerate((22.4, 30.0)):
+        thumb(ax, S[k], x, y1 + 1.2, 6.4)
+        badge(x + 1.1, y1 + 6.5, f"{k + 1}")
+    thumb(ax, S[2], 42.4, y1 + 1.2, 6.4, ec=IMAGE, lw=1.4)
+    badge(43.5, y1 + 6.5, "3", IMAGE)
+    ax.annotate("", xy=(36.7, y1 + 3.6), xytext=(42.2, y1 + 3.6),
                 arrowprops=dict(arrowstyle="-|>", color=IMAGE, lw=1.2, mutation_scale=7), zorder=6)
-    ax.text(77.2, y1 + 6.4, "siblings 1, 2\nare in training", fontsize=8, color=IMAGE, va="center", linespacing=1.1)
+    ax.text(50.0, y1 + 5.0, "siblings 1, 2\nare in training", fontsize=8, color=IMAGE, va="center", linespacing=1.1)
 
     # lane 2: lesion-grouped split
-    y2 = top - hgt
+    y2 = 1.0
     lane(y2, LESION, "Lesion-grouped split (this study)", "all images of a lesion stay together")
-    thumb(ax, O[0], 31.0, y2 + 1.2, 9.6)
-    thumb(ax, O[2], 42.6, y2 + 1.2, 9.6)
-    ax.text(53.8, y2 + 14.2, "other lesions", fontsize=8, color=INK2, va="top", ha="right")
+    thumb(ax, O[0], 22.4, y2 + 1.2, 6.4)
+    thumb(ax, O[2], 30.0, y2 + 1.2, 6.4)
+    ax.text(37.4, y2 + 10.0, "other lesions", fontsize=8, color=MUTED, va="top", ha="right")
     for k in range(3):
-        thumb(ax, S[k], 65.6 + k * 11.2, y2 + 1.2, 9.6, ec=LESION, lw=1.1)
-    ax.text(98.4, y2 + 14.2, "lesion L: 1, 2, 3", fontsize=8, color=LESION, va="top", ha="right")
+        thumb(ax, S[k], 42.6 + k * 6.6, y2 + 1.4, 6.0, ec=LESION, lw=1.1)
+    ax.text(62.6, y2 + 10.0, "lesion L: 1, 2, 3", fontsize=8, color=LESION, va="top", ha="right")
 
     # (b) leaked vs new test images per center
     pc = load("E7_analysis.json")["point"]["per_center"]
     leak, new = np.array(pc["leakage_rate"]), np.array(pc["new_lesion_images"])
     leaked = new * leak / (1 - leak)
-    ax.text(0.2, y2 - 4.2, "(b) Leaked share of each client's test set", fontsize=9, weight="bold", va="top")
-    bx = fig.add_axes([0.105, 0.085, 0.885, (y2 - 9.4) / T - 0.085])
+    bx = fig.add_axes([0.715, 0.16, 0.27, 0.72])
     y = np.arange(6)[::-1]
-    bx.barh(y, leaked, color=IMAGE, height=0.66, label="Lesion also in training")
-    bx.barh(y, new, left=leaked, color=LESION, height=0.66, label="New lesion", edgecolor="white", linewidth=0.8)
+    bx.barh(y, leaked, color=IMAGE, height=0.62, label="Lesion also in training")
+    bx.barh(y, new, left=leaked, color=LESION, height=0.62, label="New lesion", edgecolor="white", linewidth=0.8)
     for yi, l, n, r in zip(y, leaked, new, leak):
-        bx.text(l + n + 25, yi, f"{100 * r:.0f}%" if r >= 0.01 else f"{100 * r:.1f}%", va="center", fontsize=8)
+        bx.text(l + n + 40, yi, f"{100 * r:.0f}%" if r >= 0.01 else f"{100 * r:.1f}%", va="center", fontsize=8)
     bx.set_yticks(y)
     bx.set_yticklabels([f"Client {c}" for c in range(6)])
     bx.set_xlabel("Image-level test images (mean of 5 splits)")
-    bx.set_xlim(0, max(leaked + new) * 1.08)
+    bx.set_xlim(0, max(leaked + new) * 1.2)
     xgrid(bx)
     bx.tick_params(axis="y", length=0)
     bx.spines["left"].set_visible(False)
     bx.legend(loc="lower right", handlelength=1.0, borderaxespad=0.1)
+    fig.text(0.635, 0.99, "(b) Leaked share of each client's test set", fontsize=9, weight="bold", va="top")
     save(fig, "Fig1_design_leakage")
 
 
@@ -268,7 +258,7 @@ def fig2():
         if key5:                                              # post hoc: mean over all five split seeds, t-interval
             v5 = load("Presubmission_checks.json")["splits5"][key5]["inflation"]
             rows.append((model, "FedAvg, five splits", 100 * v5["mean"], [100 * c for c in v5["t_ci95"]], "t"))
-    fig, ax = plt.subplots(figsize=(4.45, 3.2))
+    fig, ax = plt.subplots(figsize=(4.6, 3.1))
     ypos, labels, y, prev = [], [], 0, None
     heads = []
     for model, lab, inf, ci, kind in rows:
@@ -321,19 +311,17 @@ def bump(ax, d, metric, title, letter, highlight):
         ax.plot([0, 1], [ri[j], rl[j]], color=col, lw=2.0 if hl else 1.0, zorder=3 if hl else 2, solid_capstyle="round")
         for x, r, v in ((0, ri[j], mi[j]), (1, rl[j], ml[j])):
             ax.plot(x, r, "o", ms=4.6 if hl else 3.6, color=col if hl else MUTED, mec="white", mew=0.8, zorder=4)
-        ax.text(-0.13, ri[j], f"{NAMES[m]}", ha="right", va="center", fontsize=8,
+        ax.text(-0.07, ri[j], f"{NAMES[m]}", ha="right", va="center", fontsize=8,
                 color=INK if hl else INK2, weight="bold" if hl else "normal")
-        ax.text(1.13, rl[j], f"{NAMES[m]}", ha="left", va="center", fontsize=8,
+        ax.text(1.07, rl[j], f"{NAMES[m]}", ha="left", va="center", fontsize=8,
                 color=INK if hl else INK2, weight="bold" if hl else "normal")
     n = len(methods)
     ax.set_ylim(n + 0.6, 0.4)
-    ax.set_xlim(-1.78, 2.78)
+    ax.set_xlim(-0.72, 1.72)
     ax.set_xticks([0, 1])
     ax.set_xticklabels(["Image-\nlevel", "Lesion-\ngrouped"])
     ax.get_xticklabels()[0].set_color(IMAGE)
     ax.get_xticklabels()[1].set_color(LESION)
-    ax.get_xticklabels()[0].set_ha("right")
-    ax.get_xticklabels()[1].set_ha("left")
     for t in ax.get_xticklabels():
         t.set_weight("bold")
     ax.set_yticks([])
@@ -343,16 +331,16 @@ def bump(ax, d, metric, title, letter, highlight):
     p = d["point"][metric]
     ci = d["ci95"][f"{metric}.tau_between"]
     ax.text(0.5, -0.17, f"τ$_b$ {p['tau_between']:+.2f} [{ci[0]:+.2f}, {ci[1]:+.2f}]\n"
-            f"single seed {p['tau_cross_single_seed']:+.2f}\nfloor {p['tau_noise_floor']:+.2f}",
+            f"single seed {p['tau_cross_single_seed']:+.2f} (floor {p['tau_noise_floor']:+.2f})",
             ha="center", va="top", fontsize=8, color=INK2, transform=ax.get_xaxis_transform())
     panel(ax, letter, title, x=0.0)
 
 
 def fig3():
     A, B = load("E7_analysis.json"), load("E7_analysis_panderm.json")
-    fig, axs = plt.subplots(1, 3, figsize=(DOUBLE, 2.9), gridspec_kw={"wspace": 0.03, "left": 0.005, "right": 0.995})
+    fig, axs = plt.subplots(1, 3, figsize=(DOUBLE, 2.75), gridspec_kw={"wspace": 0.22})
     bump(axs[0], A, "pooled", "Model A, pooled BA", "a", ["fedper_r9"])
-    bump(axs[1], A, "mean_of_centers", "Model A, client mean", "b", ["local_e20"])
+    bump(axs[1], A, "mean_of_centers", "Model A, mean of clients", "b", ["local_e20"])
     bump(axs[2], B, "pooled", "Model B, pooled BA", "c", ["fedper_r9", "pooled_e20"])
     save(fig, "Fig4_rankings")
 
@@ -361,12 +349,11 @@ def fig3():
 def fig4():
     A, B = load("E7_analysis.json"), load("E7_analysis_panderm.json")
     nn = load("NN_proximity.json")
-    fig = plt.figure(figsize=(DOUBLE, 4.15))
-    outer = fig.add_gridspec(2, 1, height_ratios=[2.35, 1.0], hspace=0.42, left=0.09, right=0.99, top=0.95, bottom=0.10)
-    top = outer[0].subgridspec(1, 2, width_ratios=[1.15, 1.0], wspace=0.42)
+    fig = plt.figure(figsize=(DOUBLE, 2.55))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.15, 1.1, 0.95], wspace=0.55)
 
     # (a) dose-response, model A
-    ax = fig.add_subplot(top[0])
+    ax = fig.add_subplot(gs[0])
     pc = A["point"]["per_center"]
     lk = 100 * np.array(pc["leakage_rate"])
     w = np.array(pc["new_lesion_images"])
@@ -384,26 +371,26 @@ def fig4():
         ci = A["ci95"][f"slope.{m}"]
         ends.append([b[0] + b[1] * 90, NAMES[m]])
     for c in range(6):                            # client number at the top of the panel, above its column of markers
-        dx = {1: -1.5, 4: 4.0}.get(c, 0.0)        # clients 1 and 4 are 2.5 points apart
+        dx = {1: -2.0, 4: 4.5, 3: -2.5, 5: 2.5}.get(c, 0.0)      # neighbouring clients are close together
         ax.plot([lk[c], lk[c]], [-4, 26.2], color=GRID, lw=0.7, zorder=0)
         ax.text(lk[c] + dx, 26.6, f"{c}", ha="center", va="bottom", fontsize=8, color=INK2)
-    ax.text(133, 26.6, "client", ha="right", va="bottom", fontsize=8, color=INK2)
+    ax.text(138, 26.6, "client", ha="right", va="bottom", fontsize=8, color=INK2)
     ends.sort()                                   # end-of-line labels, spread to at least 1.9 points apart (8 pt text)
     for k in range(1, len(ends)):
         ends[k][0] = max(ends[k][0], ends[k - 1][0] + 1.9)
     for yv, nm in ends:
         ax.text(91, yv, nm, va="center", fontsize=8, color=INK)
     ax.axhline(0, color=AXIS, lw=0.7)
-    ax.set_ylim(-4, 29.5)
-    ax.set_xlim(-6, 135)
+    ax.set_ylim(-4, 30)
+    ax.set_xlim(-6, 140)
     ax.set_xticks([0, 25, 50, 75])
-    ax.set_xlabel("Leakage rate (% of test images)")
+    ax.set_xlabel("Client leakage rate (% of test images)")
     ax.set_ylabel("Per-client inflation (BA points)")
     ygrid(ax)
-    panel(ax, "a", "Inflation by client", x=-0.18)
+    panel(ax, "a", "Inflation by client", x=-0.2)
 
     # (b) H3b inflation by method, models A and B
-    ax = fig.add_subplot(top[1])
+    ax = fig.add_subplot(gs[1])
     order = ["fedavg_r9", "fedprox_r9", "scaffold_r9", "fedbn_r9", "fedavgft_r9", "fedper_r9", "pooled_e20", "local_e20"]
     ia = A["point"]["h3b"]["inflation_by_method_centers_023"]
     ib = B["point"]["h3b"]["inflation_by_method_centers_023"]
@@ -421,32 +408,33 @@ def fig4():
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
     ax.set_xlim(0, 16)
-    ax.set_ylim(-0.6, len(order) + 1.5)
-    ax.set_xlabel("Clients 0, 2, 3 (BA points)")
+    ax.set_ylim(-0.6, len(order) + 1.6)
+    ax.set_xlabel("Inflation, clients 0, 2, 3 (BA points)")
     xgrid(ax)
     ax.legend(handles=[Line2D([], [], marker="o", ls="", color=BLUE, ms=4.5, label="Model A (fine-tuned)"),
                        Line2D([], [], marker="D", ls="", color=MAGENTA, ms=4, label="Model B (frozen)")],
               loc="upper right", bbox_to_anchor=(1.0, 1.0), handletextpad=0.3, fontsize=8)
-    panel(ax, "b", "Inflation by method", x=-0.36)
+    panel(ax, "b", "Inflation by method", x=-0.35)
 
     # (c) 1-NN vs linear head, frozen encoders
-    ax = fig.add_subplot(outer[1])
+    ax = fig.add_subplot(gs[2])
     encs = [("effb0", "A-frozen"), ("panderm", "B")]
-    yb = np.array([1.0, 0.0])
-    for key, dy, col, lab in (("head_inflation", 0.19, MUTED, "Linear head"), ("nn1_inflation", -0.19, VIOLET, "Nearest neighbour")):
-        v = np.array([100 * nn[e]["mean"][key] for e, _ in encs])
-        sd = np.array([100 * nn[e]["sd"][key] for e, _ in encs])
-        ax.barh(yb + dy, v, 0.34, xerr=sd, color=col, error_kw=dict(lw=0.7, capsize=1.5, ecolor=INK2), label=lab)
-        for y0, x0, e0 in zip(yb + dy, v, sd):
-            ax.text(x0 + e0 + 0.5, y0, f"{x0:.1f}", va="center", fontsize=8)
-    ax.set_yticks(yb)
-    ax.set_yticklabels([n for _, n in encs])
-    ax.set_xlabel("Inflation (BA points)")
-    ax.set_xlim(0, 41)
-    xgrid(ax)
-    ax.tick_params(axis="y", length=0)
-    ax.legend(loc="center right", handlelength=1.0, borderaxespad=0.0)
-    panel(ax, "c", "Linear head vs 1-nearest neighbour", x=-0.08)
+    xb = np.arange(2)
+    hv = [100 * nn[e]["mean"]["head_inflation"] for e, _ in encs]
+    nv = [100 * nn[e]["mean"]["nn1_inflation"] for e, _ in encs]
+    hs = [100 * nn[e]["sd"]["head_inflation"] for e, _ in encs]
+    ns = [100 * nn[e]["sd"]["nn1_inflation"] for e, _ in encs]
+    ax.bar(xb - 0.19, hv, 0.34, yerr=hs, color=MUTED, error_kw=dict(lw=0.7, capsize=1.5, ecolor=INK2), label="Linear head")
+    ax.bar(xb + 0.19, nv, 0.34, yerr=ns, color=VIOLET, error_kw=dict(lw=0.7, capsize=1.5, ecolor=INK2), label="Nearest neighbour")
+    for x, v, e in zip(list(xb - 0.19) + list(xb + 0.19), hv + nv, hs + ns):
+        ax.text(x, v + e + 0.7, f"{v:.1f}", ha="center", fontsize=8)
+    ax.set_xticks(xb)
+    ax.set_xticklabels([n for _, n in encs])
+    ax.set_ylabel("Inflation (BA points)")
+    ax.set_ylim(0, 33)
+    ygrid(ax)
+    ax.legend(loc="upper left", handlelength=1.0, borderaxespad=0.2)
+    panel(ax, "c", "Linear head vs 1-NN", x=-0.35)
     save(fig, "Fig5_mechanism")
 
 
@@ -483,9 +471,9 @@ def heat(ax, cal, methods, title, letter, vmax, ylabels=True):
 def fig5():
     ca, cb = load("E7_calibration.json"), load("E7_calibration_pandermfrozen.json")
     ma = ["fedavg_r9", "fedprox_r9", "scaffold_r9", "fedbn_r9", "fedavgft_r9", "fedper_r9", "pooled_e20", "local_e20"]
-    fig = plt.figure(figsize=(DOUBLE, 4.5))
-    outer = fig.add_gridspec(2, 1, height_ratios=[1.25, 1.0], hspace=0.42, left=0.135, right=0.905, top=0.955, bottom=0.155)
-    left = outer[0].subgridspec(1, 3, width_ratios=[1, 1, 0.05], wspace=0.08)
+    fig = plt.figure(figsize=(DOUBLE, 2.6))
+    outer = fig.add_gridspec(1, 2, width_ratios=[2.3, 1], wspace=0.55)
+    left = outer[0].subgridspec(1, 3, width_ratios=[1, 1, 0.05], wspace=0.1)
     a1, a2, cax = (fig.add_subplot(left[i]) for i in range(3))
     a3 = fig.add_subplot(outer[1])
     vmax = 0.26
@@ -520,8 +508,8 @@ def fig5():
     xgrid(a3)
     a3.legend(handles=[Line2D([], [], color=IMAGE, lw=1.3, label="Image-level test (leaky)"),
                        Line2D([], [], color=LESION, lw=1.3, label="Lesion-grouped test (clean)")],
-              loc="upper center", bbox_to_anchor=(0.45, -0.29), ncol=2, handlelength=1.2, borderaxespad=0)
-    panel(a3, "c", "Temperature scaling", x=-0.02)
+              loc="upper center", bbox_to_anchor=(0.3, -0.22), handlelength=1.2, borderaxespad=0)
+    panel(a3, "c", "Temperature scaling", x=-0.5)
     save(fig, "Fig6_calibration")
 
 
@@ -531,7 +519,7 @@ CF = [("global", "Global", MUTED, "o"), ("fcp", "FCP", INK2, "D"), ("clientwise"
 
 
 def fig6():
-    fig, axs = plt.subplots(1, 2, figsize=(DOUBLE, 2.7), sharey=True, gridspec_kw={"wspace": 0.06, "left": 0.115, "right": 0.995, "top": 0.86, "bottom": 0.14})
+    fig, axs = plt.subplots(1, 2, figsize=(DOUBLE, 2.45), sharey=True, gridspec_kw={"wspace": 0.08})
     for ax, (f, title, letter) in zip(axs, (("A", "Model A", "a"), ("B", "Model B", "b"))):
         r = load("Presubmission_checks.json")["loco_rules"][f]           # 1,000 draws, the run behind Table 6
         off = np.linspace(-0.32, 0.32, len(CF))
@@ -549,12 +537,12 @@ def fig6():
         ax.set_xlim(-0.5, 5.5)
         ax.set_xlabel("Client")
         panel(ax, letter, title, x=0.0)
-    axs[0].set_ylabel("Coverage: mean (marker), q10 (tick)")
+    axs[0].set_ylabel("Coverage: mean (marker), 10th percentile (tick)")
     axs[0].set_ylim(0.60, 1.0)
     h, l = axs[0].get_legend_handles_labels()
     h.append(Line2D([], [], color=INK, lw=0.7, ls=(0, (4, 2))))
     l.append("Target 1 − α")
-    fig.legend(h, l, loc="upper center", ncol=5, bbox_to_anchor=(0.54, 1.01), handletextpad=0.2, columnspacing=1.0)
+    fig.legend(h, l, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.07), handletextpad=0.2, columnspacing=1.2)
     save(fig, "Fig7_conformal")
 
 
@@ -562,12 +550,11 @@ def fig6():
 def fig7():
     ea, eb = load("E3_E6_analysis.json")["e6"], load("E3_E6_analysis_pandermfrozen.json")["e6"]
     pad = load("E6_padufes.json")
-    fig = plt.figure(figsize=(DOUBLE, 4.6))
-    outer = fig.add_gridspec(2, 1, height_ratios=[1.25, 1.0], hspace=0.36, left=0.01, right=0.99, top=0.95, bottom=0.115)
-    top = outer[0].subgridspec(1, 2, width_ratios=[0.27, 1.0], wspace=0.20)
+    fig = plt.figure(figsize=(DOUBLE, 2.45))
+    gs = fig.add_gridspec(1, 3, width_ratios=[0.42, 1.0, 0.95], wspace=0.34)
 
     # (a) what the shift looks like: one dermoscopy image and one smartphone image of the same class
-    ia = fig.add_subplot(top[0])
+    ia = fig.add_subplot(gs[0])
     ia.set_xlim(0, 10)
     ia.set_ylim(0, 26)
     ia.set_aspect("equal")
@@ -592,9 +579,9 @@ def fig7():
     ia.text(5.0, 15.6, "Fed-ISIC2019\ndermoscopy", ha="center", va="top", fontsize=8, linespacing=1.05)
     thumb(ia, pad_img, 0.5, 3.4, 9.0, r=0.6)
     ia.text(5.0, 3.0, "PAD-UFES-20\nsmartphone", ha="center", va="top", fontsize=8, linespacing=1.05)
-    ia.set_title("(a) Shift", x=0.0, ha="left", fontsize=9)
+    ia.set_title("(a) Shift (BCC)", x=0.0, ha="left", fontsize=9)
 
-    ax = fig.add_subplot(top[1])
+    ax = fig.add_subplot(gs[1])
     for k, (e, col, mk, lab) in enumerate(((ea, BLUE, "o", "Model A"), (eb, MAGENTA, "D", "Model B"))):
         for c in range(6):
             x = c + (-0.14 if k == 0 else 0.14)
@@ -616,11 +603,9 @@ def fig7():
     h, l = ax.get_legend_handles_labels()
     ax.legend(h[:2], ["Model A", "Model B"], loc="upper center", ncol=2, handlelength=1.0,
               borderaxespad=0.1, fontsize=8)
-    panel(ax, "b", "Unseen clients", x=-0.11)
+    panel(ax, "b", "Unseen clients", x=-0.12)
 
-    ax = fig.add_subplot(outer[1])
-    pos = ax.get_position()                                  # align the left axis with panel (b)'s label area
-    ax.set_position([0.095, pos.y0, pos.x1 - 0.095, pos.height])
+    ax = fig.add_subplot(gs[2])
     xs = np.arange(2)
     bars = []
     for k, (m, col) in enumerate((("A", BLUE), ("B", MAGENTA))):
@@ -638,139 +623,146 @@ def fig7():
     ax.axhline(0.9, color=INK, lw=0.7, ls=(0, (4, 2)))
     ax.set_xticks(range(3))
     sz = [[pad[m]["lac_a0.1"][k]["set_size"] for m in ("A", "B")] for k in ("transfer", "recalibrated")]
-    ax.set_xticklabels(["Fed-ISIC", f"PAD, transferred\n|C| {sz[0][0]:.1f}, {sz[0][1]:.1f}", f"PAD, recalibrated\n|C| {sz[1][0]:.1f}, {sz[1][1]:.1f}"])
-    ax.set_ylim(0, 1.24)
+    ax.set_xticklabels(["Fed-ISIC", f"PAD\ntransferred\n|C| {sz[0][0]:.1f}, {sz[0][1]:.1f}", f"PAD\nrecalibrated\n|C| {sz[1][0]:.1f}, {sz[1][1]:.1f}"])
+    ax.set_ylim(0, 1.17)
     ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_ylabel("Coverage (LAC, α = 0.1)")
     ygrid(ax)
     ax.legend(loc="upper center", ncol=2, handlelength=1.0, borderaxespad=0.1)
-    panel(ax, "c", "Coverage on smartphone images", x=-0.09)
+    panel(ax, "c", "Coverage on smartphone images", x=-0.12)
     save(fig, "Fig8_domain_shift")
 
 
 # ---------------------------------------------------------------- Fig. 2 study framework (with real thumbnails)
 def fig_framework():
-    """Study framework at the text width of the journal class: stages 1 and 2, stage 3, stage 4 below each other."""
+    """Study framework, laid out for PLOS (all text >= 8 pt at 7.16 in): stages 1-3 on top, stage 4 below."""
     sib, _, per_center = schematic_images()
     S = [lesion_img(n) for n in sib]
-    W, Hin = DOUBLE, 5.75
+    W, Hin = DOUBLE, 5.02
     fig, ax = canvas(W, Hin)
-    H = 100 * Hin / W                                       # 8 pt text is about 2.2 units high
+    H = 100 * Hin / W                                  # about 87 units; 8 pt text is about 1.6 units high
     SOFT, PALE_V = "#f6f6f4", "#f1effc"
+    T1 = H - 0.4                                        # top of row 1
+    R1 = 43.0                                           # height of row 1
+    B1 = T1 - R1                                        # bottom of row 1
+    R2 = 25.0                                           # height of row 2 (stage 4)
+    T2, B2 = B1 - 1.0, B1 - 1.0 - R2
 
     def stage(x, top, w, h, n, title):
         rbox(ax, x, top - h, w, h, fc=SOFT, ec="none", r=1.4)
-        ax.add_patch(plt.Circle((x + 3.0, top - 3.4), 2.0, fc=INK, ec="none", zorder=3))
-        ax.text(x + 3.0, top - 3.5, n, ha="center", va="center", fontsize=8, color="white", weight="bold", zorder=4)
-        ax.text(x + 6.2, top - 3.4, title, ha="left", va="center", fontsize=9, weight="bold")
+        ax.add_patch(plt.Circle((x + 2.4, top - 3.0), 1.5, fc=INK, ec="none", zorder=3))
+        ax.text(x + 2.4, top - 3.05, n, ha="center", va="center", fontsize=8, color="white", weight="bold", zorder=4)
+        ax.text(x + 4.8, top - 3.0, title, ha="left", va="center", fontsize=9, weight="bold")
 
-    def flow(p0, p1):
-        ax.annotate("", xy=p1, xytext=p0, arrowprops=dict(arrowstyle="-|>", color=INK2, lw=1.1, mutation_scale=9), zorder=5)
+    def flow(x0, x1, y):
+        ax.annotate("", xy=(x1, y), xytext=(x0, y),
+                    arrowprops=dict(arrowstyle="-|>", color=INK2, lw=1.1, mutation_scale=9), zorder=5)
 
-    # 1 six clients, two columns
-    T1, R1 = H - 0.3, 35.0
-    stage(0.3, T1, 46.0, R1, "1", "Six clients")
+    # 1 six clients
+    stage(0.3, T1, 20.6, R1, "1", "Six clients")
     for c, (img, n) in enumerate(per_center):
-        x0, yy = 1.6 + 22.4 * (c // 3), T1 - 15.4 - (c % 3) * 9.4
-        thumb(ax, lesion_img(img), x0, yy, 7.6, r=0.6)
-        ax.text(x0 + 8.6, yy + 5.5, f"Client {c}", fontsize=8, weight="bold", va="center")
-        ax.text(x0 + 8.6, yy + 2.3, f"{n:,}", fontsize=8, color=INK2, va="center")
-    ax.text(44.9, T1 - 3.4, "(images)", fontsize=8, color=INK2, va="center", ha="right")
-    flow((46.4, T1 - R1 / 2), (49.0, T1 - R1 / 2))
+        yy = T1 - 11.6 - c * 5.9
+        thumb(ax, lesion_img(img), 1.4, yy, 5.0, r=0.6)
+        ax.text(7.4, yy + 3.6, f"Client {c}", fontsize=8, weight="bold", va="center")
+        ax.text(7.4, yy + 1.4, f"{n:,} images", fontsize=8, color=INK2, va="center")
+    flow(21.0, 22.8, T1 - R1 / 2)
 
     # 2 split types
-    stage(49.1, T1, 50.6, R1, "2", "Two split types")
-    for k, (yy, col, t, sub) in enumerate(((T1 - 20.2, IMAGE, "Image-level", "siblings cross the split"),
-                                          (T1 - 34.2, LESION, "Lesion-grouped", "lesions kept whole"))):
-        rbox(ax, 50.2, yy, 48.4, 13.2, fc="white", ec=col, lw=0.9)
-        ax.text(51.4, yy + 12.2, t, fontsize=8, weight="bold", color=col, va="top")
-        ax.text(97.4, yy + 12.2, sub, ha="right", fontsize=8, color=INK2, va="top")
-        ax.plot([74.4, 74.4], [yy + 1.0, yy + 8.6], color=AXIS, lw=0.7, ls=(0, (2, 1.5)))
-        ax.text(51.4, yy + 4.6, "train", fontsize=8, color=INK2, va="center")
-        ax.text(76.0, yy + 4.6, "test", fontsize=8, color=INK2, va="center")
+    stage(22.9, T1, 23.0, R1, "2", "Two split types")
+    for k, (yy, col, t, sub) in enumerate(((T1 - 21.0, IMAGE, "Image-level", "siblings cross the split"),
+                                          (T1 - 37.4, LESION, "Lesion-grouped", "lesions kept whole"))):
+        rbox(ax, 23.9, yy, 21.0, 15.0, fc="white", ec=col, lw=0.9)
+        ax.text(34.4, yy + 13.8, t, ha="center", fontsize=8, weight="bold", color=col, va="top")
+        ax.text(34.4, yy + 11.4, sub, ha="center", fontsize=8, color=INK2, va="top")
+        ax.plot([34.4, 34.4], [yy + 1.0, yy + 8.6], color=AXIS, lw=0.7, ls=(0, (2, 1.5)))
+        ax.text(29.0, yy + 0.6, "train", ha="center", fontsize=8, color=MUTED, va="bottom")
+        ax.text(39.8, yy + 0.6, "test", ha="center", fontsize=8, color=MUTED, va="bottom")
         if k == 0:
-            thumb(ax, S[0], 58.4, yy + 1.0, 7.0, r=0.5)
-            thumb(ax, S[1], 66.2, yy + 1.0, 7.0, r=0.5)
-            thumb(ax, S[2], 82.0, yy + 1.0, 7.0, ec=IMAGE, lw=1.0, r=0.5)
+            thumb(ax, S[0], 25.0, yy + 3.4, 4.4, r=0.5)
+            thumb(ax, S[1], 29.8, yy + 3.4, 4.4, r=0.5)
+            thumb(ax, S[2], 37.6, yy + 3.4, 4.4, ec=IMAGE, lw=1.0, r=0.5)
         else:
             for j in range(3):
-                thumb(ax, S[j], 81.4 + j * 5.7, yy + 1.6, 5.2, ec=LESION, lw=0.8, r=0.4)
+                thumb(ax, S[j], 35.4 + j * 3.1, yy + 3.8, 2.9, ec=LESION, lw=0.7, r=0.4)
+    flow(45.1, 46.9, T1 - R1 / 2)
 
-    # 3 federated training: server and six clients on the left, encoders and methods on the right
-    T2, R2 = T1 - R1 - 3.0, 26.4
-    flow((74.4, T1 - R1 - 0.1), (74.4, T2 + 0.1))
-    stage(0.3, T2, 99.4, R2, "3", "Federated training")
-    sx, sy = 22.0, T2 - 10.4
-    rbox(ax, sx - 13.0, sy - 2.5, 26.0, 5.0, fc=INK, ec="none", r=1.0, z=3)
+    # 3 federated training: server and six clients, then encoders and methods
+    stage(47.0, T1, 52.7, R1, "3", "Federated training")
+    sx, sy = 73.3, T1 - 9.6
+    rbox(ax, sx - 9.0, sy - 2.3, 18.0, 4.6, fc=INK, ec="none", r=1.0, z=3)
     ax.text(sx, sy, "Server: aggregate", ha="center", va="center", fontsize=8, color="white", weight="bold", zorder=4)
-    cy = T2 - R2 + 2.0
-    for c, x in enumerate(np.linspace(sx - 17.0, sx + 17.0, 6)):
-        ax.annotate("", xy=(sx + (x - sx) * 0.45, sy - 2.6), xytext=(x, cy + 5.0),
+    cxs = np.linspace(sx - 15.0, sx + 15.0, 6)
+    cy = T1 - 20.0
+    for c, x in enumerate(cxs):
+        ax.annotate("", xy=(sx + (x - sx) * 0.35, sy - 2.4), xytext=(x, cy + 3.9),
                     arrowprops=dict(arrowstyle="<|-|>", color=AXIS, lw=0.7, mutation_scale=4), zorder=1)
-        rbox(ax, x - 2.3, cy, 4.6, 4.6, fc="white", ec=INK2, lw=0.8, r=0.6, z=3)
-        ax.text(x, cy + 2.25, f"{c}", ha="center", va="center", fontsize=8, weight="bold", zorder=4)
-    ax.text(47.5, T2 - 2.3, "Encoders", fontsize=8, weight="bold", va="top")
+        rbox(ax, x - 1.8, cy, 3.6, 3.6, fc="white", ec=INK2, lw=0.8, r=0.6, z=3)
+        ax.text(x, cy + 1.8, f"{c}", ha="center", va="center", fontsize=8, weight="bold", zorder=4)
+    ax.text(48.4, T1 - 26.0, "Encoders", fontsize=8, weight="bold", va="top")
     enc = [("A", "EfficientNet-B0, fine-tuned"), ("A-frozen", "EfficientNet-B0, frozen"), ("B", "PanDerm-Base, frozen")]
     for k, (t, d) in enumerate(enc):
-        ax.text(47.5, T2 - 5.4 - k * 3.1, t, fontsize=8, weight="bold", va="top")
-        ax.text(59.8, T2 - 5.4 - k * 3.1, d, fontsize=8, color=INK2, va="top")
-    ax.text(47.5, T2 - 15.8, "Methods", fontsize=8, weight="bold", va="top")
-    ax.text(47.5, T2 - 18.9, "FedAvg · FedProx · SCAFFOLD · FedBN\nFedAvg-FT · FedPer · pooled · local-only",
-            fontsize=8, color=INK2, va="top", linespacing=1.3)
+        ax.text(48.4, T1 - 28.6 - k * 2.5, t, fontsize=8, weight="bold", va="top")
+        ax.text(56.2, T1 - 28.6 - k * 2.5, d, fontsize=8, color=INK2, va="top")
+    ax.text(76.4, T1 - 26.0, "Methods", fontsize=8, weight="bold", va="top")
+    ax.text(76.4, T1 - 28.6, "FedAvg · FedProx · SCAFFOLD\nFedBN · FedAvg-FT · FedPer\npooled · local-only",
+            fontsize=8, color=INK2, va="top", linespacing=1.45)
 
-    # 4 evaluation: four question tiles, two by two
-    T3 = T2 - R2 - 3.0
-    R3 = T3 - 0.3
-    flow((50.0, T2 - R2 - 0.1), (50.0, T3 + 0.1))
-    stage(0.3, T3, 99.4, R3, "4", "Reliability evaluation")
+    # 4 evaluation: four question tiles in one row
+    stage(0.3, T2, 99.4, R2, "4", "Reliability evaluation")
     tiles = [("RQ2", "Leakage inflation", "full minus new-lesion BA"), ("RQ1", "Calibration", "ECE per client"),
              ("RQ1 · RQ4", "Conformal coverage", "per-client thresholds"), ("RQ3", "Personalization", "change per client")]
-    tw, th = 48.2, (R3 - 8.6) / 2
+    tw, th = 23.9, R2 - 6.4
     for k, (rq, t, sub) in enumerate(tiles):
-        x0 = 1.3 + (k % 2) * (tw + 0.9)
-        y0 = T3 - 6.8 - th - (k // 2) * (th + 0.9)
+        x0 = 1.3 + k * (tw + 0.6)
+        y0 = B2 + 1.0
         hl = k == 2
         rbox(ax, x0, y0, tw, th, fc=PALE_V if hl else "white", ec=VIOLET if hl else AXIS, lw=1.0 if hl else 0.7)
-        ax.text(x0 + 1.3, y0 + th - 1.1, t, fontsize=8, weight="bold", va="top")
-        ax.text(x0 + 1.3, y0 + th - 4.4, rq, fontsize=8, color=VIOLET if hl else INK2, va="top")
-        ax.text(x0 + 1.3, y0 + 1.1, sub if k else "full minus\nnew-lesion BA", fontsize=8, color=VIOLET if hl else INK2,
-                va="bottom", weight="bold" if hl else "normal", linespacing=1.1)
-        gx, gy, gh = x0 + 26.0, y0 + 4.2, th - 6.2                # glyph area: right half of the tile
+        ax.text(x0 + 1.0, y0 + th - 0.9, rq, fontsize=8, color=VIOLET if hl else MUTED, va="top")
+        ax.text(x0 + 1.0, y0 + th - 3.3, t, fontsize=8, weight="bold", va="top")
+        ax.text(x0 + 1.0, y0 + 0.9, sub, fontsize=8, color=VIOLET if hl else INK2, va="bottom",
+                weight="bold" if hl else "normal")
+        gx, gy, gh = x0 + 1.4, y0 + 4.6, 7.0                     # glyph area
         if k == 0:                                    # two bars: full vs new-lesion test set
             for j, (v, col, lab) in enumerate(((0.95, IMAGE, "full"), (0.62, LESION, "new"))):
-                bx = gx + j * 7.4
-                ax.add_patch(plt.Rectangle((bx, gy), 5.4, gh * v, fc=col, ec="none"))
-                ax.text(bx + 2.7, gy - 0.4, lab, ha="center", va="top", fontsize=8, color=INK2)
-            ax.annotate("", xy=(gx + 15.2, gy + gh * 0.58), xytext=(gx + 15.2, gy + gh * 1.02),
+                bx = gx + 1.0 + j * 6.0
+                ax.add_patch(plt.Rectangle((bx, gy), 4.0, gh * v, fc=col, ec="none"))
+                ax.text(bx + 2.0, gy - 0.3, lab, ha="center", va="top", fontsize=8, color=INK2)
+            ax.annotate("", xy=(gx + 12.6, gy + gh * 0.62), xytext=(gx + 12.6, gy + gh * 0.95),
                         arrowprops=dict(arrowstyle="<->", color=INK, lw=0.7, mutation_scale=5))
-            ax.text(gx + 16.4, gy + gh * 0.80, "Δ", fontsize=8, va="center", color=INK)
+            ax.text(gx + 13.5, gy + gh * 0.78, "Δ", fontsize=8, va="center", color=INK)
         elif k == 1:                                  # reliability diagram
-            gs_, gy0 = gh + 3.2, y0 + 1.4
-            ax.add_patch(plt.Rectangle((gx - 4.0, gy0), gs_, gs_, fc="white", ec=AXIS, lw=0.6))
-            ax.plot([gx - 4.0, gx - 4.0 + gs_], [gy0, gy0 + gs_], color=MUTED, lw=0.7, ls=(0, (2, 1.5)))
+            gy0 = gy - 1.6
+            ax.add_patch(plt.Rectangle((gx, gy0), gh, gh, fc="white", ec=AXIS, lw=0.6))
+            ax.plot([gx, gx + gh], [gy0, gy0 + gh], color=MUTED, lw=0.7, ls=(0, (2, 1.5)))
             xs = np.linspace(0, 1, 6)
-            ax.step(gx - 4.0 + xs * gs_, gy0 + xs ** 1.6 * gs_, where="mid", color=BLUE, lw=1.1)
-            ax.text(gx - 2.8 + gs_, gy0 + gs_, "accuracy\nvs confi-\ndence", fontsize=8, color=INK2, va="top", linespacing=1.1)
+            ax.step(gx + xs * gh, gy0 + xs ** 1.6 * gh, where="mid", color=BLUE, lw=1.1)
+            ax.text(gx + gh + 1.0, gy0 + gh, "accuracy vs\nconfidence", fontsize=8, color=INK2, va="top",
+                    linespacing=1.2)
         elif k == 2:                                  # a prediction set: classes above the threshold
+            probs = [0.46, 0.31, 0.09, 0.06, 0.04, 0.02, 0.01, 0.01]
+            labs = ["MEL", "NV", "BCC", "AK", "BKL", "DF", "VASC", "SCC"]
             thr = 0.2
-            for j, (pv, lab) in enumerate(((0.46, "MEL"), (0.31, "NV"))):
-                xx = gx + 0.6 + j * 5.6
-                ax.add_patch(plt.Rectangle((xx, gy), 3.4, gh * pv / 0.5, fc=VIOLET, ec="none"))
-                ax.text(xx + 1.7, gy - 0.4, lab, ha="center", va="top", fontsize=8, color=INK2)
-            ax.add_patch(plt.Rectangle((gx + 11.8, gy), 9.0, gh * 0.08 / 0.5, fc=AXIS, ec="none"))
-            ax.text(gx + 16.3, gy - 0.4, "6 others", ha="center", va="top", fontsize=8, color=INK2)
-            ax.plot([gx, gx + 21.0], [gy + gh * thr / 0.5] * 2, color=INK, lw=0.7, ls=(0, (2, 1.5)))
-            ax.text(gx + 21.0, gy + 0.5 + gh * thr / 0.5, r"$1{-}\hat{q}_c$", fontsize=8, ha="right", va="bottom")
+            bh = 6.0
+            for j, (pv, lab) in enumerate(zip(probs, labs)):
+                if pv >= thr:
+                    xx = gx + 0.2 + j * 4.6
+                    ax.add_patch(plt.Rectangle((xx, gy + 0.6), 2.6, bh * pv / 0.5, fc=VIOLET, ec="none"))
+                    ax.text(xx + 1.3, gy + 0.3, lab, ha="center", va="top", fontsize=8, color=INK2)
+            ax.add_patch(plt.Rectangle((gx + 9.6, gy + 0.6), 7.6, bh * 0.08 / 0.5, fc=AXIS, ec="none"))
+            ax.text(gx + 13.4, gy + 0.3, "6 others", ha="center", va="top", fontsize=8, color=INK2)
+            ax.plot([gx, gx + 21.0], [gy + 0.6 + bh * thr / 0.5] * 2, color=INK, lw=0.7, ls=(0, (2, 1.5)))
+            ax.text(gx + 21.0, gy + 0.9 + bh * thr / 0.5, r"$1{-}\hat{q}_c$", fontsize=8, ha="right", va="bottom")
         else:                                         # per-client dots: global vs personalized
             for c in range(6):
-                xx = gx - 4.0 + c * 2.3
+                xx = gx + 0.8 + c * 1.9
                 g, p = 0.15 + 0.10 * np.sin(c * 1.7), 0.62 + 0.14 * np.cos(c * 1.3)
                 ax.plot([xx, xx], [gy + g * gh, gy + p * gh], color=AXIS, lw=0.8)
-                ax.plot(xx, gy + g * gh, "o", ms=2.6, color=MUTED)
-                ax.plot(xx, gy + p * gh, "o", ms=2.8, color=BLUE)
-            for yy, col, lab in ((0.78, BLUE, "personal"), (0.30, MUTED, "global")):
-                ax.plot(gx + 10.6, gy + gh * yy, "o", ms=2.8, color=col)
-                ax.text(gx + 11.8, gy + gh * yy, lab, fontsize=8, color=INK2, va="center")
+                ax.plot(xx, gy + g * gh, "o", ms=2.4, color=MUTED)
+                ax.plot(xx, gy + p * gh, "o", ms=2.6, color=BLUE)
+            ax.plot(gx + 13.0, gy + gh * 0.78, "o", ms=2.6, color=BLUE)
+            ax.text(gx + 13.9, gy + gh * 0.78, "personal", fontsize=8, color=INK2, va="center")
+            ax.plot(gx + 13.0, gy + gh * 0.40, "o", ms=2.4, color=MUTED)
+            ax.text(gx + 13.9, gy + gh * 0.40, "global", fontsize=8, color=INK2, va="center")
 
     save(fig, "Fig2_framework")
 
@@ -784,8 +776,8 @@ def fig_external():
             ("eb", "EB-ShrinkFCP (test not met)", "#b9b0ee", "D")]
     free = [("pooled", "Source-pooled", INK, "o"), ("eb_prior_mean", "EB prior mean", VIOLET, "D"),
             ("mlls_lsw", "Label-shift weighted", ORANGE, "^")]
-    fig, axs = plt.subplots(2, 3, figsize=(DOUBLE, 4.5), sharey=True, sharex=True,
-                            gridspec_kw={"wspace": 0.06, "hspace": 0.12})
+    fig, axs = plt.subplots(2, 3, figsize=(DOUBLE, 3.9), sharey=True, sharex=True,
+                            gridspec_kw={"wspace": 0.06, "hspace": 0.30})
     xpos = {0: 0, 25: 1.4, 50: 2.4, 100: 3.4, 200: 4.4}
     for r, m in enumerate(("A", "B")):
         for c, (key, name) in enumerate(sites):
@@ -809,9 +801,9 @@ def fig_external():
             ax.set_xticklabels(["0", "25", "50", "100", "200"])
             ax.set_xlim(-0.5, 4.8)
             if r == 0:
-                ax.set_title(f"{name} (n = {n_les:,})", fontsize=8, weight="normal", loc="left")
+                ax.set_title(f"{name} ({n_les:,} lesions)", fontsize=8, weight="normal", loc="left")
             if r == 1:
-                ax.set_xlabel("Labelled lesions")
+                ax.set_xlabel("Labelled lesions from the dataset")
             if c == 0:
                 ax.set_ylabel(f"Model {m}\ncoverage")
     axs[0, 0].set_ylim(0.78, 1.0)
@@ -822,8 +814,8 @@ def fig_external():
     l += [f"{lab} (no labels)" for _, lab, _, _ in free]
     h += [Line2D([], [], color=INK, lw=0.7, ls=(0, (4, 2))), Line2D([], [], color=RED, lw=0.6, ls=(0, (1, 1.5)))]
     l += ["Target 0.90", "Failure line 0.85"]
-    fig.legend(h, l, loc="upper center", ncol=2, bbox_to_anchor=(0.53, 1.0), handletextpad=0.3, columnspacing=1.6)
-    fig.subplots_adjust(left=0.125, right=0.995, top=0.785, bottom=0.09)
+    fig.legend(h, l, loc="lower center", ncol=4, bbox_to_anchor=(0.5, 0.895), handletextpad=0.2, columnspacing=1.0)
+    fig.subplots_adjust(top=0.855)
     save(fig, "Fig9_external_sites")
 
 
@@ -854,7 +846,7 @@ def figS_proximity(encoder="panderm", seed=0, n_leaked=4, n_new=2):
         sim = X[itr] @ X[ite[i]]
         j = int(sim.argmax())
         rows.append((te.image[i], tr.image[j], float(sim[j]), te.lesion_id[i] == tr.lesion_id[j], i in leaked))
-    fig, ax = canvas(SUPP, 1.62)
+    fig, ax = canvas(DOUBLE, 1.62)
     n = len(rows)
     w = 100 / n
     for k, (a, b, sv, same, lk) in enumerate(rows):
@@ -869,7 +861,7 @@ def figS_proximity(encoder="panderm", seed=0, n_leaked=4, n_new=2):
         ax.text(x0 + 7.3, 5.9, "leaked test image" if lk else "new-lesion test image", ha="center", va="top",
                 fontsize=8, color=MUTED)
     ax.plot([n_leaked * w, n_leaked * w], [4.5, 21.5], color=AXIS, lw=0.7, ls=(0, (3, 2)))
-    save(fig, "FigS1_proximity_examples", max_width=SUPP + 0.1)
+    save(fig, "FigS1_proximity_examples")
 
 
 if __name__ == "__main__":
