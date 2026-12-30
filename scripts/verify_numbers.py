@@ -6,6 +6,9 @@ Checks the numbers in the paper against the result files (final check before sub
 2. Tables and supplement: tables/*.tex and paper/supplement.tex are regenerated from the result files and
    compared with the current versions (they must be identical).
 
+In the copy for double-blind review the folder paper/ is left out: the numbers are then compared with the values
+listed in this script (those printed in the paper), and only the tables are regenerated.
+
 Usage (from the repo folder):  python scripts\\verify_numbers.py
 """
 import filecmp
@@ -248,9 +251,13 @@ def review_claims():
 
 
 def main():
-    tex = open(os.path.join("paper", "paper_single.tex"), encoding="utf-8").read()
-    flat = re.sub(r"\s+", " ", tex)
-    supp = re.sub(r"\s+", " ", open(os.path.join("paper", "supplement.tex"), encoding="utf-8").read())
+    has_paper = os.path.exists(os.path.join("paper", "paper_single.tex"))
+    flat = supp = ""
+    if has_paper:
+        flat = re.sub(r"\s+", " ", open(os.path.join("paper", "paper_single.tex"), encoding="utf-8").read())
+        supp = re.sub(r"\s+", " ", open(os.path.join("paper", "supplement.tex"), encoding="utf-8").read())
+    else:
+        print("Manuscript sources (paper/) are not in this copy: numbers are compared with the values printed in the paper.")
     bad = 0
     print("=== 1. Key numbers: result file vs paper text ===")
     for label, computed, in_text in claims() + posthoc_claims() + review_claims():
@@ -259,24 +266,25 @@ def main():
         found = "(supplement" not in label and re.search(pat, flat) is not None
         if not found and re.search(pat, supp) is not None:      # results moved to Online Resource 1 (30 Dec 2026)
             found, label = True, label + " [supplement]"
-        ok = same and found
+        ok = same and (found or not has_paper)
         bad += not ok
         why = "" if ok else (f"  <- result file gives {computed}, text has {in_text}" if not same else "  <- not found in paper text")
         print(f"  {'OK  ' if ok else 'FAIL'} {label:62s} {computed:>6s}{why}")
 
     print("=== 2. Tables and supplement regenerated from the result files ===")
     tmp = tempfile.mkdtemp()
-    for p in ["tables", os.path.join("paper", "supplement.tex")]:
+    for p in ["tables"] + ([os.path.join("paper", "supplement.tex")] if has_paper else []):
         dst = os.path.join(tmp, os.path.basename(p))
         shutil.copytree(p, dst) if os.path.isdir(p) else shutil.copy(p, dst)
-    for s in ("make_tables.py", "make_supplement.py"):
+    for s in ("make_tables.py", "make_supplement.py") if has_paper else ("make_tables.py",):
         r = subprocess.run([sys.executable, os.path.join("scripts", s)], capture_output=True, text=True)
         if r.returncode != 0:
             print(f"  FAIL {s}: {r.stderr.strip()[-300:]}")
             bad += 1
     pairs = [(os.path.join(tmp, "tables", f), os.path.join("tables", f)) for f in os.listdir(os.path.join(tmp, "tables"))
              if f.endswith(".tex")]
-    pairs.append((os.path.join(tmp, "supplement.tex"), os.path.join("paper", "supplement.tex")))
+    if has_paper:
+        pairs.append((os.path.join(tmp, "supplement.tex"), os.path.join("paper", "supplement.tex")))
     for old, new in pairs:
         a = open(old, encoding="utf-8").read().replace("\r", "")
         b = open(new, encoding="utf-8").read().replace("\r", "")

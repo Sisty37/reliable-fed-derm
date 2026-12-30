@@ -85,7 +85,8 @@ python scripts\verify_numbers.py          # recomputes the paper's key numbers, 
 ```
 
 `verify_numbers.py` ends with `ALL NUMBERS MATCH` when every number in the paper text, every table and the
-supplement agree with the result files. Commands are shown for Windows PowerShell; on Linux or macOS use `/`.
+supplement agree with the result files. The copy for double-blind review leaves out `paper/` and the scripts that build
+the manuscript files; there the script checks the numbers and the tables only. Commands are shown for Windows PowerShell; on Linux or macOS use `/`.
 
 ## Using the lesion-grouped splits in your own work
 
