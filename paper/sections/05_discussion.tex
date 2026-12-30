@@ -73,19 +73,45 @@ guarantees under shift \cite{tibshirani2019covariate,barber2023beyond}. Recalibr
 but here only with sets of four to five of six classes, and it cannot make an unsuitable model useful. Marginal coverage can also
 hide class-conditional failures \cite{lu2022fair}.
 
-\subsection{Practical use}
+\subsection{Clinical relevance and practical use}
 
-The findings translate into checks at three points. When a dataset is released or a benchmark is built, the group identifier (patient or lesion) should be published, the split should respect it, and the leakage rate of
-any image-level split should be reported per source. The audit tool in our repository
-(\texttt{scripts/leakage\_audit.py}) computes these rates from a table with image, client, fold and group columns. We
+A score inflated by repeated lesions partly describes lesions the model has already seen, whereas a patient presents with
+a new one. With a single global threshold and a 90\% target, the worst-covered clients had a mean coverage of 0.72--0.83, so
+the correct diagnosis was missing from 17--28\% of prediction sets instead of 10\%. The study was retrospective and
+involved no clinicians or patient outcomes, so it supports checks before clinical use, not clinical use itself.
+
+Table~\ref{tab:checklist} turns the findings into checks at three points. For the first, the audit tool in our repository
+(\texttt{scripts/leakage\_audit.py}) computes leakage rates from a table with image, client, fold and group columns. We
 checked it on the official split of all 23,247 images, where it reproduced the leakage rate of every client in
 Table~\ref{tab:dataset} exactly.
-When a federation is set up, each site should check for repeated patients or lesions before local splits are made,
-fit temperature and conformal thresholds on data grouped like the test data, and report accuracy, calibration
-and coverage per client with their uncertainty. When an external model is considered for a site, its thresholds should
-not be assumed to transfer: a labelled local sample, drawn by patient, is needed to calibrate and to check coverage,
-and a rule or model developed on one benchmark should be confirmed on data not used to design it
-\cite{collins2024tripodai}.
+
+\begin{table}[!htb]
+\centering
+\caption{Checks that follow from the audit. A group is a patient where identifiers exist and a lesion otherwise.}
+\label{tab:checklist}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.73\textwidth}@{}}
+\toprule
+When & What to check \\
+\midrule
+A dataset is released or a benchmark is built &
+1. Publish the group identifier. \newline
+2. Make the split respect it. \newline
+3. Report the leakage rate of any image-level split for each source. \\
+\addlinespace
+A federation is set up &
+4. Look for repeated patients or lesions at each site before making local splits. \newline
+5. Fit temperature and conformal thresholds on data grouped like the test data. \newline
+6. Report accuracy, calibration and coverage per client, with their uncertainty. \\
+\addlinespace
+An external model is considered for a site &
+7. Do not assume that its thresholds transfer. \newline
+8. Draw a labelled local sample by patient to calibrate and to check coverage. \newline
+9. Confirm a rule or model developed on one benchmark on data not used to design it \cite{collins2024tripodai}. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Value of a fixed protocol and negative results}
 

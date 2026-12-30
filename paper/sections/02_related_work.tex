@@ -26,27 +26,50 @@ irreproducible results in machine-learning-based science \cite{kapoor2023leakage
 arises when images from the same subject appear in both training and test sets: splitting histopathology
 slides at the tile level \cite{bussola2021tiles} and brain MRI volumes at the slice level
 \cite{yagis2021leakage} markedly overestimated classification performance compared with subject-level
-splits. Reviews of medical imaging studies describe this and other evaluation pitfalls
+splits. Some studies rule this out by design; one on radiation dermatitis, for example, always held out every scan
+of a patient together \cite{photiou2025dermatitis}. Reviews of medical imaging studies describe this and other evaluation pitfalls
 \cite{roberts2021pitfalls,varoquaux2022failures}. In dermatology, Cassidy et al.\ found duplicates across the
 yearly ISIC releases and proposed curated training and test sets \cite{cassidy2022isic}; Gr\"oger et al.\
 removed near-duplicates and other problems from six dermatology evaluation benchmarks
 \cite{groger2023reliable}; and Abhishek et al.\ showed that duplicates leaked across the splits of DermaMNIST
 and Fitzpatrick17k and released corrected partitions \cite{abhishek2025dermamnist}.
 
-Same-lesion leakage has recently been quantified for centralized training. On ISIC 2019, Kesimal and \"Ozcan found
-an internal macro-F1 that was 0.197 higher under image-level than under lesion-level splitting, whereas the two
-types of model differed by only 0.018 on a common lesion-disjoint test set \cite{kesimal2026leakage}. On HAM10000,
-Khan et al.\ measured 9.5 macro-F1 points more with an image-level split, and on PAD-UFES-20 a lesion-level split
-still scored 9.6 points higher than a patient-level split for one of their models \cite{khan2026boundaries}. In another
-audit of a HAM10000 pipeline, accuracy was 94.6\% with the original leaky split and 78.4\% with a lesion-level split; in
-its five-seed comparison of the same configuration under both protocols, the drop was about 11 points
-\cite{jamaludin2026integrity}. Similar audits have appeared for brain MRI,
+Same-lesion leakage has recently been quantified for centralized training on ISIC 2019 and HAM10000
+\cite{kesimal2026leakage,khan2026boundaries,jamaludin2026integrity}, and a public code project released in December 2026
+has measured it on Fed-ISIC2019 \cite{chauhan2026fedderm}. Table~\ref{tab:leakstudies} summarizes these results. Every
+study scored higher when images of one lesion could fall on both sides of the split. Two findings qualify this picture.
+On a common test set, the two types of model of Kesimal and \"Ozcan differed by only 0.018 in macro-F1
+\cite{kesimal2026leakage}. On PAD-UFES-20, a lesion-level split still scored 9.6 points higher than a patient-level split
+for one of the models of Khan et al.\ \cite{khan2026boundaries}. Similar audits have appeared for brain MRI,
 kidney CT and breast ultrasound \cite{uddin2026brain,ucar2026kidney,gundogdu2026ultrasound}. For Fed-ISIC2019 itself, a
 preprint on decentralized learning removed 6,102 training images whose lesion was also in the test set, without
-measuring the effect \cite{ma2026refer}, and a public code project released in December 2026 reports the same
-overall overlap as we do, counts per client, 65.4\% balanced accuracy on seen against 57.2\% on new lesions within the
-published split, and a lower accuracy on a lesion-disjoint split (50.9\% against 64.1\%) \cite{chauhan2026fedderm}. It has
-not been peer reviewed and does not include a randomized exposure experiment.
+measuring the effect \cite{ma2026refer}. The code project reports the same overall overlap as we do and, within the published split, a balanced accuracy of 65.4\% on
+seen against 57.2\% on new lesions. It has not been peer reviewed and does not include a randomized exposure experiment.
+
+\begin{table}[!t]
+\centering
+\caption{Earlier studies that compared scores with and without same-lesion overlap on dermoscopy data. Datasets, metrics and
+comparisons differ, so the differences should not be ranked against each other. BA: balanced accuracy.}
+\label{tab:leakstudies}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+\toprule
+Study & Data; training & Comparison & Reported difference \\
+\midrule
+Kesimal and \"Ozcan \cite{kesimal2026leakage} & ISIC 2019; centralized & Image-level vs.\ lesion-level split, ten models &
+Macro-F1 higher by 0.197 on the internal test sets, but by only 0.018 on a common lesion-disjoint test set \\
+\addlinespace
+Khan et al.\ \cite{khan2026boundaries} & HAM10000; centralized & Image-level vs.\ lesion-level split, several models &
+Macro-F1 higher by 9.5 points for one model (image-only); the gap varied by model \\
+\addlinespace
+Jamaludin and Kim \cite{jamaludin2026integrity} & HAM10000; centralized & Original split vs.\ lesion-level split &
+Accuracy about 11 points lower with the lesion-level split over five seeds; headline values 94.6\% vs.\ 78.4\% \\
+\addlinespace
+Chauhan \cite{chauhan2026fedderm} (code project) & Fed-ISIC2019; federated & Published split vs.\ lesion-disjoint split & BA 64.1\% vs.\ 50.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 We therefore do not claim to be the first to show this inflation. We ask how it is distributed across the
 clients of a federated benchmark, what sibling exposure does under randomization, whether leakage reorders federated

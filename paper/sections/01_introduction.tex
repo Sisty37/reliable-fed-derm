@@ -2,7 +2,9 @@
 \section{Introduction}
 \label{sec:intro}
 
-Deep learning classifiers for dermoscopy images can match dermatologists on curated test sets
+In 2020, there were an estimated 325,000 new cases of cutaneous melanoma and 57,000 deaths from it
+\cite{arnold2022melanoma}. Dermoscopy detects melanoma more accurately than the naked eye \cite{dinnes2018dermoscopy}, and
+deep learning is increasingly studied as an aid to reading the images. Such classifiers can match dermatologists on curated test sets
 \cite{esteva2017dermatologist}, yet their performance often drops on unfamiliar data
 \cite{daneshjou2022disparities}. Because privacy rules frequently prevent institutions from pooling data,
 federated learning (FL), in which sites train a shared model without exchanging images, has become a central
@@ -37,15 +39,15 @@ grouped images by lesion (listed in Online Resource~1).
 \subsection{Motivation}
 \label{sec:motivation}
 
-Benchmark results determine which federated methods are adopted and how far their outputs are trusted. In
-dermoscopy, classifiers approach dermatologist-level accuracy on curated test sets but lose accuracy on
-unfamiliar data \cite{esteva2017dermatologist,daneshjou2022disparities}, so what matters clinically is
-performance on lesions a model has not seen. Lesion-level leakage can obscure this: a test image
+Benchmark results determine which federated methods are adopted and how far their outputs are trusted. What
+matters clinically is performance on lesions a model has not seen, and lesion-level leakage can obscure it: a test image
 whose lesion was also photographed for training may be partly recognized rather than diagnosed, and the accuracy,
 ranking and confidence measured on it describe familiar lesions \cite{kapoor2023leakage,varoquaux2022failures}.
 Because model selection and the use of individual predictions depend on these numbers and on calibrated
 uncertainty \cite{guo2017calibration,angelopoulos2023gentle}, an optimistic benchmark can carry over into
-deployment. These problems are amplified in FL. First, institutions acquire and curate lesions independently,
+deployment.
+
+These problems are amplified in FL. First, institutions acquire and curate lesions independently,
 so the number of images per lesion is heterogeneous \cite{kairouz2021advances,tan2023pfl}: in the official
 Fed-ISIC2019 split, 93\% of one client's test images have a sibling image in training, compared with 0.1\% in
 another (Section~\ref{sec:res-extent}; re-split rates in Figure~\ref{fig:leakage}b). Such differences can distort comparisons between methods that fit

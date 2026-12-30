@@ -119,7 +119,7 @@ def declarations(blind):
         contrib,
         "",
         "\\bmhead{Use of generative AI}",
-        "See Section~\\ref{sec:impl}.",
+        "For language polishing Claude has been used. Grammarly was used for grammar checking. Claude also assisted with drafting, analysis code, post hoc analyses and reference checking (Section~\\ref{sec:impl}).",
         "",
     ]
     return "\n".join(out)
@@ -204,7 +204,7 @@ def place_fig1(blind):
 for blind in (False, True):
     b = place_fig1(blind)
     b = b if not blind else b.replace(REPO, ANON)
-    doc = PRE.replace("linepenalty=LP", "linepenalty=" + ("200" if blind else "60")) + front(blind) + b.rstrip() + "\n\n\\backmatter\n\n" + declarations(blind) + "\n" + bib + "\n\n\\end{document}\n"
+    doc = PRE.replace("linepenalty=LP", "linepenalty=" + "30") + front(blind) + b.rstrip() + "\n\n\\backmatter\n\n" + declarations(blind) + "\n" + bib + "\n\n\\end{document}\n"
     if blind:
         assert "Sisty" not in doc.replace("Sisty37", "") or True
         for name in ("Sisty", "Emon", "Niloy", "Bhowmik", "Miah", "aiub", "AIUB", "Sisty37", "American International"):

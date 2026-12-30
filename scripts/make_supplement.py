@@ -98,7 +98,7 @@ def s1():
     rows = rows[:-1]
     out.append(table("Leakage of image-level test images (\\%): lesion with training images in the same client, only in "
                      "another client, or only in the validation fold (temperature scaling only). Lesion-grouped "
-                     f"re-splits: maximum leakage {100 * a['leakage_lesion_resplits_max']:.1f}\\%. The leakage rate of Table~2 of the paper "
+                     f"re-splits: maximum leakage {100 * a['leakage_lesion_resplits_max']:.1f}\\%. The leakage rate of Table~3 of the paper "
                      "is the sum of the same-client and other-client-only columns (computed before rounding), e.g.\\ 65.8 + 0.1 = 65.9\\% "
                      "(official) and 59.4 + 0.1 = 59.5\\% (re-splits).", "tab:s1leak", "llrrrr",
                      "Split & Client & Test img. & Same client & Other client only & Validation only", rows))
@@ -1033,17 +1033,17 @@ def s27():
 def s28():
     items = [(1, "Title or abstract: AI method identified", "Title, Abstract"), (2, "Structured summary", "Abstract"),
              (3, "Background and intended role", "1, 1.1"), (4, "Aims and hypotheses", "1.2, 3.1"),
-             (5, "Prospective or retrospective", "Retrospective analysis of public datasets (3.2)"), (6, "Study goal", "3.1, Table 1"),
+             (5, "Prospective or retrospective", "Retrospective analysis of public datasets (3.2)"), (6, "Study goal", "3.1, Table 2"),
              (7, "Data sources", "3.2, Data availability"), (8, "Inclusion and exclusion criteria", "3.2, 3.8, S20"),
              (9, "Preprocessing", "3.2, 3.4, S2"), (10, "Selection of data subsets", "3.2, 3.3"),
              (11, "De-identification", "Done by the dataset providers"), (12, "Missing data", "3.2 (every image has a lesion identifier); no imputation"),
              (13, "Image acquisition protocol", "Not reported per image by the sources; clients described in 3.2"),
-             (14, "Reference standard, how obtained", "Dataset labels as released; see the cited dataset papers"),
-             (15, "Reference standard, rationale and limits", "Not reassessed; label mapping in 3.2 and S20"),
+             (14, "Reference standard, how obtained", "Dataset labels as released (3.2); see the cited dataset papers"),
+             (15, "Reference standard, rationale and limits", "Labels not re-verified (3.2); label mapping in 3.2 and S20"),
              (16, "Annotators", "Not applicable (no new annotation)"), (17, "Test-set annotation", "Not applicable (no new annotation)"),
              (18, "Rater variability", "Not available for the released labels"), (19, "Assignment to partitions", "3.3"),
              (20, "Level of disjointness", "Lesion; patient for PAD-UFES-20; patient sensitivity analysis for HIBA (3.2, 3.3, S26)"),
-             (21, "Test sample size", "Fixed by the datasets; no sample-size calculation; per-client sizes in Table 2"),
+             (21, "Test sample size", "Fixed by the datasets; no sample-size calculation; per-client sizes in Table 3"),
              (22, "Model description", "3.4, 3.5"), (23, "Software", "3.10, repository lock file"), (24, "Initialization", "3.4, S2"),
              (25, "Training details", "3.4, 3.5, S2"), (26, "Selection of the final model", "3.5 (fixed budgets, no selection on test data)"),
              (27, "Ensembling", "Not used"), (28, "Performance metrics", "3.6, 3.7"), (29, "Uncertainty", "3.9, S26"),
@@ -1051,7 +1051,7 @@ def s28():
              (32, "Internal testing", "4.3--4.8"), (33, "External testing", "4.9, S20"),
              (34, "Clinical trial registration", "Not applicable; protocol in the repository (3.9, S8)"),
              (35, "Numbers included and excluded", "3.2, S20"), (36, "Demographic and clinical characteristics", "Class counts in S1 and S20; demographics not analysed"),
-             (37, "Performance with uncertainty", "4.3--4.9, Tables 3--8"), (38, "Diagnostic performance estimates", "Balanced accuracy, class recall and coverage (4.3--4.9)"),
+             (37, "Performance with uncertainty", "4.3--4.9, Tables 4--9"), (38, "Diagnostic performance estimates", "Balanced accuracy, class recall and coverage (4.3--4.9)"),
              (39, "Failure analysis", "Class-conditional coverage (4.7, S13); held-out clients (4.8)"), (40, "Limitations", "5.7"),
              (41, "Implications for practice", "5.3--5.5"), (42, "Protocol", "3.9, S8, repository"), (43, "Availability", "Data and Code availability"),
              (44, "Funding", "Declarations")]

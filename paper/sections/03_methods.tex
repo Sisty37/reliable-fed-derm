@@ -73,6 +73,9 @@ lesion, VASC; squamous cell carcinoma, SCC). The six clients are acquisition sou
 BCN20000 (client~0), MSK (client~4) and four HAM10000 subsets, three of which (clients 1, 2 and 5) come from
 one Vienna institution with different devices. We therefore refer to them as clients rather than hospitals.
 Images were preprocessed with FLamby's procedure (shorter edge 224 pixels, colour constancy with power 6).
+We took the diagnostic labels as released and did not re-verify them. Not all are biopsy-proven: in HAM10000, histopathology
+supports just over half of the images, and the others rest on clinical follow-up, expert agreement or confocal imaging
+\cite{tschandl2018ham}.
 
 Lesion identifiers came from the HAM10000 metadata (clients 1, 2, 3 and 5) and the ISIC 2019 metadata
 (clients 0 and 4). Every image has a lesion identifier, none of which equals the image name, and no lesion
@@ -341,6 +344,6 @@ was checked against FLamby commit \texttt{edacf54}; federated training was simul
 split files with checksums, protocol versions, run logs, predictions and the scripts for every table and
 figure are available at \url{https://github.com/Sisty37/reliable-fed-derm}.
 
-Claude (Anthropic) was used to assist with analysis code, post hoc analyses, reference checking, and drafting and
-language editing, and Grammarly for grammar checking. The authors reviewed all code, results and text and take full
+Claude (Anthropic) was used for language polishing and drafting, and to assist with analysis code, post hoc analyses and
+reference checking. Grammarly was used for grammar checking. The authors reviewed all code, results and text and take full
 responsibility for the content.

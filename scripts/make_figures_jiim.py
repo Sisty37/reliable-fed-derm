@@ -521,7 +521,7 @@ CF = [("global", "Global", MUTED, "o"), ("fcp", "FCP", INK2, "D"), ("clientwise"
 def fig6():
     fig, axs = plt.subplots(1, 2, figsize=(DOUBLE, 2.45), sharey=True, gridspec_kw={"wspace": 0.08})
     for ax, (f, title, letter) in zip(axs, (("A", "Model A", "a"), ("B", "Model B", "b"))):
-        r = load("Presubmission_checks.json")["loco_rules"][f]           # 1,000 draws, the run behind Table 6
+        r = load("Presubmission_checks.json")["loco_rules"][f]           # 1,000 draws, the run behind Table 7
         off = np.linspace(-0.32, 0.32, len(CF))
         for (k, lab, col, mk), o in zip(CF, off):
             mean, q10 = np.array(r[k]["mean_coverage"]), np.array(r[k]["q10_per_client"])

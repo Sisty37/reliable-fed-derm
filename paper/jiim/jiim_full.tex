@@ -25,7 +25,7 @@
 \makeatletter
 \setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt plus 4pt}\setlength{\@fpbot}{0pt plus 1fil}
 \AtBeginDocument{\setlength{\intextsep}{12pt plus 2pt minus 3pt}\setlength{\textfloatsep}{14pt plus 2pt minus 3pt}%
-  \setlength{\floatsep}{12pt plus 2pt minus 2pt}\clubpenalty=300 \widowpenalty=300 \linepenalty=60
+  \setlength{\floatsep}{12pt plus 2pt minus 2pt}\clubpenalty=300 \widowpenalty=300 \linepenalty=30
   \@secpenalty=0 \@beginparpenalty=0 \@endparpenalty=0 \@itempenalty=0 }
 \makeatother
 % the figures sit next to this file (the journal does not accept subfolders)
@@ -54,21 +54,23 @@ held-out clients and three external datasets (7,184 lesions).
 \textbf{Results:} In the official split, 0.1--93\% of each client's test images had a sibling image in training.
 For federated averaging, balanced accuracy on the leaky test set exceeded the new-lesion estimate by 8.1 points
 (95\% confidence interval 4.7--11.2, splits held fixed). Most of this came from one client; without it,
-inflation was 2.1 points ($-1.7$ to 4.5). In the randomized experiment, sibling exposure raised balanced accuracy
+inflation was 2.1 points ({\unboldmath$-1.7$} to 4.5). In the randomized experiment, sibling exposure raised balanced accuracy
 by 9.1 points (5.5--12.3). A global conformal threshold left some clients at 0.72--0.83 mean coverage (target
 0.90). A per-client empirical-Bayes rule developed on the benchmark did not keep its advantage on external data.
 Without target labels, coverage ranged from 0.58 at a held-out client to 0.97 on an external dataset.
 \textbf{Conclusions:} Federated dermatology benchmarks should use lesion-grouped splits, or patient-grouped splits
 where identifiers exist, report reliability per client and confirm new methods on independent data.}
 
-\keywords{federated learning, data leakage, skin lesion classification, calibration, conformal prediction, benchmarking}
+\keywords{federated learning, data leakage, dermoscopy, algorithm validation, calibration, conformal prediction}
 
 \maketitle
 % ============================================================== 1. Introduction
 \section{Introduction}
 \label{sec:intro}
 
-Deep learning classifiers for dermoscopy images can match dermatologists on curated test sets
+In 2020, there were an estimated 325,000 new cases of cutaneous melanoma and 57,000 deaths from it
+\cite{arnold2022melanoma}. Dermoscopy detects melanoma more accurately than the naked eye \cite{dinnes2018dermoscopy}, and
+deep learning is increasingly studied as an aid to reading the images. Such classifiers can match dermatologists on curated test sets
 \cite{esteva2017dermatologist}, yet their performance often drops on unfamiliar data
 \cite{daneshjou2022disparities}. Because privacy rules frequently prevent institutions from pooling data,
 federated learning (FL), in which sites train a shared model without exchanging images, has become a central
@@ -95,15 +97,15 @@ grouped images by lesion (listed in Online Resource~1).
 \subsection{Motivation}
 \label{sec:motivation}
 
-Benchmark results determine which federated methods are adopted and how far their outputs are trusted. In
-dermoscopy, classifiers approach dermatologist-level accuracy on curated test sets but lose accuracy on
-unfamiliar data \cite{esteva2017dermatologist,daneshjou2022disparities}, so what matters clinically is
-performance on lesions a model has not seen. Lesion-level leakage can obscure this: a test image
+Benchmark results determine which federated methods are adopted and how far their outputs are trusted. What
+matters clinically is performance on lesions a model has not seen, and lesion-level leakage can obscure it: a test image
 whose lesion was also photographed for training may be partly recognized rather than diagnosed, and the accuracy,
 ranking and confidence measured on it describe familiar lesions \cite{kapoor2023leakage,varoquaux2022failures}.
 Because model selection and the use of individual predictions depend on these numbers and on calibrated
 uncertainty \cite{guo2017calibration,angelopoulos2023gentle}, an optimistic benchmark can carry over into
-deployment. These problems are amplified in FL. First, institutions acquire and curate lesions independently,
+deployment.
+
+These problems are amplified in FL. First, institutions acquire and curate lesions independently,
 so the number of images per lesion is heterogeneous \cite{kairouz2021advances,tan2023pfl}: in the official
 Fed-ISIC2019 split, 93\% of one client's test images have a sibling image in training, compared with 0.1\% in
 another (Section~\ref{sec:res-extent}; re-split rates in Figure~\ref{fig:leakage}b). Such differences can distort comparisons between methods that fit
@@ -172,27 +174,50 @@ irreproducible results in machine-learning-based science \cite{kapoor2023leakage
 arises when images from the same subject appear in both training and test sets: splitting histopathology
 slides at the tile level \cite{bussola2021tiles} and brain MRI volumes at the slice level
 \cite{yagis2021leakage} markedly overestimated classification performance compared with subject-level
-splits. Reviews of medical imaging studies describe this and other evaluation pitfalls
+splits. Some studies rule this out by design; one on radiation dermatitis, for example, always held out every scan
+of a patient together \cite{photiou2025dermatitis}. Reviews of medical imaging studies describe this and other evaluation pitfalls
 \cite{roberts2021pitfalls,varoquaux2022failures}. In dermatology, Cassidy et al.\ found duplicates across the
 yearly ISIC releases and proposed curated training and test sets \cite{cassidy2022isic}; Gr\"oger et al.\
 removed near-duplicates and other problems from six dermatology evaluation benchmarks
 \cite{groger2023reliable}; and Abhishek et al.\ showed that duplicates leaked across the splits of DermaMNIST
 and Fitzpatrick17k and released corrected partitions \cite{abhishek2025dermamnist}.
 
-Same-lesion leakage has recently been quantified for centralized training. On ISIC 2019, Kesimal and \"Ozcan found
-an internal macro-F1 that was 0.197 higher under image-level than under lesion-level splitting, whereas the two
-types of model differed by only 0.018 on a common lesion-disjoint test set \cite{kesimal2026leakage}. On HAM10000,
-Khan et al.\ measured 9.5 macro-F1 points more with an image-level split, and on PAD-UFES-20 a lesion-level split
-still scored 9.6 points higher than a patient-level split for one of their models \cite{khan2026boundaries}. In another
-audit of a HAM10000 pipeline, accuracy was 94.6\% with the original leaky split and 78.4\% with a lesion-level split; in
-its five-seed comparison of the same configuration under both protocols, the drop was about 11 points
-\cite{jamaludin2026integrity}. Similar audits have appeared for brain MRI,
+Same-lesion leakage has recently been quantified for centralized training on ISIC 2019 and HAM10000
+\cite{kesimal2026leakage,khan2026boundaries,jamaludin2026integrity}, and a public code project released in December 2026
+has measured it on Fed-ISIC2019 \cite{chauhan2026fedderm}. Table~\ref{tab:leakstudies} summarizes these results. Every
+study scored higher when images of one lesion could fall on both sides of the split. Two findings qualify this picture.
+On a common test set, the two types of model of Kesimal and \"Ozcan differed by only 0.018 in macro-F1
+\cite{kesimal2026leakage}. On PAD-UFES-20, a lesion-level split still scored 9.6 points higher than a patient-level split
+for one of the models of Khan et al.\ \cite{khan2026boundaries}. Similar audits have appeared for brain MRI,
 kidney CT and breast ultrasound \cite{uddin2026brain,ucar2026kidney,gundogdu2026ultrasound}. For Fed-ISIC2019 itself, a
 preprint on decentralized learning removed 6,102 training images whose lesion was also in the test set, without
-measuring the effect \cite{ma2026refer}, and a public code project released in December 2026 reports the same
-overall overlap as we do, counts per client, 65.4\% balanced accuracy on seen against 57.2\% on new lesions within the
-published split, and a lower accuracy on a lesion-disjoint split (50.9\% against 64.1\%) \cite{chauhan2026fedderm}. It has
-not been peer reviewed and does not include a randomized exposure experiment.
+measuring the effect \cite{ma2026refer}. The code project reports the same overall overlap as we do and, within the published split, a balanced accuracy of 65.4\% on
+seen against 57.2\% on new lesions. It has not been peer reviewed and does not include a randomized exposure experiment.
+
+\begin{table}[!t]
+\centering
+\caption{Earlier studies that compared scores with and without same-lesion overlap on dermoscopy data. Datasets, metrics and
+comparisons differ, so the differences should not be ranked against each other. BA: balanced accuracy.}
+\label{tab:leakstudies}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+\toprule
+Study & Data; training & Comparison & Reported difference \\
+\midrule
+Kesimal and \"Ozcan \cite{kesimal2026leakage} & ISIC 2019; centralized & Image-level vs.\ lesion-level split, ten models &
+Macro-F1 higher by 0.197 on the internal test sets, but by only 0.018 on a common lesion-disjoint test set \\
+\addlinespace
+Khan et al.\ \cite{khan2026boundaries} & HAM10000; centralized & Image-level vs.\ lesion-level split, several models &
+Macro-F1 higher by 9.5 points for one model (image-only); the gap varied by model \\
+\addlinespace
+Jamaludin and Kim \cite{jamaludin2026integrity} & HAM10000; centralized & Original split vs.\ lesion-level split &
+Accuracy about 11 points lower with the lesion-level split over five seeds; headline values 94.6\% vs.\ 78.4\% \\
+\addlinespace
+Chauhan \cite{chauhan2026fedderm} (code project) & Fed-ISIC2019; federated & Published split vs.\ lesion-disjoint split & BA 64.1\% vs.\ 50.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 We therefore do not claim to be the first to show this inflation. We ask how it is distributed across the
 clients of a federated benchmark, what sibling exposure does under randomization, whether leakage reorders federated
@@ -307,6 +332,9 @@ lesion, VASC; squamous cell carcinoma, SCC). The six clients are acquisition sou
 BCN20000 (client~0), MSK (client~4) and four HAM10000 subsets, three of which (clients 1, 2 and 5) come from
 one Vienna institution with different devices. We therefore refer to them as clients rather than hospitals.
 Images were preprocessed with FLamby's procedure (shorter edge 224 pixels, colour constancy with power 6).
+We took the diagnostic labels as released and did not re-verify them. Not all are biopsy-proven: in HAM10000, histopathology
+supports just over half of the images, and the others rest on clinical follow-up, expert agreement or confocal imaging
+\cite{tschandl2018ham}.
 
 Lesion identifiers came from the HAM10000 metadata (clients 1, 2, 3 and 5) and the ISIC 2019 metadata
 (clients 0 and 4). Every image has a lesion identifier, none of which equals the image name, and no lesion
@@ -601,8 +629,8 @@ was checked against FLamby commit \texttt{edacf54}; federated training was simul
 split files with checksums, protocol versions, run logs, predictions and the scripts for every table and
 figure are available at \url{https://github.com/Sisty37/reliable-fed-derm}.
 
-Claude (Anthropic) was used to assist with analysis code, post hoc analyses, reference checking, and drafting and
-language editing, and Grammarly for grammar checking. The authors reviewed all code, results and text and take full
+Claude (Anthropic) was used for language polishing and drafting, and to assist with analysis code, post hoc analyses and
+reference checking. Grammarly was used for grammar checking. The authors reviewed all code, results and text and take full
 responsibility for the content.
 % ============================================================== 4. Results
 \section{Results}
@@ -1140,19 +1168,45 @@ guarantees under shift \cite{tibshirani2019covariate,barber2023beyond}. Recalibr
 but here only with sets of four to five of six classes, and it cannot make an unsuitable model useful. Marginal coverage can also
 hide class-conditional failures \cite{lu2022fair}.
 
-\subsection{Practical use}
+\subsection{Clinical relevance and practical use}
 
-The findings translate into checks at three points. When a dataset is released or a benchmark is built, the group identifier (patient or lesion) should be published, the split should respect it, and the leakage rate of
-any image-level split should be reported per source. The audit tool in our repository
-(\texttt{scripts/leakage\_audit.py}) computes these rates from a table with image, client, fold and group columns. We
+A score inflated by repeated lesions partly describes lesions the model has already seen, whereas a patient presents with
+a new one. With a single global threshold and a 90\% target, the worst-covered clients had a mean coverage of 0.72--0.83, so
+the correct diagnosis was missing from 17--28\% of prediction sets instead of 10\%. The study was retrospective and
+involved no clinicians or patient outcomes, so it supports checks before clinical use, not clinical use itself.
+
+Table~\ref{tab:checklist} turns the findings into checks at three points. For the first, the audit tool in our repository
+(\texttt{scripts/leakage\_audit.py}) computes leakage rates from a table with image, client, fold and group columns. We
 checked it on the official split of all 23,247 images, where it reproduced the leakage rate of every client in
 Table~\ref{tab:dataset} exactly.
-When a federation is set up, each site should check for repeated patients or lesions before local splits are made,
-fit temperature and conformal thresholds on data grouped like the test data, and report accuracy, calibration
-and coverage per client with their uncertainty. When an external model is considered for a site, its thresholds should
-not be assumed to transfer: a labelled local sample, drawn by patient, is needed to calibrate and to check coverage,
-and a rule or model developed on one benchmark should be confirmed on data not used to design it
-\cite{collins2024tripodai}.
+
+\begin{table}[!htb]
+\centering
+\caption{Checks that follow from the audit. A group is a patient where identifiers exist and a lesion otherwise.}
+\label{tab:checklist}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.73\textwidth}@{}}
+\toprule
+When & What to check \\
+\midrule
+A dataset is released or a benchmark is built &
+1. Publish the group identifier. \newline
+2. Make the split respect it. \newline
+3. Report the leakage rate of any image-level split for each source. \\
+\addlinespace
+A federation is set up &
+4. Look for repeated patients or lesions at each site before making local splits. \newline
+5. Fit temperature and conformal thresholds on data grouped like the test data. \newline
+6. Report accuracy, calibration and coverage per client, with their uncertainty. \\
+\addlinespace
+An external model is considered for a site &
+7. Do not assume that its thresholds transfer. \newline
+8. Draw a labelled local sample by patient to calibrate and to check coverage. \newline
+9. Confirm a rule or model developed on one benchmark on data not used to design it \cite{collins2024tripodai}. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Value of a fixed protocol and negative results}
 
@@ -1260,9 +1314,19 @@ Project administration. Md. Saef Ullah Miah: Writing – review \& editing, Supe
 manuscript.
 
 \bmhead{Use of generative AI}
-See Section~\ref{sec:impl}.
+For language polishing Claude has been used. Grammarly was used for grammar checking. Claude also assisted with drafting, analysis code, post hoc analyses and reference checking (Section~\ref{sec:impl}).
 
 \begin{thebibliography}{99}
+
+\bibitem{arnold2022melanoma}
+Arnold M, Singh D, Laversanne M, Vignat J, Vaccarella S, Meheus F, et~al.
+\newblock Global burden of cutaneous melanoma in 2020 and projections to 2040.
+\newblock JAMA Dermatology. 2022;158(5):495--503.
+
+\bibitem{dinnes2018dermoscopy}
+Dinnes J, Deeks JJ, Chuchu N, Ferrante di Ruffano L, Matin RN, Thomson DR, et~al.
+\newblock Dermoscopy, with and without visual inspection, for diagnosing melanoma in adults.
+\newblock Cochrane Database of Systematic Reviews. 2018;12:CD011902.
 
 \bibitem{esteva2017dermatologist}
 Esteva A, Kuprel B, Novoa RA, Ko J, Swetter SM, Blau HM, et~al.
@@ -1479,6 +1543,12 @@ Yan S, Yu Z, Primiero C, et~al.
 \newblock A multimodal vision foundation model for clinical dermatology.
 \newblock Nature Medicine. 2025;31(8):2691--2702.
 
+\bibitem{photiou2025dermatitis}
+Photiou C, Cloconi C, Strouthos I.
+\newblock Feature-based vs. deep-learning fusion methods for the in vivo detection of radiation dermatitis using
+  optical coherence tomography, a feasibility study.
+\newblock Journal of Imaging Informatics in Medicine. 2025;38(2):1137--1146.
+
 \bibitem{kesimal2026leakage}
 Kesimal K, {\"O}zcan H.
 \newblock Quantifying performance inflation from same-lesion data leakage in skin lesion classification: a paired
@@ -1496,6 +1566,12 @@ Jamaludin MRA, Kim CS.
 \newblock Evaluation integrity in hybrid quantum-classical skin lesion classification: a data-leakage audit and
   lesion-level correction on {HAM10000}.
 \newblock IEEE Access. 2026;14:101415--101428.
+
+\bibitem{chauhan2026fedderm}
+Chauhan H.
+\newblock {FedDerm}: training a skin lesion model across six hospitals without sharing images [software].
+\newblock GitHub; 2026 [cited 2026 Dec 30].
+\newblock Available from: \url{https://github.com/hardikchauhan21/fed-derma}.
 
 \bibitem{uddin2026brain}
 Nasir~Uddin AM, Ferdouse KM.
@@ -1521,12 +1597,6 @@ Gundogdu S, Elverici E, Karabekmez LG, Bekin~Sar{\i}kaya PZ, Camur E, Gundogdu E
 Ma Y, Wang C, Zhang Q.
 \newblock Learning to refer: inference-time collaboration in decentralized federated learning.
 \newblock arXiv [Preprint]; 2026. arXiv:2610.26800.
-
-\bibitem{chauhan2026fedderm}
-Chauhan H.
-\newblock {FedDerm}: training a skin lesion model across six hospitals without sharing images [software].
-\newblock GitHub; 2026 [cited 2026 Dec 30].
-\newblock Available from: \url{https://github.com/hardikchauhan21/fed-derma}.
 
 \bibitem{naeini2015ece}
 Naeini MP, Cooper GF, Hauskrecht M.
