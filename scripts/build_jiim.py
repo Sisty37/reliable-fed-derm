@@ -61,7 +61,7 @@ def _cut(body, label, env):
     blk = re.sub(r"^\\begin\{" + env + r"\*?\}(\[[^\]]*\])?", lambda _m: "\\begin{" + env + "}[OPT]", body[i:j], count=1)
     blk = re.sub(r"\\end\{" + env + r"\*?\}$", lambda _m: "\\end{" + env + "}", blk)
     return body[:i] + body[j:], blk
-# floats stay inside their section (placeins[section]); no barrier per subsection, which left half-empty pages
+# no float barriers: they left half-empty pages
 body = body.replace("[htbp]", "[!htbp]")
 body = body.replace("\\section{Materials and methods}", "\\section{Materials and Methods}")
 body = body.replace("\\section{Conclusion}", "\\section{Conclusions}")
@@ -172,7 +172,17 @@ PRE = r"""%% Journal of Imaging Informatics in Medicine (Springer Nature), Sprin
 \usepackage{algorithm}%
 \usepackage{algorithmicx}%
 \usepackage{algpseudocode}%
-\usepackage[section]{placeins}% keep floats in their own section
+% page layout: large floats may share a page with text, less space around them, and no preference for ending a page
+% before a heading, so that no page is left partly empty
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.85}
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt plus 4pt}\setlength{\@fpbot}{0pt plus 1fil}
+\AtBeginDocument{\setlength{\intextsep}{12pt plus 2pt minus 3pt}\setlength{\textfloatsep}{14pt plus 2pt minus 3pt}%
+  \setlength{\floatsep}{12pt plus 2pt minus 2pt}\clubpenalty=300 \widowpenalty=300 \linepenalty=LP
+  \@secpenalty=0 \@beginparpenalty=0 \@endparpenalty=0 \@itempenalty=0 }
+\makeatother
 % the figures sit next to this file (the journal does not accept subfolders)
 \graphicspath{{./}{figures/}}
 
@@ -194,7 +204,7 @@ def place_fig1(blind):
 for blind in (False, True):
     b = place_fig1(blind)
     b = b if not blind else b.replace(REPO, ANON)
-    doc = PRE + front(blind) + b.rstrip() + "\n\n\\backmatter\n\n" + declarations(blind) + "\n" + bib + "\n\n\\end{document}\n"
+    doc = PRE.replace("linepenalty=LP", "linepenalty=" + ("200" if blind else "60")) + front(blind) + b.rstrip() + "\n\n\\backmatter\n\n" + declarations(blind) + "\n" + bib + "\n\n\\end{document}\n"
     if blind:
         assert "Sisty" not in doc.replace("Sisty37", "") or True
         for name in ("Sisty", "Emon", "Niloy", "Bhowmik", "Miah", "aiub", "AIUB", "Sisty37", "American International"):
