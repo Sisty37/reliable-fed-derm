@@ -1,0 +1,346 @@
+% ============================================================== 3. Materials and methods
+\section{Materials and methods}
+\label{sec:methods}
+
+\subsection{Study overview and research questions}
+\label{sec:overview}
+
+We trained federated, personalized, centralized and local models on the six clients of Fed-ISIC2019, once
+on image-level splits (the common practice) and once on lesion-grouped splits, and evaluated accuracy,
+calibration and conformal coverage both overall and for each client (Figure~\ref{fig:framework}). The study
+addressed four research questions:
+
+\begin{description}
+\item[RQ1] With a lesion-grouped split, how reliable are federated accuracy, calibration and conformal
+  coverage overall, per client, on unseen clients, on external dermoscopy datasets and on smartphone images?
+\item[RQ2] How unevenly is lesion leakage distributed across the clients, and how much does it change
+  apparent accuracy, method rankings, calibration and coverage?
+\item[RQ3] Does personalization improve per-client results under a lesion-grouped split, and do local and
+  personalized models show the largest apparent gain from leakage (hypothesis H3b)?
+\item[RQ4] Can a client-specific conformal threshold that borrows strength from the other clients reduce
+  low-coverage calibration draws in small clients without enlarging prediction sets?
+\end{description}
+
+Table~\ref{tab:experiments} lists the experiments. Confirmatory tests followed the protocol version fixed before
+the corresponding runs (Section~\ref{sec:prereg}); all other analyses are labelled as secondary, post hoc or
+exploratory. Two planned items are not part of this paper: the optional experiment E4 was not run, and E0b, a reproduction of the
+data pipelines of an earlier HAM10000 study with simulated clients, did not concern Fed-ISIC2019; its results are in
+the repository.
+
+\begin{table}[!t]
+\centering
+\caption{Experiments. Seeds refer to split and training seeds, which share the same number except in E11.}
+\label{tab:experiments}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{8.6cm}ll@{}}
+\toprule
+ID & Question & Seeds & Status \\
+\midrule
+E0 & Does the pipeline reproduce the published benchmark? & 0--2 & Confirmatory \\
+E1 & How much does an image-level split inflate accuracy (three encoders)? & 0--2 & Primary \\
+E2 & Does the split type change the ranking of up to eight methods? & 0--4 & Descriptive \\
+E3 & How well calibrated are the models per client and on leaky test sets? & 0--4 & Descriptive \\
+E5 & Do federated conformal thresholds cover each client? & 0--4 & Confirmatory \\
+E6 & What happens at unseen clients and on smartphone images? & 0--2, 0--4 & Confirmatory \\
+E7 & Do personalized models help clients, and do they inflate more? & 0--4 & Confirmatory \\
+E8 & What does a sibling image in training do to the same test image? & 0--2 & Confirmatory \\
+E9 & Does head capacity explain the behaviour of the FedPer-style head? & 0--4 & Secondary \\
+E10 & Do thresholds hold on three external dermoscopy datasets? & 0--4 & Confirmatory \\
+E11 & Does inflation persist when split and training seeds are crossed? & $3\times3$ & Confirmatory \\
+E12 & Can thresholds transfer to a held-out client without its labels? & 0--2 & Exploratory \\
+E13 & Is the conformal lesion bootstrap valid? & 0 & Methodological \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{Fig2_framework}
+  \caption{Study framework: six Fed-ISIC2019 clients, image-level and lesion-grouped splits, federated
+  training with three encoders and up to eight methods, and four evaluation questions. Images: ISIC 2019
+  (CC-BY-NC 4.0).}
+  \label{fig:framework}
+\end{figure}
+
+\subsection{Datasets}
+\label{sec:data}
+
+\paragraph{Fed-ISIC2019} We used the Fed-ISIC2019 benchmark of FLamby \cite{flamby2022} (commit
+\texttt{edacf54}): 23,247 dermoscopy images from the ISIC 2019 challenge
+\cite{codella2018isic,tschandl2018ham,combalia2019bcn} with eight classes (melanoma, MEL; melanocytic nevus,
+NV; basal cell carcinoma, BCC; actinic keratosis, AK; benign keratosis, BKL; dermatofibroma, DF; vascular
+lesion, VASC; squamous cell carcinoma, SCC). The six clients are acquisition sources (Table~\ref{tab:dataset}):
+BCN20000 (client~0), MSK (client~4) and four HAM10000 subsets, three of which (clients 1, 2 and 5) come from
+one Vienna institution with different devices. We therefore refer to them as clients rather than hospitals.
+Images were preprocessed with FLamby's procedure (shorter edge 224 pixels, colour constancy with power 6).
+
+Lesion identifiers came from the HAM10000 metadata (clients 1, 2, 3 and 5) and the ISIC 2019 metadata
+(clients 0 and 4). Every image has a lesion identifier, none of which equals the image name, and no lesion
+carries two diagnoses; the data contain 11,847 lesions. Nine lesions have images in clients 1 and 2, so the per-client counts in
+Table~\ref{tab:dataset} sum to 11,856. Images per lesion range from one to 31 (median 1; 3.47 on average in
+client~0). No patient identifiers are available for all clients, so our splits are lesion-disjoint but not necessarily
+patient-disjoint.
+
+\inputtable{Table1_dataset}
+
+\paragraph{PAD-UFES-20} As a domain-shift stress test, we used PAD-UFES-20 \cite{pacheco2020pad}: 2,298
+smartphone photographs (not dermoscopy) from 1,373 patients. Its six diagnoses were mapped to Fed-ISIC2019
+classes (MEL$\to$MEL, NEV$\to$NV, BCC$\to$BCC, ACK$\to$AK, SEK$\to$BKL, SCC$\to$SCC), and probabilities were
+restricted to these six classes and renormalized before any metric or threshold, on source and target data
+alike. Because lesion numbers are reused across patients (250 numbers occur under two patients), all
+PAD-UFES-20 analyses were grouped by patient. This is a stress test of transfer to another modality, not an
+external validation. No model was trained on PAD-UFES-20.
+
+\paragraph{External dermoscopy datasets (E10)} For an independent test, we used three datasets that had not been
+used before protocol version 0.13: MILK10k \cite{tschandl2026milk10k,milk10k2025} (one image per lesion, five institutions without a
+per-image institution field, CC-BY-NC), the Hospital Italiano de Buenos Aires collection (HIBA)
+\cite{ricci2023hiba} (CC-BY) and Derm7pt \cite{kawahara2019derm7pt} (CC-BY-NC-SA). Each dataset was treated
+as one site, although MILK10k pools five institutions. Diagnoses were mapped to the eight classes by rules
+fixed in the protocol; other diagnoses, melanoma metastases and the Derm7pt categories ``lentigo'',
+``melanosis'' and ``miscellaneous'' were excluded. This yielded 5,123 MILK10k, 1,201 HIBA and 959 Derm7pt lesions (7,283 screened;
+Derm7pt has no AK or SCC). The 1,201 HIBA lesions come from only 589 patients, one of whom contributes 63; the
+primary analysis draws lesions, as pre-specified, and a post hoc sensitivity analysis separates calibration and
+evaluation by patient. The files we used give no patient identifiers for MILK10k and Derm7pt. In total, 99 MILK10k lesions with a near-duplicate in Fed-ISIC2019 were excluded
+(Section~\ref{sec:confirm}), which left 7,184 lesions for analysis. No model was trained or tuned on these datasets.
+
+\subsection{Data splits}
+\label{sec:splits}
+
+\emph{Official}: FLamby's fixed image-level split, used for reproduction (E0) and to report the benchmark's
+leakage. \emph{Image-level} re-splits: 20\% of each client's images form the test set, stratified by class,
+irrespective of lesion. \emph{Lesion-grouped} re-splits: 20\% of each client's lesions, with all their
+images, form the test set under class quotas; the nine lesions shared by two clients always remained in
+training. The training sets of the two split types differ by less than 1\% in images (about 16,700--16,800)
+but differ in lesions (about 9,350 versus 8,500). From E1 onwards, 10\% of each client's
+training lesions formed a validation fold, grouped by lesion, used only for temperature scaling. In image-level
+splits, 6.5\% of test images belong to a lesion that appears only in the validation fold; these were counted as
+new and examined in a sensitivity analysis. In E0--E10, the split seed and training seed of a run share the
+same number; E11 crosses them.
+
+For a model trained on an image-level split, a test image is \emph{leaked} if its lesion has images in the
+training set of any client and \emph{new} otherwise; a client's \emph{leakage rate} is the leaked share of its
+test images (Table~\ref{tab:dataset}; Figure~\ref{fig:leakage}b). Leakage through another client affected
+0.1\% of test images.
+
+\subsection{Models}
+\label{sec:models}
+
+\emph{Model A} is EfficientNet-B0 \cite{tan2019efficientnet} pretrained on ImageNet
+and fully fine-tuned, as in the FLamby baseline. \emph{Model A-frozen} uses the same network, frozen, with a
+federated linear head; it controls for fine-tuning but also differs in optimizer schedule, number of updates
+and the use of cached augmented views. \emph{Model B} is the frozen dermatology foundation model PanDerm-Base
+\cite{yan2025panderm}, a ViT-B/16 \cite{dosovitskiy2021vit} (checkpoint
+\texttt{panderm\_bb\_data6\_\allowbreak{}checkpoint-499.pth}; SHA-256 in the repository), with a federated head on
+the 768-dimensional CLS token. ISIC 2019, HAM10000, BCN20000 and PAD-UFES-20 are not listed among PanDerm's
+pretraining sources, although overlap could not be ruled out.
+
+For frozen encoders, embeddings were computed once for one plain view (FLamby's test transform; resized to
+224 pixels for PanDerm) and five augmented views per image with fixed seeds. Training draws one augmented
+view at random, whereas validation and test use the plain view. Embeddings were centred with a federatedly computed
+training mean. The number of local updates per round of the federated heads ($U=6{,}400$ steps of 64 images)
+was fixed per encoder by a pre-specified rule on seed~0 and used unchanged for all splits, seeds and methods.
+As in FLamby, every client performs the same number of local updates regardless of its size, which
+corresponds to about 46 passes over client~0's training data per round and about 1,300 for client~5; a post
+hoc equal-epoch control gave every client about 147 passes per round with the same total number of updates
+(Section~\ref{sec:res-mechanism}).
+
+\subsection{Federated and baseline methods}
+\label{sec:methods-fl}
+
+\emph{FedAvg} \cite{mcmahan2017fedavg}, \emph{FedProx} \cite{li2020fedprox} ($\mu=0.001$) and
+\emph{SCAFFOLD} \cite{karimireddy2020scaffold} learn one global model. \emph{FedBN} \cite{li2021fedbn} keeps
+batch-normalization weights local (model~A only); \emph{FedAvg-FT} fine-tunes the final FedAvg model for
+three local SGD steps per client, a pre-specified, untuned setting (1 to 100 steps in a post hoc control); and
+\emph{FedPer} \cite{arivazhagan2019fedper} keeps the classifier local. For model~B,
+where a local linear head would equal local training, FedPer used a two-layer head (768--256--8, ReLU) with a
+local output layer; because this head has more capacity, E9 trained FedAvg, pooled and local-only models
+with the same head. \emph{Pooled} training is the centralized reference, and \emph{local-only} trains one
+model per client.
+
+Federated training followed FLamby: 9 rounds of 100 local updates (model~A) or $U$ updates (frozen
+encoders), SGD with learning rate 0.01 and batch size 64, weighted focal loss \cite{lin2017focal}
+($\gamma=2$) with FLamby's fixed class weights, and aggregation weighted by training images.
+Batch-normalization running statistics remain with each client, and the global model~A was evaluated as the copy held by
+the first participating client (FLamby's convention). This is client~0 (client~1 when client~0 is held out), the client that drives most of the
+inflation (Section~\ref{sec:res-leakage}). The frozen encoders do not use client-specific statistics and serve as a
+control for this choice. Pooled and local-only models used Adam
+\cite{kingma2015adam} (learning rate $5\times10^{-4}$, 20 epochs); these benchmark differences make them
+operational references rather than matched controls. No hyper-parameter was tuned on a test set. Model~A
+FedAvg was also trained for 27 rounds, because an under-trained model may understate the effect of leakage. For RQ1, LOCO
+FedAvg models were trained on five clients and evaluated on all six (seeds 0--2, models A and B).
+
+\paragraph{Randomized sibling exposure (E8)} To estimate the effect of a sibling image in training on the
+\emph{same} test images, E8 used the lesion-grouped splits of seeds 0--2. Each test lesion with at least two
+test images (about 1,000 per seed) contributed one random \emph{target} image; its other images were its
+\emph{siblings}. Target lesions were randomized into two groups, stratified by client and class and paired
+by number of siblings. In arm~1 the siblings of group~1 were added to training and those of group~2 removed;
+arm~2 did the reverse. Every target image is therefore predicted once with and once without its siblings, by
+models with the same recipe and seed, and the training sets differed by less than 0.2\% in size. The contrast
+estimates the effect of exposure under this complementary allocation rather than that of one target's
+siblings in isolation, and its intervals condition on the fitted models and allocations. E8 trained FedAvg, FedPer,
+pooled and local-only models (models A and B) and FedAvg, pooled and local-only models (A-frozen).
+
+\subsection{Evaluation metrics}
+\label{sec:metrics}
+
+\paragraph{Accuracy} Balanced accuracy (BA), the mean of per-class recalls over the classes present, was
+computed on the pooled test set (FLamby's metric) and as the mean of the six per-client values.
+
+\paragraph{Apparent leakage inflation} For a model trained on an image-level split,
+\begin{equation}
+  \Delta_{\text{app}} = \mathrm{BA}_{\text{full}} - \widetilde{\mathrm{BA}}_{\text{new}},
+  \label{eq:inflation}
+\end{equation}
+that is, the BA on the full test set minus a standardized BA on its new-lesion subset. In plain words, the same
+model is scored once on all test images and once only on images of lesions it has not seen. With $r_{c,k}$ the recall of
+class $k$ among new-lesion test images of client $c$ and $N_{c,k}$ the number of all test images of class
+$k$ in client $c$, $\widetilde{\mathrm{BA}}_{\text{new}}$ is the mean over classes of
+$\sum_c N_{c,k} r_{c,k}/\sum_c N_{c,k}$, over clients with new-lesion images of class $k$; classes with fewer
+than five new-lesion images are dropped from both terms (restricting the full term to the same cells changed
+inflation by at most 0.6 points). $\Delta_{\text{app}}$ is an observational contrast: it
+can reflect differences in difficulty or multiplicity between leaked and new lesions, and it grows
+mechanically with the leakage rate. We therefore also report the \emph{retrained-split difference} (image-level model on
+its own test set minus lesion-grouped model on its own) and the \emph{exposure effect} of E8 (BA of target
+images with minus without their siblings in training). For H3b, inflation was computed within each client
+without standardization.
+
+\paragraph{Rankings} Methods were ranked by mean BA over five seeds per split type and compared with
+Kendall's $\tau_b$. To separate leakage from training noise, the agreement of single-seed rankings across
+split types (25 seed pairs) was compared with a noise floor, the agreement of single-seed rankings from
+different seeds within one split type.
+
+\paragraph{H3b} H3b was assessed as the mean inflation of the local and personalized methods (local-only, FedAvg-FT, FedBN and
+FedPer for model~A; local-only, FedAvg-FT and FedPer for model~B) minus that of FedAvg, over clients 0, 2
+and 3 weighted by new-lesion counts. These clients were fixed in protocol version 0.8, before any training,
+as the clients with substantial leakage and enough new-lesion test images (182, 185 and 229). A secondary,
+descriptive dose--response analysis related per-client inflation to the leakage rate by weighted least
+squares.
+
+\paragraph{Calibration} We report top-label ECE with 15 equal-width bins
+\cite{naeini2015ece,guo2017calibration}, class-wise ECE \cite{kull2019beyond}, NLL and Brier score
+\cite{brier1950}, overall and per client. Each client fitted a temperature on its validation lesions, and the
+global temperature, used by all methods, was their image-weighted mean, which requires no exchange of logits
+(the NLL-optimal pooled temperature served as a sensitivity analysis). Because binned ECE is biased upwards
+in small samples, new-lesion versus full-set contrasts were also computed against size- and
+composition-matched random subsets (200 draws), and NLL and Brier score against the reweighted full set. For
+model~A FedAvg we also evaluated Monte Carlo dropout \cite{gal2016dropout} (20 passes, $p=0.2$).
+
+\subsection{Federated conformal prediction}
+\label{sec:conformal}
+
+\paragraph{Scores, sets and data} With temperature-scaled probabilities $\hat p(y\mid x)$ we used the LAC
+score $s(x,y)=1-\hat p(y\mid x)$ \cite{sadinle2019lac} (primary) and the non-randomized APS score
+\cite{romano2020aps}; for a threshold $q$ the prediction set is $C(x)=\{y: s(x,y)\le q\}$, with target
+coverage $1-\alpha=0.9$ (also 0.8 and 0.95) \cite{angelopoulos2023gentle}. Each client's lesion-grouped test
+set served as a pool: in each of 100 draws its lesions were split at random into calibration and evaluation
+halves. These pools were held out from training but were used to evaluate several methods. Because images of
+one lesion are correlated, we partitioned by lesion. Image-level exchangeability cannot be assumed
+\cite{lee2023hierarchical,dunn2022hierarchical}, so we treat coverage as an empirical quantity and, as a
+sensitivity analysis, kept one random image per lesion in both halves.
+
+\paragraph{Thresholds} Let client $c$ have $m_c$ calibration images in $n_c$ lesions and $q_c$ be its own
+conformal quantile (the $\lceil (m_c+1)(1-\alpha)\rceil$-th smallest score). The main text compares four rules:
+\emph{global}, from pooled score histograms (1,000 bins) shared by the clients; \emph{client-wise}, $q_c$;
+\emph{FCP} \cite{lu2023fcp}, the pooled threshold with the rank correction of Lu et al.\ for the mixture of
+clients; and \emph{EB-ShrinkFCP}, described below. Global and FCP thresholds target the mixture of clients, not
+each client. Three further rules are reported in Online Resource~1: a sample-weighted mean of the $q_c$; ShrinkFCP, the
+rule pre-specified for RQ4, which shrinks $q_c$ towards the global threshold with a fixed weight; and a post hoc
+label-shift-weighted threshold \cite{podkopaev2021labelshift,plassier2023labelshift}. Personalized FCP
+\cite{min2025pfcp}, listed in the protocol, was not implemented, because it trains additional models per client and assumes
+independent samples.
+
+\paragraph{EB-ShrinkFCP} Client-wise thresholds are noisy in small clients, and shrinking them towards the global
+threshold imports its bias when a client's scores are genuinely shifted. EB-ShrinkFCP estimates how much the clients
+differ beyond sampling noise and shrinks only by that much, using normal-means empirical Bayes
+\cite{efron1975stein} with the DerSimonian--Laird estimator \cite{dersimonian1986meta}. Each client shares its
+quantile $q_c$ and a variance estimate $\sigma_c^2$ derived from the spread of its order statistics, widened for
+repeated images of a lesion. The server returns
+\begin{equation}
+  \hat q_c = w_c\,q_c + (1-w_c)\,\bar q, \qquad w_c=\frac{\tau^2}{\tau^2+\sigma_c^2},
+  \label{eq:eb}
+\end{equation}
+with between-client variance $\tau^2$ and precision-weighted mean $\bar q$. The rule has no tuned parameter, but
+shrinkage removes the split-conformal guarantee of client-wise thresholds, so its per-client coverage was assessed
+empirically. The full algorithm is given in Online Resource~1.
+
+\paragraph{RQ4 metric} Client-wise calibration gives each client about 90\% coverage on average, so the
+remaining risk for small clients lies in unfavourable calibration draws. For each model and client we took the
+10th percentile of evaluation coverage over the calibration draws (q10), then the minimum over clients, and averaged
+this \emph{worst-client q10} over models. q10 also contains evaluation noise (in client~5, one image corresponds to about
+2.3 coverage points), and gains are paired on the same draws. The protocol fixed 100 draws; the LOCO results in
+the text and in Table~\ref{tab:conformal} use 1,000.
+
+\paragraph{LOCO and smartphone evaluation} For test~5b, each of the 18 LOCO models per encoder scored all six
+clients, including the held-out one, and thresholds were calibrated as above. The held-out client is unseen
+during training, but its labels enter temperature scaling and conformal calibration; this is therefore
+target-assisted calibration rather than zero-label transfer (the label-free counterpart is E12). On PAD-UFES-20, thresholds were either
+transferred from the Fed-ISIC2019 test scores or recalibrated on half of the patients (100 draws),
+representing deployment without and with labelled target data.
+
+\subsection{Independent confirmation and robustness analyses (protocol v0.13)}
+\label{sec:confirm}
+
+\paragraph{E10: external datasets} The lesion-grouped FedAvg models A and B (seeds 0--4) were applied unchanged
+to the external datasets with the global temperature of E5. Each dataset joined a federation of the six
+clients as a new site; the clients' test sets served as calibration data, with $n\in\{0,25,50,100,200\}$ labelled
+lesions drawn at random (500 draws per site, model, seed and budget); coverage was measured on its other
+lesions. With $n>0$ we compared the global, local (client-wise) and EB-ShrinkFCP thresholds; with $n=0$,
+three label-free thresholds: the source-pooled quantile, the EB prior mean $\bar q$, and label-shift-weighted
+prediction \cite{podkopaev2021labelshift} with the class prior estimated by expectation--maximization
+\cite{saerens2002adjusting}. \emph{H10} (LAC, $\alpha=0.1$, $n=50$) required, for each model, a worst-case
+gain (q10 of EB-ShrinkFCP minus that of the better of global and local) above zero in every dataset and of at
+least 2 points on average, a set size at most 10\% larger than the reference's and a mean coverage of at
+least 0.89. H10 is decided by replication across datasets rather than by an interval. \emph{H12} classifies a
+label-free threshold as failing if its mean coverage is below 0.85.
+
+Lesions were excluded if their PanDerm similarity to any Fed-ISIC2019 image exceeded 0.937, the 99th percentile of
+the nearest different-lesion similarity within Fed-ISIC2019. This rule replaced the pre-specified threshold (0.379), which would have
+flagged every external lesion; it was fixed from embedding similarities alone, before any external label or
+prediction was analysed, and results without exclusions are reported as a sensitivity analysis.
+
+\paragraph{E11, E12 and E13} E11 crossed split seeds 0--2 with training seeds 0--2 for FedAvg models A,
+A-frozen and B on both split types (36 new runs) and decomposed inflation, BA, ECE and the EB-ShrinkFCP gain
+by two-way analysis of variance; the pre-specified rule required an inflation of at least 2 points in all
+nine combinations for model~A. E12 recomputed the LOCO conformal analysis without any label of the held-out
+client, with the three label-free thresholds of E10 (exploratory). E13 checked the conformal lesion bootstrap
+by subsampling the seed-0 LOCO pools.
+
+\subsection{Protocol, pre-specified tests and statistical analysis}
+\label{sec:prereg}
+
+The protocol specified the research questions, splits, models, metrics and success criteria before the
+corresponding experiments \cite{nosek2018preregistration}. It was not deposited in an external registry but was
+version-controlled and tagged in a git repository. Versions 0.1--0.10 preceded all experiments, and versions
+0.11--0.13 added tests after earlier results were known but before the corresponding models or external
+predictions existed; Online Resource~1 gives the full chronology with commits and dates. The pre-specified tests (Table~\ref{tab:scorecard}) were a pipeline check (Gate~1; model~A FedAvg pooled
+BA on the official split no more than 0.05 from the FENDA-FL baseline of 0.657 \cite{tavakoli2024fendafl}); the primary
+outcome (Gate~2; model~A FedAvg inflation of at least 2 points with the 95\% interval above zero); H3b;
+RQ4 (ShrinkFCP raises the worst-client q10 by at least 2 points over the better of global and client-wise
+calibration, with the interval above zero, a set size at most 10\% larger and every client's mean coverage
+at least 0.89, for each of models A and B); 5b (the same for EB-ShrinkFCP on the LOCO models); the
+PAD-UFES-20 transfer rule (failure if coverage is below $1-\alpha$ with the interval excluding it); E8 (an
+exposure effect of at least 2 points with the interval above zero); E11; H10; and H12. Gate~2 is the single
+primary outcome; the other tests are secondary and not corrected for multiplicity.
+
+Unless stated otherwise, intervals are 95\% percentile intervals from a lesion-level cluster bootstrap
+\cite{field2007cluster} (2,000 replicates; 1,000 for calibration contrasts), with the trained models fixed
+and seeds averaged inside each replicate; they reflect test-sample uncertainty, not retraining variability.
+The pre-specified lesion bootstrap for the conformal tests was invalid because copies of a resampled lesion could
+enter both halves, and a corrected bootstrap gave intervals that were too wide (E13). We therefore base conformal
+conclusions on replication across models and external datasets; the original outcomes are given in Online
+Resource~1. PAD-UFES-20 intervals resample patients. Intervals over splits are t-intervals on split-level means. No deviation from the protocol
+changed a pre-specified test criterion; all deviations, including the replaced exclusion rule of E10, are listed in
+Online Resource~1.
+
+\subsection{Implementation}
+\label{sec:impl}
+
+All models were trained in PyTorch 2.5.1 \cite{paszke2019pytorch} on one laptop GPU (NVIDIA RTX 4050,
+6\,GB) with mixed precision, using a re-implementation of FLamby's Fed-ISIC2019 pipeline whose configuration
+was checked against FLamby commit \texttt{edacf54}; federated training was simulated on one machine. Code,
+split files with checksums, protocol versions, run logs, predictions and the scripts for every table and
+figure are available at \url{https://github.com/Sisty37/reliable-fed-derm}.
+
+Claude (Anthropic) was used to assist with analysis code, post hoc analyses, reference checking, and drafting and
+language editing, and Grammarly for grammar checking. The authors reviewed all code, results and text and take full
+responsibility for the content.

@@ -1,0 +1,17 @@
+\abstract[Abstract]{\textbf{Background:} Fed-ISIC2019, a widely used federated skin lesion benchmark, assigns
+images rather than lesions to training and test sets, and reliability for individual clients is rarely reported.
+\textbf{Methods:} We audited its six clients (23,247 dermoscopy images) with image-level and lesion-grouped
+splits, three encoders and up to eight training methods under a version-controlled protocol. We measured
+test-set inflation, randomized sibling exposure, and evaluated per-client calibration and conformal coverage on
+held-out clients and three external datasets (7,184 lesions).
+\textbf{Results:} In the official split, 0.1--93\% of each client's test images had a sibling image in training.
+For federated averaging, balanced accuracy on the leaky test set exceeded the new-lesion estimate by 8.1 points
+(95\% confidence interval 4.7--11.2, splits held fixed). Most of this came from one client; without it,
+inflation was 2.1 points ($-1.7$ to 4.5). In the randomized experiment, sibling exposure raised balanced accuracy
+by 9.1 points (5.5--12.3). A global conformal threshold left some clients at 0.72--0.83 mean coverage (target
+0.90). A per-client empirical-Bayes rule developed on the benchmark did not keep its advantage on external data.
+Without target labels, coverage ranged from 0.58 at a held-out client to 0.97 on an external dataset.
+\textbf{Conclusions:} Federated dermatology benchmarks should use lesion-grouped splits, or patient-grouped splits
+where identifiers exist, report reliability per client and confirm new methods on independent data.}
+
+\keywords{federated learning, data leakage, skin lesion classification, calibration, conformal prediction, benchmarking}
