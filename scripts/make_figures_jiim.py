@@ -635,134 +635,147 @@ def fig7():
 
 # ---------------------------------------------------------------- Fig. 2 study framework (with real thumbnails)
 def fig_framework():
-    """Study framework, laid out for PLOS (all text >= 8 pt at 7.16 in): stages 1-3 on top, stage 4 below."""
-    sib, _, per_center = schematic_images()
+    """Study framework: clients, split types and federated training on top, the four evaluation questions below."""
+    sib, others, per_center = schematic_images()
     S = [lesion_img(n) for n in sib]
+    O = [lesion_img(n) for o in others for n in o]
     W, Hin = DOUBLE, 5.02
     fig, ax = canvas(W, Hin)
-    H = 100 * Hin / W                                  # about 87 units; 8 pt text is about 1.6 units high
-    SOFT, PALE_V = "#f6f6f4", "#f1effc"
-    T1 = H - 0.4                                        # top of row 1
-    R1 = 43.0                                           # height of row 1
-    B1 = T1 - R1                                        # bottom of row 1
-    R2 = 25.0                                           # height of row 2 (stage 4)
-    T2, B2 = B1 - 1.0, B1 - 1.0 - R2
+    H = 100 * Hin / W                                  # about 70 units
+    SOFT, LINE, FS = "#f6f6f4", "#dcdbd4", 9
+    T1, R1, R2 = H - 0.3, 42.6, 25.8
+    T2 = T1 - R1 - 1.4
+    B2 = T2 - R2
 
     def stage(x, top, w, h, n, title):
         rbox(ax, x, top - h, w, h, fc=SOFT, ec="none", r=1.4)
-        ax.add_patch(plt.Circle((x + 2.4, top - 3.0), 1.5, fc=INK, ec="none", zorder=3))
-        ax.text(x + 2.4, top - 3.05, n, ha="center", va="center", fontsize=8, color="white", weight="bold", zorder=4)
-        ax.text(x + 4.8, top - 3.0, title, ha="left", va="center", fontsize=9, weight="bold")
+        ax.add_patch(plt.Circle((x + 2.7, top - 3.0), 1.6, fc=INK, ec="none", zorder=3))
+        ax.text(x + 2.7, top - 3.08, n, ha="center", va="center", fontsize=FS, color="white", weight="bold", zorder=4)
+        ax.text(x + 5.2, top - 3.0, title, ha="left", va="center", fontsize=10.5, weight="bold")
 
-    def flow(x0, x1, y):
-        ax.annotate("", xy=(x1, y), xytext=(x0, y),
-                    arrowprops=dict(arrowstyle="-|>", color=INK2, lw=1.1, mutation_scale=9), zorder=5)
+    def flow(p0, p1):
+        ax.annotate("", xy=p1, xytext=p0, zorder=6, arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.5, mutation_scale=11,
+                                                                    shrinkA=0, shrinkB=0))
 
     # 1 six clients
-    stage(0.3, T1, 20.6, R1, "1", "Six clients")
+    stage(0.3, T1, 20.8, R1, "1", "Six clients")
     for c, (img, n) in enumerate(per_center):
-        yy = T1 - 11.6 - c * 5.9
-        thumb(ax, lesion_img(img), 1.4, yy, 5.0, r=0.6)
-        ax.text(7.4, yy + 3.6, f"Client {c}", fontsize=8, weight="bold", va="center")
-        ax.text(7.4, yy + 1.4, f"{n:,} images", fontsize=8, color=INK2, va="center")
-    flow(21.0, 22.8, T1 - R1 / 2)
+        yy = T1 - 11.5 - c * 6.0
+        thumb(ax, lesion_img(img), 1.5, yy, 5.3, r=0.6)
+        ax.text(7.8, yy + 3.9, f"Client {c}", fontsize=FS, weight="bold", va="center")
+        ax.text(7.8, yy + 1.4, f"{n:,} images", fontsize=FS, color=INK2, va="center")
+    flow((20.9, T1 - R1 / 2), (23.2, T1 - R1 / 2))
 
-    # 2 split types
-    stage(22.9, T1, 23.0, R1, "2", "Two split types")
-    for k, (yy, col, t, sub) in enumerate(((T1 - 21.0, IMAGE, "Image-level", "siblings cross the split"),
-                                          (T1 - 37.4, LESION, "Lesion-grouped", "lesions kept whole"))):
-        rbox(ax, 23.9, yy, 21.0, 15.0, fc="white", ec=col, lw=0.9)
-        ax.text(34.4, yy + 13.8, t, ha="center", fontsize=8, weight="bold", color=col, va="top")
-        ax.text(34.4, yy + 11.4, sub, ha="center", fontsize=8, color=INK2, va="top")
-        ax.plot([34.4, 34.4], [yy + 1.0, yy + 8.6], color=AXIS, lw=0.7, ls=(0, (2, 1.5)))
-        ax.text(29.0, yy + 0.6, "train", ha="center", fontsize=8, color=MUTED, va="bottom")
-        ax.text(39.8, yy + 0.6, "test", ha="center", fontsize=8, color=MUTED, va="bottom")
+    # 2 split types: train on the left, test on the right
+    stage(22.9, T1, 23.6, R1, "2", "Two split types")
+    bh = 17.6
+    for k, (yy, col, t, sub) in enumerate(((T1 - 5.9 - bh, IMAGE, "Image-level", "siblings cross the split"),
+                                          (T1 - 6.9 - 2 * bh, LESION, "Lesion-grouped", "lesions kept whole"))):
+        rbox(ax, 23.9, yy, 21.6, bh, fc="white", ec=col, lw=1.1)
+        ax.text(34.7, yy + bh - 1.0, t, ha="center", fontsize=FS, weight="bold", color=col, va="top")
+        ax.text(34.7, yy + bh - 3.6, sub, ha="center", fontsize=FS, color=INK2, va="top")
+        ax.plot([34.7, 34.7], [yy + 1.0, yy + 10.8], color=AXIS, lw=0.8, ls=(0, (2, 1.5)))
+        ax.text(29.4, yy + 9.0, "train", ha="center", fontsize=FS, color=INK2, va="bottom")
+        ax.text(40.1, yy + 9.0, "test", ha="center", fontsize=FS, color=INK2, va="bottom")
         if k == 0:
-            thumb(ax, S[0], 25.0, yy + 3.4, 4.4, r=0.5)
-            thumb(ax, S[1], 29.8, yy + 3.4, 4.4, r=0.5)
-            thumb(ax, S[2], 37.6, yy + 3.4, 4.4, ec=IMAGE, lw=1.0, r=0.5)
-        else:
+            thumb(ax, S[0], 24.8, yy + 2.7, 4.5, r=0.5)
+            thumb(ax, S[1], 29.6, yy + 2.7, 4.5, r=0.5)
+            thumb(ax, S[2], 37.8, yy + 2.7, 4.5, ec=IMAGE, lw=1.2, r=0.5)
+        else:                                          # two other lesions in training, all of lesion L in the test set
+            thumb(ax, O[0], 24.8, yy + 2.7, 4.5, r=0.5)
+            thumb(ax, O[2], 29.6, yy + 2.7, 4.5, r=0.5)
             for j in range(3):
-                thumb(ax, S[j], 35.4 + j * 3.1, yy + 3.8, 2.9, ec=LESION, lw=0.7, r=0.4)
-    flow(45.1, 46.9, T1 - R1 / 2)
+                thumb(ax, S[j], 35.35 + j * 3.3, yy + 3.4, 3.1, ec=LESION, lw=0.9, r=0.4)
+    flow((46.3, T1 - R1 / 2), (48.6, T1 - R1 / 2))
 
     # 3 federated training: server and six clients, then encoders and methods
-    stage(47.0, T1, 52.7, R1, "3", "Federated training")
-    sx, sy = 73.3, T1 - 9.6
-    rbox(ax, sx - 9.0, sy - 2.3, 18.0, 4.6, fc=INK, ec="none", r=1.0, z=3)
-    ax.text(sx, sy, "Server: aggregate", ha="center", va="center", fontsize=8, color="white", weight="bold", zorder=4)
-    cxs = np.linspace(sx - 15.0, sx + 15.0, 6)
-    cy = T1 - 20.0
-    for c, x in enumerate(cxs):
-        ax.annotate("", xy=(sx + (x - sx) * 0.35, sy - 2.4), xytext=(x, cy + 3.9),
-                    arrowprops=dict(arrowstyle="<|-|>", color=AXIS, lw=0.7, mutation_scale=4), zorder=1)
-        rbox(ax, x - 1.8, cy, 3.6, 3.6, fc="white", ec=INK2, lw=0.8, r=0.6, z=3)
-        ax.text(x, cy + 1.8, f"{c}", ha="center", va="center", fontsize=8, weight="bold", zorder=4)
-    ax.text(48.4, T1 - 26.0, "Encoders", fontsize=8, weight="bold", va="top")
-    enc = [("A", "EfficientNet-B0, fine-tuned"), ("A-frozen", "EfficientNet-B0, frozen"), ("B", "PanDerm-Base, frozen")]
-    for k, (t, d) in enumerate(enc):
-        ax.text(48.4, T1 - 28.6 - k * 2.5, t, fontsize=8, weight="bold", va="top")
-        ax.text(56.2, T1 - 28.6 - k * 2.5, d, fontsize=8, color=INK2, va="top")
-    ax.text(76.4, T1 - 26.0, "Methods", fontsize=8, weight="bold", va="top")
-    ax.text(76.4, T1 - 28.6, "FedAvg · FedProx · SCAFFOLD\nFedBN · FedAvg-FT · FedPer\npooled · local-only",
-            fontsize=8, color=INK2, va="top", linespacing=1.45)
+    stage(48.3, T1, 51.4, R1, "3", "Federated training")
+    sx, sy = 74.0, T1 - 8.4
+    rbox(ax, sx - 10.0, sy - 2.2, 20.0, 4.4, fc=INK, ec="none", r=1.0, z=3)
+    ax.text(sx, sy - 0.05, "Server: aggregate", ha="center", va="center", fontsize=FS, color="white", weight="bold", zorder=4)
+    cy = T1 - 19.4
+    for c, x in enumerate(np.linspace(sx - 19.5, sx + 19.5, 6)):
+        ax.annotate("", xy=(sx + (x - sx) * 0.42, sy - 2.4), xytext=(x, cy + 4.2),
+                    arrowprops=dict(arrowstyle="<|-|>", color=MUTED, lw=0.9, mutation_scale=6), zorder=1)
+        rbox(ax, x - 2.0, cy, 4.0, 4.0, fc="white", ec=INK2, lw=0.9, r=0.7, z=3)
+        ax.text(x, cy + 1.95, f"{c}", ha="center", va="center", fontsize=FS, weight="bold", zorder=4)
+    ch = 20.6                                          # two cards: encoders and methods
+    yc = T1 - R1 + 1.0
+    rbox(ax, 49.1, yc, 23.0, ch, fc="white", ec=LINE, lw=0.8)
+    rbox(ax, 72.8, yc, 26.1, ch, fc="white", ec=LINE, lw=0.8)
+    ax.text(50.2, yc + ch - 1.0, "Encoders", fontsize=FS, weight="bold", va="top")
+    for k, (t, d) in enumerate((("A", "EfficientNet-B0,\nfine-tuned"), ("A-frozen", "EfficientNet-B0,\nfrozen"),
+                                ("B", "PanDerm-Base,\nfrozen"))):
+        yy = yc + ch - 4.3 - k * 5.4
+        ax.plot([50.2, 71.0], [yy + 0.55, yy + 0.55], color=LINE, lw=0.6)
+        ax.text(50.2, yy, t, fontsize=FS, weight="bold", va="top", color=BLUE)
+        ax.text(58.2, yy, d, fontsize=FS, color=INK2, va="top", linespacing=1.12)
+    ax.text(73.8, yc + ch - 1.0, "Methods", fontsize=FS, weight="bold", va="top")
+    for k, (t, d) in enumerate((("Global", "FedAvg · FedProx · SCAFFOLD"), ("Personalized", "FedBN · FedAvg-FT · FedPer"),
+                                ("Reference", "pooled · local-only"))):
+        yy = yc + ch - 4.3 - k * 5.4
+        ax.plot([73.8, 97.9], [yy + 0.55, yy + 0.55], color=LINE, lw=0.6)
+        ax.text(73.8, yy, t, fontsize=FS, weight="bold", va="top", color=BLUE)
+        ax.text(73.8, yy - 2.4, d, fontsize=8.6, color=INK2, va="top")
+    flow((74.0, T1 - R1 + 0.3), (74.0, T2 - 0.5))
 
     # 4 evaluation: four question tiles in one row
     stage(0.3, T2, 99.4, R2, "4", "Reliability evaluation")
-    tiles = [("RQ2", "Leakage inflation", "full minus new-lesion BA"), ("RQ1", "Calibration", "ECE per client"),
-             ("RQ1 · RQ4", "Conformal coverage", "per-client thresholds"), ("RQ3", "Personalization", "change per client")]
-    tw, th = 23.9, R2 - 6.4
-    for k, (rq, t, sub) in enumerate(tiles):
-        x0 = 1.3 + k * (tw + 0.6)
-        y0 = B2 + 1.0
-        hl = k == 2
-        rbox(ax, x0, y0, tw, th, fc=PALE_V if hl else "white", ec=VIOLET if hl else AXIS, lw=1.0 if hl else 0.7)
-        ax.text(x0 + 1.0, y0 + th - 0.9, rq, fontsize=8, color=VIOLET if hl else MUTED, va="top")
-        ax.text(x0 + 1.0, y0 + th - 3.3, t, fontsize=8, weight="bold", va="top")
-        ax.text(x0 + 1.0, y0 + 0.9, sub, fontsize=8, color=VIOLET if hl else INK2, va="bottom",
-                weight="bold" if hl else "normal")
-        gx, gy, gh = x0 + 1.4, y0 + 4.6, 7.0                     # glyph area
+    ax.text(98.4, T2 - 3.0, "per client · held-out clients · smartphone images · external datasets", ha="right", va="center",
+            fontsize=FS, color=INK2)
+    tiles = [("RQ2", "Leakage inflation", "full minus new-lesion BA", IMAGE), ("RQ1", "Calibration", "ECE per client", BLUE),
+             ("RQ1, RQ4", "Conformal coverage", "per-client thresholds", VIOLET),
+             ("RQ3", "Personalization", "change per client", AQUA)]
+    tw, th = 23.95, R2 - 6.6
+    for k, (rq, t, sub, col) in enumerate(tiles):
+        x0, y0 = 1.3 + k * (tw + 0.55), B2 + 1.0
+        rbox(ax, x0, y0, tw, th, fc="white", ec=LINE, lw=0.8)
+        ax.add_patch(plt.Rectangle((x0 + 1.1, y0 + th - 5.3), 0.55, 4.3, fc=col, ec="none", zorder=3))
+        ax.text(x0 + 2.5, y0 + th - 0.9, t, fontsize=FS, weight="bold", va="top")
+        ax.text(x0 + 2.5, y0 + th - 3.3, rq, fontsize=FS, color=INK2, va="top")
+        ax.text(x0 + tw / 2, y0 + 0.8, sub, fontsize=FS, color=INK2, va="bottom", ha="center")
+        gy, gh = y0 + 5.6, 7.4                                   # glyph area
         if k == 0:                                    # two bars: full vs new-lesion test set
-            for j, (v, col, lab) in enumerate(((0.95, IMAGE, "full"), (0.62, LESION, "new"))):
-                bx = gx + 1.0 + j * 6.0
-                ax.add_patch(plt.Rectangle((bx, gy), 4.0, gh * v, fc=col, ec="none"))
-                ax.text(bx + 2.0, gy - 0.3, lab, ha="center", va="top", fontsize=8, color=INK2)
-            ax.annotate("", xy=(gx + 12.6, gy + gh * 0.62), xytext=(gx + 12.6, gy + gh * 0.95),
-                        arrowprops=dict(arrowstyle="<->", color=INK, lw=0.7, mutation_scale=5))
-            ax.text(gx + 13.5, gy + gh * 0.78, "Δ", fontsize=8, va="center", color=INK)
+            gx = x0 + 4.4
+            for j, (v, c2, lab) in enumerate(((1.0, IMAGE, "full"), (0.62, LESION, "new"))):
+                bx = gx + j * 6.0
+                ax.add_patch(plt.Rectangle((bx, gy), 4.2, gh * v, fc=c2, ec="none"))
+                ax.text(bx + 2.1, gy - 0.3, lab, ha="center", va="top", fontsize=FS, color=INK2)
+            ax.plot([gx + 4.2, gx + 12.9], [gy + gh, gy + gh], color=MUTED, lw=0.7, ls=(0, (2, 1.5)))
+            ax.plot([gx + 10.2, gx + 12.9], [gy + gh * 0.62] * 2, color=MUTED, lw=0.7, ls=(0, (2, 1.5)))
+            ax.annotate("", xy=(gx + 12.2, gy + gh * 0.61), xytext=(gx + 12.2, gy + gh * 1.01),
+                        arrowprops=dict(arrowstyle="<->", color=INK, lw=0.9, mutation_scale=6, shrinkA=0, shrinkB=0))
+            ax.text(gx + 13.4, gy + gh * 0.80, "Δ", fontsize=10, va="center", weight="bold")
         elif k == 1:                                  # reliability diagram
-            gy0 = gy - 1.6
-            ax.add_patch(plt.Rectangle((gx, gy0), gh, gh, fc="white", ec=AXIS, lw=0.6))
-            ax.plot([gx, gx + gh], [gy0, gy0 + gh], color=MUTED, lw=0.7, ls=(0, (2, 1.5)))
+            gx, gy0, g = x0 + 2.4, y0 + 3.7, 9.0
+            ax.add_patch(plt.Rectangle((gx, gy0), g, g, fc="white", ec=AXIS, lw=0.8))
             xs = np.linspace(0, 1, 6)
-            ax.step(gx + xs * gh, gy0 + xs ** 1.6 * gh, where="mid", color=BLUE, lw=1.1)
-            ax.text(gx + gh + 1.0, gy0 + gh, "accuracy vs\nconfidence", fontsize=8, color=INK2, va="top",
-                    linespacing=1.2)
+            ax.fill_between(gx + xs * g, gy0 + xs * g, gy0 + xs ** 1.6 * g, color=BLUE, alpha=0.15, lw=0)
+            ax.plot([gx, gx + g], [gy0, gy0 + g], color=MUTED, lw=0.8, ls=(0, (2, 1.5)))
+            ax.plot(gx + xs * g, gy0 + xs ** 1.6 * g, "-o", color=BLUE, lw=1.3, ms=2.6, clip_on=False)
+            ax.text(gx + g + 1.0, gy0 + g / 2, "accuracy\nvs\nconfidence", fontsize=FS, color=INK2, va="center", linespacing=1.15)
         elif k == 2:                                  # a prediction set: classes above the threshold
-            probs = [0.46, 0.31, 0.09, 0.06, 0.04, 0.02, 0.01, 0.01]
-            labs = ["MEL", "NV", "BCC", "AK", "BKL", "DF", "VASC", "SCC"]
-            thr = 0.2
-            bh = 6.0
-            for j, (pv, lab) in enumerate(zip(probs, labs)):
-                if pv >= thr:
-                    xx = gx + 0.2 + j * 4.6
-                    ax.add_patch(plt.Rectangle((xx, gy + 0.6), 2.6, bh * pv / 0.5, fc=VIOLET, ec="none"))
-                    ax.text(xx + 1.3, gy + 0.3, lab, ha="center", va="top", fontsize=8, color=INK2)
-            ax.add_patch(plt.Rectangle((gx + 9.6, gy + 0.6), 7.6, bh * 0.08 / 0.5, fc=AXIS, ec="none"))
-            ax.text(gx + 13.4, gy + 0.3, "6 others", ha="center", va="top", fontsize=8, color=INK2)
-            ax.plot([gx, gx + 21.0], [gy + 0.6 + bh * thr / 0.5] * 2, color=INK, lw=0.7, ls=(0, (2, 1.5)))
-            ax.text(gx + 21.0, gy + 0.9 + bh * thr / 0.5, r"$1{-}\hat{q}_c$", fontsize=8, ha="right", va="bottom")
+            gx, thr = x0 + 1.4, 0.2
+            for j, (pv, lab) in enumerate(((0.50, "MEL"), (0.31, "NV"))):
+                xx = gx + 0.6 + j * 5.0
+                ax.add_patch(plt.Rectangle((xx, gy), 3.2, gh * pv / 0.5, fc=VIOLET, ec="none"))
+                ax.text(xx + 1.6, gy - 0.3, lab, ha="center", va="top", fontsize=FS, color=INK2)
+            for j, pv in enumerate((0.10, 0.08, 0.06, 0.05, 0.03, 0.02)):
+                ax.add_patch(plt.Rectangle((gx + 11.2 + j * 1.6, gy), 1.1, gh * pv / 0.5, fc=AXIS, ec="none"))
+            ax.text(gx + 15.8, gy - 0.3, "6 others", ha="center", va="top", fontsize=FS, color=INK2)
+            ax.plot([gx, gx + 21.1], [gy + gh * thr / 0.5] * 2, color=INK, lw=0.9, ls=(0, (3, 1.5)))
+            ax.text(gx + 21.1, gy + 0.3 + gh * thr / 0.5, r"$1{-}\hat{q}_c$", fontsize=FS, ha="right", va="bottom")
         else:                                         # per-client dots: global vs personalized
+            gx = x0 + 2.2
             for c in range(6):
-                xx = gx + 0.8 + c * 1.9
-                g, p = 0.15 + 0.10 * np.sin(c * 1.7), 0.62 + 0.14 * np.cos(c * 1.3)
-                ax.plot([xx, xx], [gy + g * gh, gy + p * gh], color=AXIS, lw=0.8)
-                ax.plot(xx, gy + g * gh, "o", ms=2.4, color=MUTED)
-                ax.plot(xx, gy + p * gh, "o", ms=2.6, color=BLUE)
-            ax.plot(gx + 13.0, gy + gh * 0.78, "o", ms=2.6, color=BLUE)
-            ax.text(gx + 13.9, gy + gh * 0.78, "personal", fontsize=8, color=INK2, va="center")
-            ax.plot(gx + 13.0, gy + gh * 0.40, "o", ms=2.4, color=MUTED)
-            ax.text(gx + 13.9, gy + gh * 0.40, "global", fontsize=8, color=INK2, va="center")
+                xx = gx + c * 1.95
+                g, q = 0.12 + 0.10 * np.sin(c * 1.7), 0.72 + 0.16 * np.cos(c * 1.3)
+                ax.plot([xx, xx], [gy - 1.0 + g * gh, gy - 1.0 + q * gh], color=AXIS, lw=1.0)
+                ax.plot(xx, gy - 1.0 + g * gh, "o", ms=3.2, color=MUTED)
+                ax.plot(xx, gy - 1.0 + q * gh, "o", ms=3.6, color=AQUA)
+            for v, c2, lab in ((0.72, AQUA, "personal"), (0.14, MUTED, "global")):
+                ax.plot(gx + 12.2, gy - 1.0 + gh * v, "o", ms=3.6, color=c2)
+                ax.text(gx + 13.2, gy - 1.0 + gh * v, lab, fontsize=FS, color=INK2, va="center")
 
     save(fig, "Fig2_framework")
 
