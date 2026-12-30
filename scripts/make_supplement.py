@@ -98,7 +98,7 @@ def s1():
     rows = rows[:-1]
     out.append(table("Leakage of image-level test images (\\%): lesion with training images in the same client, only in "
                      "another client, or only in the validation fold (temperature scaling only). Lesion-grouped "
-                     f"re-splits: maximum leakage {100 * a['leakage_lesion_resplits_max']:.1f}\\%. The leakage rate of Table~1 of the paper "
+                     f"re-splits: maximum leakage {100 * a['leakage_lesion_resplits_max']:.1f}\\%. The leakage rate of Table~2 of the paper "
                      "is the sum of the same-client and other-client-only columns (computed before rounding), e.g.\\ 65.8 + 0.1 = 65.9\\% "
                      "(official) and 59.4 + 0.1 = 59.5\\% (re-splits).", "tab:s1leak", "llrrrr",
                      "Split & Client & Test img. & Same client & Other client only & Validation only", rows))
@@ -344,10 +344,10 @@ def s13():
         ("Tupper \\& Gagn\\'e 2025 (arXiv) [g]", "same test set as FLamby; 80/20 stratified train/validation", "FedIT 0.656, best (FedSA) 0.737"),
     ]
     out = ["\\section*{S12. Fed-ISIC2019 studies and their evaluation split}\n",
-           "Studies found in a targeted search (not a systematic review). None reported a lesion-grouped split; all "
+           "Studies found in a targeted search (7 November 2026; not a systematic review). None of the seven reported a lesion-grouped split; all "
            "evaluated on the FLamby test set or stated that they followed FLamby's settings. Differences between "
            "the compared methods in these studies are often a few balanced-accuracy points, comparable to the "
-           "apparent leakage effect measured here.\n",
+           "apparent leakage effect measured here. A later check (30 December 2026) found two sources that do group by lesion: a preprint (arXiv:2610.26800) that removed 6,102 training images sharing a lesion with the FLamby test set, and a public code project (FedDerm, GitHub, December 2026) that reports balanced accuracies of 0.641 on the published split and 0.509 on a lesion-disjoint split with its own model.\n",
            table("Fed-ISIC2019 evaluations (BA, balanced accuracy, as reported by each study).", "tab:s13",
                  "p{4.2cm}p{5.0cm}p{6.3cm}", "Study & Split as described & Reported results",
                  [f"{a} & {b} & {c}" for a, b, c in rows], size="\\scriptsize", wide=True),
@@ -523,7 +523,7 @@ def s17():
 
 def s18fu():
     d = load("Followup_analyses.json")
-    out = ["\\section*{S18. Additional analyses for the follow-up review (post hoc)}\n"]
+    out = ["\\section*{S18. Additional sensitivity analyses (post hoc)}\n"]
     if d is None:
         return out[0] + "Pending.\n"
     R = {"global": "Global", "fcp": "FCP", "clientwise": "Client-wise", "eb": "EB-ShrinkFCP"}
@@ -578,16 +578,16 @@ def s18fu():
 
 def s9():
     rows = [("v0.1--v0.3", "26--27 Oct", "none", "Research questions, splits, models, metrics"),
-            ("v0.4--v0.6", "27--28 Oct", "none", "Gate 1 and 2, primary outcome, H3b, $\\tau$ noise floor, A-frozen control (reviews 1--2)"),
+            ("v0.4--v0.6", "27--28 Oct", "none", "Gate 1 and 2, primary outcome, H3b, $\\tau$ noise floor, A-frozen control"),
             ("v0.7", "28 Oct", "none", "RQ4 and ShrinkFCP added"),
-            ("v0.8--v0.10", "29--30 Oct", "none", "H3b clients 0, 2, 3; worst-client q10 metric; guards; per-encoder success (reviews 3--5)"),
+            ("v0.8--v0.10", "29--30 Oct", "none", "H3b clients 0, 2, 3; worst-client q10 metric; guards; per-encoder success"),
             ("e0 \\ldots{} e5 tags", "30 Oct--3 Nov", "E0, E0b, E1, E2, E5", "pre-run tags before each batch"),
             ("v0.11", "3 Nov", "E0--E5 (RQ4 failed)", "EB-ShrinkFCP and test 5b on LOCO models (before any LOCO model)"),
             ("e7, PAD, NN tags", "5--6 Nov", "E0--E6", "pre-run tags; PAD interpretation rule; NN analysis exploratory"),
-            ("v0.12", "7 Nov", "E0--E7, PAD, NN; external review", "E8, E9 and their tests; post hoc sensitivity analyses"),
+            ("v0.12", "7 Nov", "E0--E7, PAD, NN; comments on a draft", "E8, E9 and their tests; post hoc sensitivity analyses"),
             ("8 Nov (no new version)", "8 Nov", "all results, incl. E8, E9", "post hoc only: S12--S17"),
-            ("9 Nov (no new version)", "9 Nov", "all results; follow-up review", "conformal bootstrap superseded for inference; S18"),
-            ("v0.13", "7 Dec", "all E0--E9 results; internal review", "E10 (three external dermoscopy datasets, H10, H12), E11 (seed decomposition), E12, E13; written before any external image, label audit or prediction and before any E11 model"),
+            ("9 Nov (no new version)", "9 Nov", "all results; further comments", "conformal bootstrap superseded for inference; S18"),
+            ("v0.13", "7 Dec", "all E0--E9 results; comments on a draft", "E10 (three external dermoscopy datasets, H10, H12), E11 (seed decomposition), E12, E13; written before any external image, label audit or prediction and before any E11 model"),
             ("8 Dec (no new version)", "8 Dec", "E10 metadata and embedding similarities only", "label audit recorded; near-duplicate threshold of E10 replaced (see deviations)")]
     out = ["\\section*{S8. Protocol chronology and deviations}\n",
            table("Protocol versions and pre-run tags, with the results available when each was written.", "tab:s9", "llp{3.6cm}p{6.2cm}", "Version / tag & Date (2026) & Results available & Content",
@@ -600,9 +600,13 @@ def s9():
            "Personalized FCP not implemented (the public code trains feature-based density-ratio and generative models per target client; not adapted to this setting)",
            "Optional E4 and the original E8 (model C) not run; identifiers E8/E9 reused in v0.12",
            "U not re-tuned for the two-layer FedPer-style head (fixed before E7)",
-           "Post hoc sensitivity analyses added after the external reviews (S5, S7, S13--S18)",
+           "Post hoc sensitivity analyses added after comments on drafts of the manuscript (S5, S7, S13--S18, S23--S26)",
            "E10 label audit (8 Dec, metadata only): MILK10k has no per-image institution field, so it is one site; it has no earlier-ISIC identifier, so only the near-duplicate rule applies; its broad melanoma category includes 14 metastases, excluded as the rule requires",
-           "E10 near-duplicate threshold replaced (8 Dec, before any E10 analysis): the pre-specified threshold (5th percentile of same-lesion similarity, 0.379) flagged all 7,283 external lesions; the threshold used is the 99th percentile of the nearest-different-lesion similarity in Fed-ISIC2019 (0.937); the pre-registered no-exclusion analysis is reported (S20)"]
+           "E10 near-duplicate threshold replaced (8 Dec, before any E10 analysis): the pre-specified threshold (5th percentile of same-lesion similarity, 0.379) flagged all 7,283 external lesions; the threshold used is the 99th percentile of the nearest-different-lesion similarity in Fed-ISIC2019 (0.937); the pre-specified no-exclusion analysis is reported (S20)",
+           "E13 display rule not followed: the protocol allowed a bootstrap interval in the manuscript if at least 0.90 of the checked intervals contained the estimand. The share was 1.00 for both encoders, so the rule would have allowed the intervals; we do not show them because they were about 23 (model A) and 19 (model B) points wide against a sampling SD of about 3, which means that they contain the estimand only by being too wide",
+           "The protocol planned to ask the PanDerm authors whether the benchmark images were part of its pretraining data. This was not done; the published source list was checked instead, and overlap is stated as a limitation",
+           "E0b (data pipelines of an earlier HAM10000 study with simulated clients, run on 30 Oct) is not reported in the paper because it does not concern Fed-ISIC2019; its results are in the repository (\\texttt{results/E0b\\_summary.md})",
+           "Main-text conformal results on the LOCO models use 1,000 draws instead of the pre-specified 100; the 100-draw results are in S4"]
     out.append("Deviations: " + "; ".join(f"({i + 1}) {x}" for i, x in enumerate(dev)) + ".\n")
     rows = [("v0.1, v0.2, v0.3", "tags v0.1--v0.3-protocol (5ca4821, 7a71c3e, 472196d)", "26--27 Oct", "design only"),
             ("v0.4, v0.5, v0.6", "tags v0.4--v0.6-protocol (5d2ab21, b282eb1, 50a803b)", "27--28 Oct", "Gate 1, Gate 2 (E0, E1)"),
@@ -872,10 +876,195 @@ def s25():
                     "lcccccc", "Model & 0 & 1 & 2 & 3 & 4 & 5", crow, size="\\scriptsize", wide=True))
 
 
+EB_ALGORITHM = r"""\begin{algorithm}[htbp]
+\caption{EB-ShrinkFCP: per-client conformal thresholds with empirical-Bayes shrinkage.}
+\label{alg:eb}
+\begin{algorithmic}[1]
+\Require miscoverage $\alpha$; at each client $c=1,\dots,K$: calibration scores $s_{c,(1)}\le\dots\le s_{c,(m_c)}$ from $n_c$ lesions
+\For{each client $c$ \textbf{(locally)}}
+  \State $p_c \gets \lceil (m_c+1)(1-\alpha)\rceil/m_c$, \quad $r \gets \lceil p_c m_c\rceil$
+  \State $q_c \gets s_{c,(r)}$ \quad (1 if $r>m_c$)
+  \State $d \gets \big\lceil \sqrt{m_c\,\min(p_c,1)\,(1-\min(p_c,1))\cdot m_c/n_c}\,\big\rceil$
+  \State $\sigma_c \gets \tfrac12\big(s_{c,(r+d)}-s_{c,(r-d)}\big)$ \quad (ranks clipped to $[1,m_c]$; rank $>m_c$ counts as 1)
+  \State send $(q_c,\sigma_c^2)$ to the server
+\EndFor
+\State \textbf{Server:} $v_c \gets 1/\max(\sigma_c^2,10^{-6})$, \quad $\bar q \gets \sum_c v_c q_c / \sum_c v_c$
+\State $Q \gets \sum_c v_c (q_c-\bar q)^2$, \quad $\tau^2 \gets \max\!\Big(0,\ \dfrac{Q-(K-1)}{\sum_c v_c-\sum_c v_c^2/\sum_c v_c}\Big)$
+\For{each client $c$}
+  \State $w_c \gets \tau^2/(\tau^2+\sigma_c^2)$ \quad ($w_c=0$ if $\tau^2=0$)
+  \State $\hat q_c \gets w_c q_c + (1-w_c)\,\bar q$ \Comment{returned to client $c$}
+\EndFor
+\end{algorithmic}
+\end{algorithm}"""
+
+MOVED_TEXT = r"""With seeds crossed (E11), the in-federation gain was positive in all nine
+combinations for model~A (mean 3.8, range 1.7--5.8) and near zero for model~B (0.3, range 0.0--1.1). A
+lesion bootstrap that keeps copies together gave an interval of 3.4 to 8.6 points for model~A, which does not
+contain its own point estimate of 3.1 (separate set of draws). The subsampling check E13 showed that such intervals were about 23 (model~A)
+and 19 (model~B) points wide, compared with a sampling SD of about 3, and shifted upwards by 2.4 points for
+model~A; we therefore do not use them. With one image per lesion, the gain was 3.2 and 0.4 points. In all four settings
+EB-ShrinkFCP kept every client's mean coverage between 0.897 and 0.901, whereas ShrinkFCP dropped the worst
+client to 0.77--0.86.
+
+Post hoc analyses qualify these results. The q10 from 100 draws is noisy (0.797--0.813
+for client-wise thresholds across five independent sets, comparable to the gain). With fixed evaluation halves,
+EB-ShrinkFCP kept its advantage (3.4 and 0.9 points), and the label-shift-weighted comparator did not repair
+the global threshold's shortfall (lowest client 0.85 and 0.72). When each client was evaluated only with the three
+models trained without it, client-wise and EB-ShrinkFCP thresholds kept its mean coverage at 0.90--0.95,
+whereas the global threshold gave 0.78 (model~A, client~3) and 0.68 (model~B, client~4); these results use the
+held-out client's labels.
+
+An extended simulation (post hoc) showed where EB-ShrinkFCP helps and where it fails. It improved on client-wise thresholds when the shifted clients were large (worst-client q10 0.88--0.89 against
+0.83--0.84) but under-covered a small, strongly shifted client (lowest client mean coverage 0.78--0.85), whose
+shift it cannot distinguish from sampling noise. In a simpler simulation with clustered scores, EB-ShrinkFCP matched the global
+threshold in the absence of client shift (worst-client q10 of true coverage 0.89; client-wise 0.83--0.85); with shift,
+the global threshold under-covered the most shifted client (q10 0.62--0.81), whereas EB-ShrinkFCP kept mean
+coverage at 0.90 and a worst-client q10 of 0.85--0.86. Its variance approximation was 1.5 to 2.6 times the
+true sampling variance (0.58 to 1.03 times a lesion-bootstrap variance on the real data); replacing it changed
+the worst-client q10 by at most 0.4 points, whereas a random-effects mean lowered it by 0.7 to 2.2 points. When calibration sets on the LOCO models were capped at 10 to 100 lesions,
+EB-ShrinkFCP gained nothing at 10 lesions and 1.4 to 2.9 points at higher caps, while the global threshold left
+some client at 0.75--0.82 at every cap. On personalized models (descriptive), a global
+threshold left some client at 0.76--0.87, client-wise thresholds kept every client at 0.897--0.911 and
+EB-ShrinkFCP at 0.888--0.944."""
+
+
+def s26():
+    d = load("Presubmission_checks.json")
+    if d is None:
+        return ""
+    ci = lambda x: f"{f1(100 * x['mean'])} ({f1(100 * x['t_ci95'][0])} to {f1(100 * x['t_ci95'][1])})"
+    out = ["\\section*{S26. Split uncertainty, patient overlap, personalization per client and normalization (post hoc)}\n"
+           "Added on 30 December 2026 from existing predictions (\\texttt{scripts/presubmission\\_checks.py}) and existing checkpoints (\\texttt{scripts/eval\\_bn\\_and\\_train\\_fit.py}); nothing was retrained.\n"]
+    rows = []
+    for m in ("A", "B"):
+        for k, (key, lab) in enumerate((("inflation", "Apparent inflation"), ("inflation_without_client_0", "Apparent inflation without client 0"),
+                                        ("retrained_split_difference", "Retrained-split difference"))):
+            v = d["splits5"][m][key]
+            rows.append(f"{m if k == 0 else ''} & {lab} & {ci(v)} & " + ", ".join(f1(100 * x) for x in v["per_split"]))
+    out.append(table("FedAvg over the five split seeds of E2 (points): mean with 95\\% t-interval (4 degrees of freedom) and values for "
+                     "split seeds 0--4. Split and training seeds coincide.", "tab:s26a", "llll", "Model & Measure & Mean (t-interval) & Seeds 0--4",
+                     rows, size="\\scriptsize", wide=True))
+    rows = []
+    for ds in ("PAD-UFES-20", "HIBA"):
+        v = d["patients"][ds]
+        for k, u in enumerate(("image", "lesion", "patient")):
+            rows.append(f"{ds + ' (' + format(v['images'], ',') + ' images, ' + format(v['patients'], ',') + ' patients)' if k == 0 else ''} & {u} & "
+                        f"{100 * v[u]['test_images_lesion_in_training']:.1f} & {100 * v[u]['test_images_patient_in_training']:.1f}")
+    out.append(table("Overlap left by each splitting unit: mean share of test images (\\%) whose lesion or patient also has training "
+                     "images, over 20 random 80/20 splits (metadata only, no model).", "tab:s26b", "llrr",
+                     "Dataset & Split by & Lesion in training & Patient in training", rows, size="\\scriptsize"))
+    rows = []
+    for m in ("A", "B"):
+        h = d["hiba"][m]
+        for k, n in enumerate(("25", "50", "100", "200")):
+            c = []
+            for r in ("global", "local", "eb"):
+                a, b = h["lesion_grouped"][n][r], h["patient_grouped"][n][r]
+                c.append(f"{a['mean_cov']:.3f} / {a['q10']:.3f} & {b['mean_cov']:.3f} / {b['q10']:.3f}")
+            rows.append(f"{m if k == 0 else ''} & {n} & " + " & ".join(c))
+    g = d["hiba"]
+    out.append(table("HIBA (1,201 lesions of 589 patients): mean coverage / q10 when labelled lesions are drawn by lesion (primary) or by "
+                     "patient. In the patient analysis whole patients are drawn until at least the given number of lesions is labelled, "
+                     f"and only other patients are evaluated (mean number of lesions drawn {', '.join(f'{g_:.0f}' for g_ in [g['A']['patient_grouped'][n]['mean_lesions_drawn'] for n in ('25', '50', '100', '200')])}). "
+                     f"With 50 lesions the mean H10 gain over the three datasets becomes {f1(100 * g['A']['H10_mean_gain_with_grouped_hiba'])} (model A) and "
+                     f"{f1(100 * g['B']['H10_mean_gain_with_grouped_hiba'])} points (model B), so H10 remains unmet. H12 uses no labels and is unaffected.",
+                     "tab:s26c", "llcccccc", "Model & Lesions & Global, lesion & Global, patient & Local, lesion & Local, patient & EB, lesion & EB, patient",
+                     rows, size="\\tiny", wide=True))
+    rows = []
+    for m in ("A", "B"):
+        for k, (r, v) in enumerate(d["personal"][m].items()):
+            t = v["diff_mean_of_clients"]
+            rows.append(f"{m if k == 0 else ''} & {NAMES[r] if not (m == 'B' and r == 'fedper_r9') else 'FedPer-style head'} & "
+                        + " & ".join(f"{a:.3f}" + ("" if r == "fedavg_r9" else f" ({f1(100 * b)}; {n}/5)")
+                                     for a, b, n in zip(v["ba_mean"], v["diff_mean"], v["diff_seeds_positive"]))
+                        + " & " + ("--" if r == "fedavg_r9" else ci(t)))
+        rows.append("\\midrule")
+    out.append(table("Balanced accuracy per client on lesion-grouped test sets (mean over five seeds). In parentheses: difference to FedAvg in "
+                     "points and number of seeds with a positive difference. Last column: difference of the mean of clients with 95\\% "
+                     "t-interval over seeds. Clients 4 and 5 have fewer than 200 test images.", "tab:s26d", "llccccccl",
+                     "Model & Method & 0 & 1 & 2 & 3 & 4 & 5 & Mean of clients", rows[:-1], size="\\tiny", wide=True))
+    fit = load("BN_and_train_fit.json")
+    rows = []
+    if fit:
+        a, b = (fit["own_batchnorm"][f"inflation_seeds0-2_{x}"] for x in ("all_clients", "without_client_0"))
+        br = lambda x: f"{f1(100 * x[0])} to {f1(100 * x[1])}"
+        rows.append(f"FedAvg, own statistics & {f1(100 * a['inflation'])} ({br(a['ci95'])}) & {f1(100 * b['inflation'])} ({br(b['ci95'])})")
+    for k, lab in (("fedavg_r9", "FedAvg, statistics of client 0"), ("fedavgft1_r9", "FedAvg-FT, 1 step, own statistics"),
+                   ("fedavgft_r9", "FedAvg-FT, 3 steps, own statistics")):
+        v = d["own_bn"][k]
+        br = lambda x: f"{f1(100 * x[0])} to {f1(100 * x[1])}"
+        rows.append(f"{lab} & {f1(100 * v['inflation'])} ({br(v['ci95'])}) & {f1(100 * v['without_client_0'])} ({br(v['without_client_0_ci95'])})")
+    out.append(table("Batch-normalization statistics and inflation of model A (Eq.~1, seeds 0--2, 95\\% lesion-bootstrap intervals, "
+                     "points). FedAvg-FT starts from the FedAvg model with each client's own running statistics.", "tab:s26e", "lll",
+                     "Evaluated model & Inflation & Without client 0", rows, size="\\scriptsize"))
+    if fit:
+        lab = {"fedavg_r9": "FedAvg", "fedavgft_r9": "FedAvg-FT", "fedbn_r9": "FedBN", "fedper_r9": "FedPer", "pooled_e20": "Pooled",
+               "local_e20": "Local-only", "fedavgmlp_r9": "FedAvg, two-layer head", "pooledmlp_e20": "Pooled, two-layer head",
+               "localmlp_e20": "Local-only, two-layer head"}
+        rows, last = [], None
+        for k, v in fit["train_fit"].items():
+            enc, m = k.split("/")
+            if last and enc != last:
+                rows.append("\\midrule")
+            name = "FedPer-style (two-layer) head" if (enc, m) == ("B", "fedper_r9") else lab[m]
+            rows.append(f"{enc if enc != last else ''} & {name} & {np.mean([r['train_ba'] for r in v]):.3f} & "
+                        f"{f1(100 * np.mean([r['gap'] for r in v]))} & {f1(100 * d['fit_inflation'][k])}")
+            last = enc
+        out.append(table("Fit to the training images (image-level splits, mean of seeds 0--2; plain view without augmentation): balanced "
+                         "accuracy on training images, its gap to the standardized accuracy on new lesions, and apparent inflation "
+                         "(Eq.~1). The gap and the inflation share the new-lesion term, so only training accuracy is compared with "
+                         "inflation in the paper.", "tab:s26f", "llrrr",
+                         "Model & Method & Training BA & Gap (points) & Inflation (points)", rows, size="\\scriptsize"))
+    return "".join(out)
+
+
+def s27():
+    return ("\\section*{S27. EB-ShrinkFCP algorithm and further conformal results}\n"
+            "\\noindent\\textbf{Algorithm.} Each client computes its conformal quantile $q_c$ from $m_c$ calibration images in $n_c$ lesions "
+            "and a variance $\\sigma_c^2$ from the spread of its order statistics: $d$ is the binomial standard deviation of the rank of "
+            "the empirical quantile, widened by the images per lesion $m_c/n_c$ as a heuristic allowance for correlated images. The "
+            "floor of $10^{-6}$ only prevents division by zero. ShrinkFCP, the earlier rule pre-specified for RQ4, is "
+            "$w_c q_c+(1-w_c)q_g$ with the global threshold $q_g$, $w_c=n_c/(n_c+k)$ and $k$ the median $n_c$.\n\n"
+            + EB_ALGORITHM + "\n\n\\noindent\\textbf{Further results.} " + MOVED_TEXT + "\n")
+
+
+def s28():
+    items = [(1, "Title or abstract: AI method identified", "Title, Abstract"), (2, "Structured summary", "Abstract"),
+             (3, "Background and intended role", "1, 1.1"), (4, "Aims and hypotheses", "1.2, 3.1"),
+             (5, "Prospective or retrospective", "Retrospective analysis of public datasets (3.2)"), (6, "Study goal", "3.1, Table 1"),
+             (7, "Data sources", "3.2, Data availability"), (8, "Inclusion and exclusion criteria", "3.2, 3.8, S20"),
+             (9, "Preprocessing", "3.2, 3.4, S2"), (10, "Selection of data subsets", "3.2, 3.3"),
+             (11, "De-identification", "Done by the dataset providers"), (12, "Missing data", "3.2 (every image has a lesion identifier); no imputation"),
+             (13, "Image acquisition protocol", "Not reported per image by the sources; clients described in 3.2"),
+             (14, "Reference standard, how obtained", "Dataset labels as released; see the cited dataset papers"),
+             (15, "Reference standard, rationale and limits", "Not reassessed; label mapping in 3.2 and S20"),
+             (16, "Annotators", "Not applicable (no new annotation)"), (17, "Test-set annotation", "Not applicable (no new annotation)"),
+             (18, "Rater variability", "Not available for the released labels"), (19, "Assignment to partitions", "3.3"),
+             (20, "Level of disjointness", "Lesion; patient for PAD-UFES-20; patient sensitivity analysis for HIBA (3.2, 3.3, S26)"),
+             (21, "Test sample size", "Fixed by the datasets; no sample-size calculation; per-client sizes in Table 2"),
+             (22, "Model description", "3.4, 3.5"), (23, "Software", "3.10, repository lock file"), (24, "Initialization", "3.4, S2"),
+             (25, "Training details", "3.4, 3.5, S2"), (26, "Selection of the final model", "3.5 (fixed budgets, no selection on test data)"),
+             (27, "Ensembling", "Not used"), (28, "Performance metrics", "3.6, 3.7"), (29, "Uncertainty", "3.9, S26"),
+             (30, "Robustness analyses", "3.8, S3--S7, S13--S26"), (31, "Explainability", "Not used"),
+             (32, "Internal testing", "4.3--4.8"), (33, "External testing", "4.9, S20"),
+             (34, "Clinical trial registration", "Not applicable; protocol in the repository (3.9, S8)"),
+             (35, "Numbers included and excluded", "3.2, S20"), (36, "Demographic and clinical characteristics", "Class counts in S1 and S20; demographics not analysed"),
+             (37, "Performance with uncertainty", "4.3--4.9, Tables 3--8"), (38, "Diagnostic performance estimates", "Balanced accuracy, class recall and coverage (4.3--4.9)"),
+             (39, "Failure analysis", "Class-conditional coverage (4.7, S13); held-out clients (4.8)"), (40, "Limitations", "5.7"),
+             (41, "Implications for practice", "5.3--5.5"), (42, "Protocol", "3.9, S8, repository"), (43, "Availability", "Data and Code availability"),
+             (44, "Funding", "Declarations")]
+    assert [i for i, _, _ in items] == list(range(1, 45))
+    return ("\\section*{S28. CLAIM 2024 checklist}\n"
+            "Checklist for Artificial Intelligence in Medical Imaging, 2024 update (Tejani et al., Radiol Artif Intell 2024;6(4):e240300). "
+            "Item topics are abbreviated; numbers refer to sections of the paper and S-numbers to this document.\n"
+            + table("CLAIM 2024 items and where they are addressed.", "tab:s28", "rp{6.2cm}p{8.6cm}", "Item & Topic & Where",
+                    [f"{i} & {a} & {b}" for i, a, b in items], size="\\scriptsize", wide=True))
+
+
 def main():
     doc = r"""\documentclass[10pt]{article}
 \usepackage[margin=2cm]{geometry}
-\usepackage{booktabs,graphicx,amsmath,amssymb}
+\usepackage{booktabs,graphicx,amsmath,amssymb,algorithm,algpseudocode}
 \usepackage[section]{placeins}
 \usepackage[T1]{fontenc}
 \usepackage{url}
@@ -889,7 +1078,7 @@ def main():
 \maketitle
 All tables are generated by \texttt{scripts/make\_supplement.py} from the result files in the code repository
 (\url{https://github.com/Sisty37/reliable-fed-derm}).
-""" + s1() + s2() + s3() + s5_s7().split("\\section*{S6.")[0] + s6() + "\\section*{S6." + s5_s7().split("\\section*{S6.")[1] + s8() + s9() + s10() + s11() + s12() + s13() + s14() + s15() + s16() + s17nn() + s17() + s18fu() + s19() + s20() + s21() + s22() + s23() + s24() + s25() + r"""
+""" + s1() + s2() + s3() + s5_s7().split("\\section*{S6.")[0] + s6() + "\\section*{S6." + s5_s7().split("\\section*{S6.")[1] + s8() + s9() + s10() + s11() + s12() + s13() + s14() + s15() + s16() + s17nn() + s17() + s18fu() + s19() + s20() + s21() + s22() + s23() + s24() + s25() + s26() + s27() + s28() + r"""
 \section*{Figure S1}
 \begin{figure}[!htbp]
 \centering

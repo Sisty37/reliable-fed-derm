@@ -4,7 +4,7 @@ Code, lesion-grouped splits, model predictions and the full protocol history for
 **"Lesion-level leakage and client-level reliability in Fed-ISIC2019: an audit of federated skin lesion
 classification"** (under review).
 
-**In short.** Fed-ISIC2019, the most widely used federated skin-lesion benchmark, splits *images* rather
+**In short.** Fed-ISIC2019, a widely used federated skin-lesion benchmark, splits *images* rather
 than *lesions* into training and test sets. Many lesions were photographed several times, so views of the same
 lesion end up on both sides. We measured how much this inflates accuracy, whether it changes which federated
 method looks best, and how reliable calibration and conformal prediction sets are for each client, on held-out
@@ -101,6 +101,16 @@ assert not set(train.lesion_id) & set(test.lesion_id)   # no lesion on both side
 
 The images themselves are not redistributed; obtain Fed-ISIC2019 through FLamby (see Data below).
 
+## Checking your own split for leakage
+
+`scripts/leakage_audit.py` needs only pandas and a table with image, fold, group (patient or lesion) and client columns:
+
+```
+python scripts\leakage_audit.py splits\split_official.csv --group lesion_id --client center
+```
+
+On the official Fed-ISIC2019 split this prints 92.7, 0.1, 72.5, 49.3, 3.0 and 55.7% for clients 0-5 (65.9% overall).
+
 ## Data and models
 
 Fed-ISIC2019 via FLamby (commit `edacf54`) in `data\fedisic`; PAD-UFES-20 in `data\padufes20`; MILK10k, HIBA and
@@ -127,6 +137,8 @@ writes the Python and GPU versions and the SHA-256 checksums of the checkpoints 
 | Post hoc after external review (S23–S25) | `client_influence.py`, `sim_eb_extended.py`, `scripts\run_equal_epoch.ps1` + `equal_epoch_analysis.py` | `results\Client_influence.json`, `Simulation_extended.json`, `Equal_epoch.json` |
 | Gate 2, E2/E7, E3/E6, E5/E6 conformal, E8 | `gate2.py`, `e2_analysis.py`, `e3_e6_analysis.py`, `e5_conformal.py [--loco]`, `padufes_analysis.py`, `e8_analysis.py` | `results\*.json` |
 | Post hoc analyses | `audit_supplement.py`, `conformal_sensitivity.py`, `calibration_sensitivity.py`, `sim_leakage_conformal.py`, `nn_proximity.py`, `nn_matched.py`, `budget_analysis.py`, `followup_analyses.py` | `results\*.json` |
+| Pre-submission checks (30 Dec 2026, post hoc) | `presubmission_checks.py`; `eval_bn_and_train_fit.py` (needs images, checkpoints and embeddings) | `results\Presubmission_checks.json`, `results\BN_and_train_fit.json` |
+| Figures of the JIIM version | `make_figures_jiim.py` | `figures_jiim\` |
 | Tables, figures, supplement | `make_tables.py`, `make_figures.py`, `make_supplement.py`, `build_single.py` | `tables\`, `figures\`, `paper\supplement.tex`, `paper\paper_single.tex` |
 | Check | `python scripts\check_runs.py`; `python scripts\verify_numbers.py` | consistency report |
 

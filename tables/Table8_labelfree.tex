@@ -1,0 +1,21 @@
+\begin{table}[!htb]
+\centering
+\caption{Label-free thresholds on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$, mean of five seeds): mean
+coverage, with the mean set size (of eight classes) in parentheses. Bold: coverage below the failure limit of 0.85
+(H12).}
+\label{tab:labelfree}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Model & Dataset (lesions) & Source-pooled & EB prior mean & Label-shift weighted \\
+\midrule
+A & Derm7pt (959) & 0.941 (2.4) & 0.943 (2.4) & 0.928 (2.2) \\
+ & HIBA (1,201) & 0.868 (2.5) & 0.874 (2.6) & 0.909 (3.1) \\
+ & MILK10k (5,024) & \textbf{0.832} (2.8) & \textbf{0.841} (2.9) & 0.967 (5.2) \\
+\midrule
+B & Derm7pt (959) & \textbf{0.846} (2.4) & 0.884 (2.6) & 0.882 (2.6) \\
+ & HIBA (1,201) & \textbf{0.834} (2.4) & 0.865 (2.7) & 0.899 (3.0) \\
+ & MILK10k (5,024) & \textbf{0.843} (2.5) & 0.878 (2.9) & 0.954 (4.2) \\
+\bottomrule
+\end{tabular}
+\end{table}

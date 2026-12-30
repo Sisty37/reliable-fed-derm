@@ -1,27 +1,20 @@
 \begin{table}[!t]
 \centering
-\caption{Federated conformal calibration on the 18 LOCO models per encoder (LAC, $\alpha=0.1$, 100
-lesion-wise calibration/evaluation draws; held-out-client labels enter temperature scaling and conformal
-calibration). q10: for each model, the 10th percentile of coverage over draws in its worst client, averaged
-over the 18 models (primary);
-min cov.: lowest client mean coverage; $|C|$: mean set size (equal weight
-per client). Best in bold. $^m$Targets coverage on the mixture of clients, not per client.
-$^\dagger$Proposed (exploratory). $^p$Post hoc comparator (1,000 draws).}
+\caption{Conformal thresholds on the 18 LOCO models per encoder (LAC, $\alpha=0.1$; 1,000 calibration draws per model for
+every rule). q10: 10th percentile of coverage over draws in the worst client, averaged over models; min cov.: lowest
+client mean coverage; $|C|$: mean set size. $^m$Targets the mixture of clients, not each client.}
 \label{tab:conformal}
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
  & \multicolumn{3}{c}{Model A} & \multicolumn{3}{c}{Model B} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
-Method & q10 & min cov. & $|C|$ & q10 & min cov. & $|C|$ \\
+Rule & q10 & min cov. & $|C|$ & q10 & min cov. & $|C|$ \\
 \midrule
-Global$^m$ & 0.783 & 0.829 & 2.57 & 0.681 & 0.751 & 2.57 \\
-Client-wise & 0.814 & \textbf{0.900} & 2.41 & 0.798 & \textbf{0.900} & 2.60 \\
-Sample-weighted$^m$ & 0.733 & 0.792 & 2.27 & 0.626 & 0.694 & 2.22 \\
-FCP$^m$ & 0.785 & 0.831 & 2.59 & 0.684 & 0.755 & 2.59 \\
-ShrinkFCP & 0.815 & 0.860 & 2.45 & 0.731 & 0.793 & 2.43 \\
-EB-ShrinkFCP$^\dagger$ & \textbf{0.837} & 0.899 & 2.50 & \textbf{0.803} & 0.898 & 2.61 \\
-Label-shift-weighted$^p$ & 0.786 & 0.846 & 2.36 & 0.640 & 0.716 & 2.45 \\
+Global$^m$ & 0.781 & 0.828 & 2.57 & 0.684 & 0.751 & 2.57 \\
+FCP$^m$ & 0.784 & 0.830 & 2.59 & 0.687 & 0.755 & 2.59 \\
+Client-wise & 0.808 & 0.900 & 2.41 & 0.799 & 0.900 & 2.60 \\
+EB-ShrinkFCP & 0.837 & 0.898 & 2.49 & 0.804 & 0.899 & 2.61 \\
 \bottomrule
 \end{tabular}
 \end{table}

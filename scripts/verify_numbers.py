@@ -61,12 +61,12 @@ def claims():
         ("E9 tau_b with two-layer heads", num(e9["point"]["pooled"]["tau_between"], 2), "0.20"),
         ("Global threshold, lowest client mean (model B, E5)", num(min(e5B["lac_a0.1"]["global"]["mean_coverage"]), 2), "0.72"),
         ("Global threshold, lowest client mean (model A, LOCO)", num(min(loA["lac_a0.1"]["global"]["mean_coverage"]), 2), "0.83"),
-        ("EB gain model A (5b)", pts(loA["tests"]["eb"]["gain"]), "2.3"),
+        ("EB gain model A (5b) (supplement, historical)", pts(loA["tests"]["eb"]["gain"]), "2.3"),
         ("EB gain CI low (supplement, historical)", pts(loA["tests"]["eb"]["ci95"][0]), "0.8"),
         ("EB gain CI high (supplement, historical)", pts(loA["tests"]["eb"]["ci95"][1]), "3.9"),
-        ("EB gain model B (5b)", pts(loB["tests"]["eb"]["gain"]), "0.5"),
-        ("PAD transferred coverage A", num(pad["A"]["lac_a0.1"]["transfer"]["coverage"], 2), "0.60"),
-        ("PAD transferred coverage B", num(pad["B"]["lac_a0.1"]["transfer"]["coverage"], 2), "0.67"),
+        ("EB gain model B (5b) (supplement, historical)", pts(loB["tests"]["eb"]["gain"]), "0.5"),
+        ("PAD transferred coverage A", num(pad["A"]["lac_a0.1"]["transfer"]["coverage"]), "0.596"),
+        ("PAD transferred coverage B", num(pad["B"]["lac_a0.1"]["transfer"]["coverage"]), "0.669"),
         ("Class-conditional: DF coverage, model A LOCO, client-wise", num(cc["isic"]["A/E6_loco"]["clientwise"]["min_class_cov"], 2), "0.58"),
         ("Class-conditional: Mondrian set size, A LOCO", num(cc["isic"]["A/E6_loco"]["mondrian_pooled"]["size"], 1), "3.5"),
         ("Simulation: variance ratio max", num(max(sim["variance_check"]["rho0.2"]["ratio_approx_over_true"]), 1), "2.6"),
@@ -202,16 +202,63 @@ def posthoc_claims():
     return out
 
 
+def review_claims():
+    """Analyses added after the pre-submission review (results/Presubmission_checks.json): value and phrase in the text."""
+    r = j("Presubmission_checks.json")
+    s5, hb, pc, lo = r["splits5"], r["hiba"], r["personal"], r["loco_rules"]
+    t = lambda v, dash="--": f"{sg(v['t_ci95'][0])}{dash}{sg(v['t_ci95'][1])}"
+    out = []
+    for m, inf, wo, rd in (("A", "6.8|1.0--12.5", "2.5|$-3.0$ to 8.0", "8.2|4.8--11.6"), ("B", "8.8|3.6--13.9", "3.7|$-2.6$ to 10.1", "6.7|3.6--9.9")):
+        for key, txt, d in (("inflation", inf, "--"), ("inflation_without_client_0", wo, " to "), ("retrained_split_difference", rd, "--")):
+            a, b = txt.split("|")
+            out += [(f"Five splits {key}, model {m}", pts(s5[m][key]["mean"]), a), (f"  t-interval, model {m}", t(s5[m][key], d), b)]
+    e = s5["E11_t_ci_over_split_seeds"]["A"]
+    out.append(("E11 t-interval over split seeds, model A", f"{sg(e[0])} to {pts(e[1])}", "$-1.5$ to 15.2"))
+    b = r["own_bn"]["fedavgft1_r9"]
+    out += [("Own BatchNorm inflation", pts(b["inflation"]), "8.2"), ("  CI", f"{pts(b['ci95'][0])}--{pts(b['ci95'][1])}", "5.0--11.5"),
+            ("  without client 0", pts(b["without_client_0"]), "2.4"),
+            ("  CI", f"{sg(b['without_client_0_ci95'][0])} to {pts(b['without_client_0_ci95'][1])}", "$-1.0$ to 5.0")]
+    fit = j("BN_and_train_fit.json")
+    w, x = (fit["own_batchnorm"][f"inflation_seeds0-2_{q}"] for q in ("all_clients", "without_client_0"))
+    out += [("Client-specific BatchNorm, inflation", pts(w["inflation"]), "8.1"), ("  CI", f"{pts(w['ci95'][0])}--{pts(w['ci95'][1])}", "4.9--11.4"),
+            ("  without client 0", pts(x["inflation"]), "2.3"), ("  CI", f"{sg(x['ci95'][0])} to {pts(x['ci95'][1])}", "$-1.0$ to 5.0")]
+    from scipy.stats import spearmanr
+    tb = {k: sum(q["train_ba"] for q in v) / len(v) for k, v in fit["train_fit"].items()}
+    for lab, pre, txt in (("16 models", "", "0.81"), ("model A", "A/", "0.89"), ("model B", "B/", "0.75")):
+        ks = [k for k in tb if k.startswith(pre)]
+        out.append((f"Training BA vs inflation, Spearman, {lab}", num(spearmanr([tb[k] for k in ks], [r["fit_inflation"][k] for k in ks]).statistic, 2), txt))
+    for k, txt in (("A/fedavg_r9", "0.665"), ("A/local_e20", "0.950"), ("A/pooled_e20", "0.915"), ("B/fedper_r9", "0.862"), ("B/fedavg_r9", "0.658")):
+        out.append((f"Training BA {k}", num(tb[k]), txt))
+    for m, k, a, c in (("A", "fedbn_r9", "4.5", "1.6--7.4"), ("A", "fedavgft_r9", "3.4", "0.5--6.2"), ("A", "fedper_r9", "1.8", "$-1.2$ to 4.8"),
+                       ("B", "fedavgft_r9", "0.8", "0.4--1.1"), ("B", "fedper_r9", "$-4.6$", "$-10.2$ to 1.0")):
+        v = pc[m][k]["diff_mean_of_clients"]
+        out += [(f"RQ3 {k} minus FedAvg, model {m}", sg(v["mean"]), a), ("  t-interval", t(v, " to " if "to" in c else "--"), c)]
+    out += [("RQ3 FedPer client 4, model A", pts(pc["A"]["fedper_r9"]["diff_mean"][4]), "22.8"),
+            ("RQ3 FedPer client 5, model A (loss)", pts(-pc["A"]["fedper_r9"]["diff_mean"][5]), "23.6")]
+    for m, mc, q, eb, g in (("A", "0.891", "0.806", "0.896", "$-2.9$"), ("B", "0.894", "0.814", "0.897", "0.5")):
+        v = hb[m]["patient_grouped"]["50"]
+        out += [(f"HIBA by patient, local mean coverage, model {m}", num(v["local"]["mean_cov"]), mc), ("  q10", num(v["local"]["q10"]), q),
+                ("  EB mean coverage", num(v["eb"]["mean_cov"]), eb), ("  H10 mean gain", sg(hb[m]["H10_mean_gain_with_grouped_hiba"]), g)]
+    for m, q, g in (("A", "0.808", "2.9"), ("B", "0.799", "0.5")):
+        out += [(f"LOCO client-wise q10, model {m}", num(lo[m]["clientwise"]["worst_client_q10"]), q), ("  EB gain", pts(lo[m]["eb_minus_clientwise"]["mean"]), g)]
+    p = r["patients"]
+    out += [("Patient overlap, lesion split, PAD (%)", f"{100 * p['PAD-UFES-20']['lesion']['test_images_patient_in_training']:.0f}", "41"),
+            ("Patient overlap, lesion split, HIBA (%)", f"{100 * p['HIBA']['lesion']['test_images_patient_in_training']:.0f}", "62")]
+    return out
+
+
 def main():
     tex = open(os.path.join("paper", "paper_single.tex"), encoding="utf-8").read()
     flat = re.sub(r"\s+", " ", tex)
     supp = re.sub(r"\s+", " ", open(os.path.join("paper", "supplement.tex"), encoding="utf-8").read())
     bad = 0
     print("=== 1. Key numbers: result file vs paper text ===")
-    for label, computed, in_text in claims() + posthoc_claims():
+    for label, computed, in_text in claims() + posthoc_claims() + review_claims():
         same = computed == in_text
-        where = supp if "(supplement" in label else flat     # defective-bootstrap intervals live only in the supplement
-        found = re.search(r"(?<![\d.])" + re.escape(in_text) + r"(?![\d])", where) is not None
+        pat = r"(?<![\d.])" + re.escape(in_text) + r"(?![\d])"
+        found = "(supplement" not in label and re.search(pat, flat) is not None
+        if not found and re.search(pat, supp) is not None:      # results moved to Online Resource 1 (30 Dec 2026)
+            found, label = True, label + " [supplement]"
         ok = same and found
         bad += not ok
         why = "" if ok else (f"  <- result file gives {computed}, text has {in_text}" if not same else "  <- not found in paper text")

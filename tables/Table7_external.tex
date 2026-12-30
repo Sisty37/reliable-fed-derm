@@ -1,0 +1,25 @@
+\begin{table}[!htb]
+\centering
+\caption{External test with 50 labelled lesions (E10; LAC, $\alpha=0.1$, mean of five seeds, 500 calibration draws):
+q10 of coverage by rule, gain of EB-ShrinkFCP over the better of global and local (points), its set-size ratio to that
+rule, and its mean coverage. $^a$Post hoc: calibration and evaluation separated by patient.}
+\label{tab:external}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{q10} & \multicolumn{3}{c}{EB-ShrinkFCP} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Model & Dataset (lesions) & Global & Local & EB & Gain & Size ratio & Mean cov. \\
+\midrule
+A & Derm7pt (959) & 0.939 & 0.845 & 0.882 & $-$5.7 & 0.91 & 0.919 \\
+ & HIBA (1,201) & 0.865 & 0.843 & 0.853 & $-$1.2 & 1.22 & 0.903 \\
+ & \quad by patient$^a$ & 0.864 & 0.806 & 0.835 & $-$2.9 & 1.20 & 0.896 \\
+ & MILK10k (5,024) & 0.832 & 0.844 & 0.844 & +0.0 & 0.98 & 0.898 \\
+\midrule
+B & Derm7pt (959) & 0.843 & 0.844 & 0.853 & +0.9 & 0.99 & 0.901 \\
+ & HIBA (1,201) & 0.831 & 0.857 & 0.859 & +0.2 & 0.98 & 0.906 \\
+ & \quad by patient$^a$ & 0.830 & 0.814 & 0.829 & $-$0.1 & 1.30 & 0.897 \\
+ & MILK10k (5,024) & 0.842 & 0.844 & 0.850 & +0.6 & 0.99 & 0.899 \\
+\bottomrule
+\end{tabular}
+\end{table}

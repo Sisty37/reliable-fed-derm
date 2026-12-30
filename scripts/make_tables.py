@@ -78,46 +78,41 @@ Client & Source & Images & Lesions & Img./lesion & Official & Re-splits & New te
 """ + "\n".join(rows) + "\n\\midrule\n" + tot + r"""
 \bottomrule
 \multicolumn{8}{@{}p{0.95\linewidth}@{}}{\footnotesize $^a$Nine lesions have images in clients 1 and 2, so the
-per-client lesion counts sum to 11,856.}
+per-client lesion counts sum to 11,856. No patient identifiers are available, so patient overlap cannot be measured.}
 \end{tabular}
 \end{table}
 """
     write("Table1_dataset.tex", body)
 
 
-def cs_text(model):
-    """Corrected EB-ShrinkFCP gain over client-wise on the LOCO models: 1,000-draw point estimate and
-    identity-preserving bootstrap interval (500 x 100 draws), from results/Conformal_sensitivity.json."""
-    d = load("Conformal_sensitivity.json")[f"{model}/E6_loco"]
-    g = d["mc_1000"]["eb"]["worst_center_q10"] - d["mc_1000"]["clientwise"]["worst_center_q10"]
-    lo, hi = d["boot_identity_500x100"]["clientwise"]
-    return f"{100 * g:+.1f} [{100 * lo:.1f}, {100 * hi:.1f}]".replace("-", "$-$")
-
-
 # ---------------------------------------------------------------- Table V: randomized sibling exposure (E8)
 def table5():
-    e8, fu = load("E8_sibling_exposure.json"), load("Followup_analyses.json")["e8_seeds"]
-    nm = [("fedavg_r9", "A (fine-tuned)", "FedAvg"), ("effb0frozen_fedavg_r9", "A-frozen", "FedAvg"),
-          ("pandermfrozen_fedavg_r9", "B (PanDerm)", "FedAvg"), ("local_e20", "A (fine-tuned)", "Local-only"),
-          ("pandermfrozen_fedper_r9", "B (PanDerm)", "FedPer-style head")]
+    e8 = load("E8_sibling_exposure.json")["families"]
+    fu = load("Presubmission_checks.json")["e8_seed_effects"]
+    nm = [("A (fine-tuned)", [("fedavg_r9", "FedAvg"), ("fedper_r9", "FedPer"), ("pooled_e20", "Pooled"), ("local_e20", "Local-only")]),
+          ("A-frozen", [("effb0frozen_fedavg_r9", "FedAvg"), ("effb0frozen_pooled_e20", "Pooled"), ("effb0frozen_local_e20", "Local-only")]),
+          ("B (PanDerm)", [("pandermfrozen_fedavg_r9", "FedAvg"), ("pandermfrozen_fedper_r9", "FedPer-style head"),
+                           ("pandermfrozen_pooled_e20", "Pooled"), ("pandermfrozen_local_e20", "Local-only")])]
+    assert sum(len(v) for _, v in nm) == len(e8)
     rows = []
-    for run, enc, meth in nm:
-        f = e8["families"][run]
-        seeds = ", ".join(f"{100 * fu[run][s]['ba_effect']:+.1f}" for s in ("0", "1", "2")).replace("-", "$-$")
-        san = ", ".join(f"{100 * fu[run][s]['sanity_nontarget']:+.1f}" for s in ("0", "1", "2")).replace("-", "$-$")
-        rows.append(f"{enc} & {meth} & {pts(f['effect']['ba'], f['ci']['ba'])} & {seeds} & {san} \\\\")
+    for enc, ms in nm:
+        for k, (run, meth) in enumerate(ms):
+            f = e8[run]
+            seeds = ", ".join(f"{100 * x:+.1f}" for x in fu[run]).replace("-", "$-$")
+            rows.append(f"{enc if k == 0 else ''} & {meth} & {pts(f['effect']['ba'], f['ci']['ba'])} & {seeds} \\\\")
+        rows.append("\\midrule")
     body = r"""\begin{table}[!t]
 \centering
-\caption{Randomized sibling exposure (E8): balanced accuracy of the fixed target images with their siblings in
-training minus without (points, seeds 0--2), with 95\% lesion-bootstrap intervals that condition on the fitted
-models and realized allocations; seed-level effects; and the non-target sanity difference between arms.}
+\caption{Randomized sibling exposure (E8), all 11 trained models: balanced accuracy of the fixed target images with
+their siblings in training minus without (points, seeds 0--2). The 95\% lesion-bootstrap intervals condition on the
+fitted models and allocations.}
 \label{tab:exposure}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llccc@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcc@{}}
 \toprule
-Encoder & Method & Effect [95\% CI] & Seeds 0, 1, 2 & Non-target \\
+Encoder & Method & Effect [95\% CI] & Seeds 0, 1, 2 \\
 \midrule
-""" + "\n".join(rows) + r"""
+""" + "\n".join(rows[:-1]) + r"""
 \bottomrule
 \end{tabular}
 \end{table}
@@ -137,8 +132,6 @@ def table2():
     g1 = float(np.mean(e0))
     gA = load("E1_gate2.json")["fedavg_r9 (PRIMARY)"]
     hA, hB = load("E7_analysis.json"), load("E7_analysis_panderm.json")
-    e5A, e5B = load("E5_conformal.json")["tests"], load("E5_conformal_pandermfrozen.json")["tests"]
-    e6A, e6B = load("E6_conformal_loco.json")["tests"], load("E6_conformal_loco_pandermfrozen.json")["tests"]
 
     def verdict(ok):
         return r"\textbf{met}" if ok else "not met"
@@ -150,19 +143,12 @@ def table2():
     hAv, hAok = h3(hA)
     hBv, hBok = h3(hB)
     rows = [
-        ("Gate 1", "Pipeline: FedAvg BA, official split (3 seeds)", "A", f"{g1:.3f} vs 0.657 $\\pm$ 0.05",
+        ("Pipeline reproduction (Gate 1)", "FedAvg BA on the official split within 0.05 of 0.657", "A", f"{g1:.3f}",
          verdict(abs(g1 - 0.657) <= 0.05)),
-        ("Gate 2 (RQ2)", "Apparent inflation $\\ge 2$, CI $>0$, FedAvg (primary)", "A", pts(gA["inflation"], gA["ci95"]),
+        ("Leakage inflation, primary (Gate 2)", "FedAvg inflation $\\ge 2$, CI $>0$", "A", pts(gA["inflation"], gA["ci95"]),
          verdict(gA["inflation"] >= 0.02 and gA["ci95"][0] > 0)),
-        ("H3b (RQ3)", "Personalized minus FedAvg inflation, clients 0, 2, 3", "A", hAv, verdict(hAok)),
+        ("Personalization and inflation (H3b)", "Local and personalized minus FedAvg $>0$", "A", hAv, verdict(hAok)),
         ("", "", "B", hBv, verdict(hBok)),
-        ("RQ4", "ShrinkFCP, in-federation models: q10 gain $\\ge 2$ + guards", "A",
-         pts(e5A["shrink"]["gain"]) + "$^\\dagger$", verdict(e5A["shrink"]["success"])),
-        ("", "", "B", pts(e5B["shrink"]["gain"]) + "$^\\dagger$", verdict(e5B["shrink"]["success"])),
-        ("5b (RQ4)", "EB-ShrinkFCP on LOCO models, same rule", "A", pts(e6A["eb"]["gain"]) + "$^\\dagger$",
-         ("met" if e6A["eb"]["success"] else "not met") + "$^\\dagger$"),
-        ("", "", "B", pts(e6B["eb"]["gain"]) + "$^\\dagger$",
-         ("met" if e6B["eb"]["success"] else "not met") + "$^\\dagger$"),
     ]
     pad = load("E6_padufes.json") if os.path.exists(os.path.join(R, "E6_padufes.json")) else None
     if pad is not None:
@@ -170,43 +156,34 @@ def table2():
             t = pad_transfer(pad, key)
             if t is not None:
                 cov, ci = t
-                rows.append(("PAD (RQ1)" if mdl == "A" else "", "Transferred coverage fails ($<0.90$, CI excl.\\ 0.90)" if mdl == "A" else "",
+                rows.append(("Smartphone transfer (PAD)" if mdl == "A" else "", "Transferred coverage below 0.90, CI excl.\\ 0.90" if mdl == "A" else "",
                              mdl, f"{cov:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]", r"\textbf{met}" if ci[1] < 0.90 else "not met"))
     e8 = load("E8_sibling_exposure.json") if os.path.exists(os.path.join(R, "E8_sibling_exposure.json")) else None
     if e8 is not None and "primary" in e8:
         p8 = e8["primary"]
-        rows.append(("E8 (RQ2)", "Exposure effect $\\ge 2$, CI $>0$, FedAvg", "A", pts(p8["effect"], p8["ci"]), verdict(p8["met"])))
+        rows.append(("Sibling exposure (E8)", "FedAvg effect $\\ge 2$, CI $>0$", "A", pts(p8["effect"], p8["ci"]), verdict(p8["met"])))
     if os.path.exists(os.path.join(R, "Seed_decomposition.json")):
         sd = load("Seed_decomposition.json")["A"]["robustness_rule"]
-        rows.append(("E11 (RQ2)", "Inflation $\\ge 2$ in all 9 seed pairs", "A",
+        rows.append(("Seed robustness (E11)", "FedAvg inflation $\\ge 2$ in all nine seed pairs", "A",
                      f"min {100 * sd['min_inflation']:+.1f}".replace("-", "$-$"), verdict(sd["all_ge_2pts"])))
     if os.path.exists(os.path.join(R, "External_E10.json")):
         ex = load("External_E10.json")["models"]
         for mdl in ("A", "B"):
             h = ex[mdl]["H10"]
-            rows.append(("H10 (RQ4)" if mdl == "A" else "", "EB-ShrinkFCP, 3 external datasets: same rule"
+            rows.append(("External test of EB-ShrinkFCP (H10)" if mdl == "A" else "", "q10 gain $>0$ in each dataset, mean $\\ge 2$, guards"
                          if mdl == "A" else "", mdl, f"mean {pts(h['mean_gain'])}", verdict(h["confirmed"])))
         for mdl in ("A", "B"):
             h = ex[mdl]["H12"]["pooled"]
             fails = sum(v["fails"] for v in h.values())
             covs = ", ".join(f"{h[s]['mean_cov']:.3f}" for s in ("derm7pt", "hiba", "milk10k"))
-            rows.append(("H12 (RQ1)" if mdl == "A" else "", "Label-free pooled coverage $<0.85$"
+            rows.append(("Label-free external transfer (H12)" if mdl == "A" else "", "Source-pooled threshold fails if coverage $<0.85$"
                          if mdl == "A" else "", mdl, covs, f"{fails}/3 fail"))
     lines = [f"{a} & {b} & {m} & {v} & {r} \\\\" for a, b, m, v, r in rows]
     body = r"""\begin{table*}[!t]
 \centering
-\caption{All pre-specified tests, in the order they were registered. Effects in balanced-accuracy points
-(Gates, H3b, E8) or coverage points (RQ4, 5b); 95\% lesion-bootstrap intervals (patients for
-PAD-UFES-20) in brackets where a valid interval exists, and otherwise the summary named in the criterion. RQ4 and 5b require the gain for \emph{each} of models A and B; the reference is client-wise
-calibration. Gate 1 compares with the FedAvg baseline reported in the FENDA-FL study
-\cite{tavakoli2024fendafl}; meeting it is a replication tolerance. Gate 2 is the single primary outcome;
-the other tests are secondary and not adjusted for multiplicity. $^\dagger$Point estimate and outcome of the
-pre-specified analysis, whose conformal bootstrap let copies of a resampled lesion fall into both halves; its intervals
-are not valid and are not shown (historical record in the supplementary material), and the outcome is superseded by
-the replication-based analysis of Section~\ref{sec:res-conformal}. E11, H10
-and H12 were added in protocol version 0.13 (Section~\ref{sec:confirm}); H10 decides by replication across the
-three external datasets, not by an interval (per-dataset gains in Table~\ref{tab:external}), and H12 lists the mean coverage
-of the source-pooled threshold at Derm7pt, HIBA and MILK10k (other label-free thresholds in Table~\ref{tab:external}).}
+\caption{Pre-specified tests with a valid analysis. Effects are in balanced-accuracy points (coverage points for
+H10), with 95\% lesion-bootstrap intervals (patients for PAD-UFES-20). H12 lists coverage at Derm7pt, HIBA and MILK10k.
+The two conformal tests whose bootstrap was invalid (RQ4, not met; 5b, met for model~A only) are reported in Online Resource~1.}
 \label{tab:scorecard}
 \begin{tabular}{@{}llccl@{}}
 \toprule
@@ -223,32 +200,36 @@ Test & Hypothesis or criterion & Model & Estimate or summary & Result \\
 # ---------------------------------------------------------------- Table III: balanced accuracy by method
 def table3():
     A, B = load("E7_analysis.json"), load("E7_analysis_panderm.json")
-    cols = []
-    for d in (A, B):
-        for metric in ("pooled", "mean_of_centers"):
-            for kind in ("image", "lesion"):
-                v = dict(zip(d["methods"], d["point"][metric]["mean_ba"][kind]))
-                cols.append(v)
-    best = [max(c.values()) for c in cols]
+    sd = load("Presubmission_checks.json")["seed_sd"]
+    cols = [(m, kind, met) for m in ("A", "B") for met in ("pooled", "clients") for kind in ("image", "lesion")]
+    best = [max(sd[m][k][kind][f"{met}_mean"] for k in sd[m]) for m, kind, met in cols]
     lines = []
-    for m in ORDER:
-        cells = []
-        for c, b in zip(cols, best):
-            if m not in c:
-                cells.append("--")
-            else:
-                s = f"{c[m]:.3f}"
-                cells.append(r"\textbf{" + s + "}" if abs(c[m] - b) < 1e-12 else s)
-        lines.append(f"{NAMES[m]} & " + " & ".join(cells) + r" \\")
-        if m == "fedper_r9":
+    for r in ORDER:
+        top, low = [], []
+        for (m, kind, met), b in zip(cols, best):
+            if r not in sd[m]:
+                top.append("--")
+                low.append("")
+                continue
+            v = sd[m][r][kind]
+            x = f"{v[met + '_mean']:.3f}"
+            top.append(r"\textbf{" + x + "}" if abs(v[met + "_mean"] - b) < 1e-12 else x)
+            low.append(f"({v[met + '_sd']:.3f})")
+        lines.append(f"{NAMES[r]} & " + " & ".join(top) + r" \\[-1pt]")
+        lines.append(" & " + " & ".join(low) + r" \\")
+        if r == "fedper_r9":
             lines.append(r"\midrule")
+    for d, m in ((A, "A"), (B, "B")):                    # same means as the E7 analysis
+        for met, em in (("pooled", "pooled"), ("clients", "mean_of_centers")):
+            for kind in ("image", "lesion"):
+                for k, v in zip(d["methods"], d["point"][em]["mean_ba"][kind]):
+                    assert abs(v - sd[m][k][kind][met + "_mean"]) < 1e-9, (m, k)
+    tau = [f"{d['point'][x]['tau_between']:.2f}" for d in (A, B) for x in ("pooled", "mean_of_centers")]
     body = r"""\begin{table*}[!t]
 \centering
-\caption{Balanced accuracy on image-level (Img) and lesion-grouped (Les) test sets (E2/E7, mean of five
-seeds). Pooled: one balanced accuracy over all test images; mean of clients: average of the six per-client
-values. Best value per column in bold; differences of a few points are within seed-to-seed variation. Model B has no FedBN (no BatchNorm in a linear head); its FedPer is the FedPer-style
-two-layer head, whereas its other heads are linear. Kendall's $\tau_b$ compares the rankings of all
-methods of each model (eight for model A, seven for model B).}
+\caption{Balanced accuracy on image-level (Img) and lesion-grouped (Les) test sets (E2/E7): mean over five seeds, with
+the standard deviation over seeds in parentheses. Best mean per column in bold; seeds differ in split and training.
+Model~B has no FedBN, and its FedPer entry is the FedPer-style two-layer head.}
 \label{tab:ba}
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}lcccccccc@{}}
@@ -261,57 +242,34 @@ Method & Img & Les & Img & Les & Img & Les & Img & Les \\
 \midrule
 """ + "\n".join(lines) + r"""
 \midrule
-Kendall $\tau_b$ (Img vs Les) & \multicolumn{2}{c}{""" + f"{A['point']['pooled']['tau_between']:+.2f}" + r"""} & \multicolumn{2}{c}{""" \
-        + f"{A['point']['mean_of_centers']['tau_between']:+.2f}" + r"""} & \multicolumn{2}{c}{""" \
-        + f"{B['point']['pooled']['tau_between']:+.2f}" + r"""} & \multicolumn{2}{c}{""" \
-        + f"{B['point']['mean_of_centers']['tau_between']:+.2f}" + r"""} \\
+Kendall $\tau_b$ & """ + " & ".join(r"\multicolumn{2}{c}{" + t + "}" for t in tau) + r""" \\
 \bottomrule
 \end{tabular}
 \end{table*}
 """
-    write("Table3_balanced_accuracy.tex", body.replace("+-", "-").replace("-0.", "$-$0."))
+    write("Table3_balanced_accuracy.tex", body)
 
 
 # ---------------------------------------------------------------- Table IV: conformal methods on held-out-center models
 def table4():
-    meth = [("global", "Global$^m$"), ("clientwise", "Client-wise"), ("weighted", "Sample-weighted$^m$"), ("fcp", "FCP$^m$"),
-            ("shrink", "ShrinkFCP"), ("eb", r"EB-ShrinkFCP$^\dagger$")]
-    data = [load("E6_conformal_loco.json")["lac_a0.1"], load("E6_conformal_loco_pandermfrozen.json")["lac_a0.1"]]
-    sens = load("Conformal_sensitivity.json") if os.path.exists(os.path.join(R, "Conformal_sensitivity.json")) else None
-    if sens is not None and "A/E6_loco" in sens and "B/E6_loco" in sens:     # post hoc comparator, 1,000 draws
-        meth.append(("lsw", "Label-shift-weighted$^p$"))
-        for d, key in zip(data, ("A/E6_loco", "B/E6_loco")):
-            d["lsw"] = sens[key]["mc_1000"]["lsw"]
-    cols = []
-    for d in data:
-        cols.append({k: d[k]["worst_center_q10"] for k, _ in meth})
-        cols.append({k: min(d[k]["mean_coverage"]) for k, _ in meth})
-        cols.append({k: d[k]["set_size_equal_weight"] for k, _ in meth})
-    best = [max(cols[0].values()), max(cols[1].values()), None, max(cols[3].values()), max(cols[4].values()), None]
+    meth = [("global", "Global$^m$"), ("fcp", "FCP$^m$"), ("clientwise", "Client-wise"), ("eb", "EB-ShrinkFCP")]
+    d = load("Presubmission_checks.json")["loco_rules"]
+    cells = {k: [d[m][k][f] for m in ("A", "B") for f in ("worst_client_q10", "min_client_mean_coverage", "set_size")] for k, _ in meth}
     lines = []
     for k, lab in meth:
-        cells = []
-        for c, b in zip(cols, best):
-            v = c[k]
-            s = f"{v:.2f}" if b is None else f"{v:.3f}"
-            cells.append(r"\textbf{" + s + "}" if b is not None and abs(v - b) < 1e-12 else s)
-        lines.append(f"{lab} & " + " & ".join(cells) + r" \\")
+        lines.append(f"{lab} & " + " & ".join(f"{v:.2f}" if j % 3 == 2 else f"{v:.3f}" for j, v in enumerate(cells[k])) + r" \\")
     body = r"""\begin{table}[!t]
 \centering
-\caption{Federated conformal calibration on the 18 LOCO models per encoder (LAC, $\alpha=0.1$, 100
-lesion-wise calibration/evaluation draws; held-out-client labels enter temperature scaling and conformal
-calibration). q10: for each model, the 10th percentile of coverage over draws in its worst client, averaged
-over the 18 models (primary);
-min cov.: lowest client mean coverage; $|C|$: mean set size (equal weight
-per client). Best in bold. $^m$Targets coverage on the mixture of clients, not per client.
-$^\dagger$Proposed (exploratory). $^p$Post hoc comparator (1,000 draws).}
+\caption{Conformal thresholds on the 18 LOCO models per encoder (LAC, $\alpha=0.1$; 1,000 calibration draws per model for
+every rule). q10: 10th percentile of coverage over draws in the worst client, averaged over models; min cov.: lowest
+client mean coverage; $|C|$: mean set size. $^m$Targets the mixture of clients, not each client.}
 \label{tab:conformal}
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
  & \multicolumn{3}{c}{Model A} & \multicolumn{3}{c}{Model B} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
-Method & q10 & min cov. & $|C|$ & q10 & min cov. & $|C|$ \\
+Rule & q10 & min cov. & $|C|$ & q10 & min cov. & $|C|$ \\
 \midrule
 """ + "\n".join(lines) + r"""
 \bottomrule
@@ -340,50 +298,61 @@ def preview():
 
 # ---------------------------------------------------------------- Table VI: new dermoscopy sites (E10)
 def table6():
-    if not os.path.exists(os.path.join(R, "External_E10.json")):
-        return
     ex = load("External_E10.json")["models"]
+    hb = load("Presubmission_checks.json")["hiba"]
     names = {"derm7pt": "Derm7pt", "hiba": "HIBA", "milk10k": "MILK10k"}
-    lines = []
+    lf = lambda v: f"\\textbf{{{v:.3f}}}" if v < 0.85 else f"{v:.3f}"
+    free, lab50 = [], []
     for mdl in ("A", "B"):
         for k, s in enumerate(("derm7pt", "hiba", "milk10k")):
-            lf = lambda v: f"\\textbf{{{v:.3f}}}" if v < 0.85 else f"{v:.3f}"
             r = ex[mdl]["results"][s]["lac_0.1"]
             n0, n50 = r["0"], r["50"]
             h = ex[mdl]["H10"]["per_site"][s]
-            lines.append(" & ".join([
-                f"\\multirow{{3}}{{*}}{{{mdl}}}" if k == 0 else "",
-                f"{names[s]} ({ex[mdl]['sites'][s]['lesions']:,})",
-                lf(n0['pooled']['mean_cov']), lf(n0['eb_prior_mean']['mean_cov']),
-                f"{lf(n0['mlls_lsw']['mean_cov'])} ({n0['mlls_lsw']['mean_size']:.1f})",
-                f"{n50['global']['q10']:.3f}", f"{n50['local']['q10']:.3f}", f"{n50['eb']['q10']:.3f}",
-                pts(h["gain_q10"]), f"{h['size_ratio']:.2f}", f"{n50['eb']['mean_cov']:.3f}"]) + " \\\\")
+            head = [mdl if k == 0 else "", f"{names[s]} ({ex[mdl]['sites'][s]['lesions']:,})"]
+            free.append(" & ".join(head + [f"{lf(n0[m]['mean_cov'])} ({n0[m]['mean_size']:.1f})" for m in ("pooled", "eb_prior_mean", "mlls_lsw")]) + " \\\\")
+            lab50.append(" & ".join(head + [f"{n50['global']['q10']:.3f}", f"{n50['local']['q10']:.3f}", f"{n50['eb']['q10']:.3f}",
+                                            pts(h["gain_q10"]), f"{h['size_ratio']:.2f}", f"{n50['eb']['mean_cov']:.3f}"]) + " \\\\")
+            if s == "hiba":
+                g, q = hb[mdl]["patient_grouped"]["50"], hb[mdl]["H10_hiba"]
+                lab50.append(" & ".join(["", "\\quad by patient$^a$", f"{g['global']['q10']:.3f}", f"{g['local']['q10']:.3f}",
+                                         f"{g['eb']['q10']:.3f}", pts(q["gain_q10"]), f"{q['size_ratio']:.2f}", f"{g['eb']['mean_cov']:.3f}"]) + " \\\\")
         if mdl == "A":
-            lines.append("\\midrule")
-    body = r"""\begin{table*}[!t]
+            free.append("\\midrule")
+            lab50.append("\\midrule")
+    write("Table8_labelfree.tex", r"""\begin{table}[!htb]
 \centering
-\caption{Independent test on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$; mean of five seeds; 500
-calibration draws per budget). Label-free: mean coverage with no labels from the site, for the source-pooled
-threshold, the EB prior mean and label-shift weighting (mean set size of eight classes in parentheses); H12
-fails a threshold below 0.85 (bold). With 50 labelled lesions: q10 of coverage for the global, local and EB-ShrinkFCP
-thresholds; gain of EB-ShrinkFCP over the better of global and local (points), its set-size ratio to that
-reference and its mean coverage. H10 required a gain $>0$ in every dataset, a mean gain $\ge 2$ points, a size
-ratio $\le 1.10$ and a mean coverage $\ge 0.89$; it was not met for either model. MILK10k excludes 99 lesions
-with a near-duplicate in Fed-ISIC2019; the number of lesions analysed is given in parentheses.}
-\label{tab:external}
-\small\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llccccccccc@{}}
+\caption{Label-free thresholds on three external dermoscopy datasets (E10; LAC, $\alpha=0.1$, mean of five seeds): mean
+coverage, with the mean set size (of eight classes) in parentheses. Bold: coverage below the failure limit of 0.85
+(H12).}
+\label{tab:labelfree}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llccc@{}}
 \toprule
- & & \multicolumn{3}{c}{Label-free mean coverage} & \multicolumn{3}{c}{q10, 50 labelled lesions} & & & \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-8}
-Model & Site (lesions) & Pooled & EB prior & Label-shift & Global & Local & EB & Gain & Size ratio & EB coverage \\
+Model & Dataset (lesions) & Source-pooled & EB prior mean & Label-shift weighted \\
 \midrule
-""" + "\n".join(lines) + r"""
+""" + "\n".join(free) + r"""
 \bottomrule
 \end{tabular}
-\end{table*}
-"""
-    write("Table6_external.tex", body)
+\end{table}
+""")
+    write("Table7_external.tex", r"""\begin{table}[!htb]
+\centering
+\caption{External test with 50 labelled lesions (E10; LAC, $\alpha=0.1$, mean of five seeds, 500 calibration draws):
+q10 of coverage by rule, gain of EB-ShrinkFCP over the better of global and local (points), its set-size ratio to that
+rule, and its mean coverage. $^a$Post hoc: calibration and evaluation separated by patient.}
+\label{tab:external}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{q10} & \multicolumn{3}{c}{EB-ShrinkFCP} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Model & Dataset (lesions) & Global & Local & EB & Gain & Size ratio & Mean cov. \\
+\midrule
+""" + "\n".join(lab50) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+""")
 
 
 if __name__ == "__main__":

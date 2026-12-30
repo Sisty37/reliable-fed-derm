@@ -38,16 +38,13 @@ body = body.replace("\\begin{table*}", "\\begin{table}").replace("\\end{table*}"
 # JIIM sections: Introduction (with Related work as its last subsection), Materials and Methods, Results,
 # Discussion, Conclusions.
 # Tables wider than the Springer text block: smaller font / tighter columns there only
-i = body.index("\\label{tab:external}")
-j = body.index("\\small\\setlength{\\tabcolsep}{4pt}", i)
-body = body[:j] + "\\footnotesize\\setlength{\\tabcolsep}{1.4pt}" + body[j + len("\\small\\setlength{\\tabcolsep}{4pt}"):]
 for lab, fix in (("tab:scorecard", "\\footnotesize\\setlength{\\tabcolsep}{3pt}\n"),
-                 ("tab:ba", "\\setlength{\\tabcolsep}{3pt}\n")):
+                 ("tab:ba", "\\footnotesize\\setlength{\\tabcolsep}{3.5pt}\n")):
     i = body.index("\\label{" + lab + "}")
     j = body.index("\\begin{tabular}", i)
     body = body[:j] + fix + body[j:]
 i = body.index("\\label{tab:scorecard}")
-body = body[:i] + body[i:].replace("\\begin{tabular}{@{}llccl@{}}", "\\begin{tabular}{@{}lp{5.8cm}ccl@{}}", 1)
+body = body[:i] + body[i:].replace("\\begin{tabular}{@{}llccl@{}}", "\\begin{tabular}{@{}>{\\raggedright\\arraybackslash}p{3.6cm}>{\\raggedright\\arraybackslash}p{4.2cm}ccl@{}}", 1)
 # Table 2: placed at the end of Section 3.1 so that it follows the "3 Results" heading
 k = body.index("\\label{tab:scorecard}")
 i = body.rindex("\\begin{table}[!t]", 0, k)
@@ -56,8 +53,6 @@ tab2 = body[i:j].replace("\\begin{table}[!t]", "\\begin{table}[!htb]", 1)
 body = body[:i] + body[j:]
 m = body.index("\\subsection{Extent of lesion leakage")
 body = body[:m] + tab2 + "\n\n" + body[m:]
-# Section 4.9 floats (chosen to avoid half-empty pages): Table 6 after the first paragraph of the section
-# (top of page), Fig. 9 before the paragraph on label-free thresholds
 def _cut(body, label, env):
     k = body.index("\\label{" + label + "}")
     i = body.rindex("\\begin{" + env, 0, k)
@@ -66,13 +61,6 @@ def _cut(body, label, env):
     blk = re.sub(r"^\\begin\{" + env + r"\*?\}(\[[^\]]*\])?", lambda _m: "\\begin{" + env + "}[OPT]", body[i:j], count=1)
     blk = re.sub(r"\\end\{" + env + r"\*?\}$", lambda _m: "\\end{" + env + "}", blk)
     return body[:i] + body[j:], blk
-body, tab6 = _cut(body, "tab:external", "table")
-body, fig9 = _cut(body, "fig:external", "figure")
-m = body.index("\\subsection{Independent confirmation on external")
-m = body.index("\n\n", body.index("\n\n", m) + 2) + 2   # after the heading block and the first paragraph
-body = body[:m] + tab6.replace("[OPT]", "[!t]") + "\n\n" + body[m:]
-m = body.index("Without labels, coverage depended")
-body = body[:m] + fig9.replace("[OPT]", "[!htbp]") + "\n\n" + body[m:]
 # floats stay inside their section (placeins[section]); no barrier per subsection, which left half-empty pages
 body = body.replace("[htbp]", "[!htbp]")
 body = body.replace("\\section{Materials and methods}", "\\section{Materials and Methods}")
@@ -94,7 +82,7 @@ def declarations(blind):
             "\\url{" + (ANON if blind else REPO) + "} (see Data availability).")
     out = [
         "\\bmhead{Supplementary information}",
-        "Supplementary material S1--S25 and Figure S1 are provided as a separate file (Online Resource 1).",
+        "Supplementary material S1--S28 and Figure S1 are provided as a separate file (Online Resource 1).",
         "",
         "\\bmhead{Abbreviations}",
         abbrev.replace("\n", " "),
@@ -107,13 +95,13 @@ def declarations(blind):
         "\\section*{Declarations}",
         "",
         "\\bmhead{Funding}",
-        "The authors did not receive support from any organization for the submitted work. % TODO: confirm",
+        "The authors did not receive support from any organization for the submitted work.",
         "",
         "\\bmhead{Competing interests}",
         "The authors have no relevant financial or non-financial interests to disclose.",
         "",
         "\\bmhead{Ethics approval}",
-        ethics + " Ethics approval was therefore not applicable. % TODO: add the institutional ethics position if required",
+        ethics + " Ethics approval was therefore not applicable.",
         "",
         "\\bmhead{Consent to participate}",
         "Not applicable.",
@@ -180,6 +168,7 @@ PRE = r"""%% Journal of Imaging Informatics in Medicine (Springer Nature), Sprin
 \usepackage{xcolor}%
 \usepackage{textcomp}%
 \usepackage{booktabs}%
+\usepackage{array}%
 \usepackage{algorithm}%
 \usepackage{algorithmicx}%
 \usepackage{algpseudocode}%
